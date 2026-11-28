@@ -1,6 +1,6 @@
 admin_languages: []
 admin_wire: CLIENT_WIRE_UNSPECIFIED
-codegen_version: ""
+codegen_version: v0.2
 connections:
     - default: true
       name: notes-postgres
@@ -35,10 +35,10 @@ org_slug: test
 plugins: []
 project: examples-business-rs
 project_id: ef646f38-3220-442f-8b8e-2ca6bd443448
-sdk_version: v0.1.3
+sdk_version: v0.2.2
 secrets: null
 signature:
     alg: ed25519/v1
-    body: a69679e423b847d750e11044cfc3133a1500752acc3c1a627fa728b1bbf71148bee2f3b02dd8b3600d3f26a3cd54c04760d38b1caeec81bebea232ad899a1e05
+    body: 7d308ccce0a05ece3b0c87c4ab2abea388b2ccde853d346503cd826fb9e1cd8bd711d003eab05dcadcef206d865a74d4fb9b7abbffdba603e7bbdc2e0b598a08
     key_id: ed25519:d1f1f31adf965af1
 w17_url: localhost:13444

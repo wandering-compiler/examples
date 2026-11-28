@@ -1,6 +1,6 @@
 admin_languages: []
 admin_wire: CLIENT_WIRE_UNSPECIFIED
-codegen_version: ""
+codegen_version: v0.2
 connections:
     - default: true
       name: catalog-postgres
@@ -35,10 +35,10 @@ plugins:
       version: 0.1.1
 project: examples-bookshop
 project_id: 1b17ac89-ad36-42b1-912c-8f87457fddd7
-sdk_version: v0.1.3
+sdk_version: v0.2.2
 secrets: null
 signature:
     alg: ed25519/v1
-    body: 59f5cef1c36075200c444855de9b5102d751c3ead40f13143d68400d22a863ba5cf1d8364b9afc602e40e6282b6aad87be20f3b59a052d88adc062d1fe67960a
+    body: fcfc52deeda07b17bb1a7bfefa5476e1420516ae8427ea4f8bfcd2ace23e9a12f22836a757e459f3306f33a13029abb8666e2f6c49ccadc00d770a27f1846102
     key_id: ed25519:d1f1f31adf965af1
 w17_url: grpcs://api.w17.app:50051
