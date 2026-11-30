@@ -51,10 +51,10 @@ plugins:
       version: 0.1.1
 project: examples-assistant
 project_id: 69eff853-3d53-4330-bd4d-9764220f4153
-sdk_version: v0.2.2
+sdk_version: v0.2.3
 secrets: null
 signature:
     alg: ed25519/v1
-    body: 44d396b1bb1aad72b60a71db9490932010544037918ce01b348f310513cb3cd426128c1c346921a0828b6ac23c55aa5a5dac9995f7d090451e02f1444be78a0d
+    body: 225c80ab48e21662238660ee3d8337e024faec2874223d27c44063c76e6da146ceb5c7569d3c6a5490a6d5f03723e89cb5e34413cd7cd98db531499ff7b27f02
     key_id: ed25519:d1f1f31adf965af1
 w17_url: grpcs://api.w17.app:50051
