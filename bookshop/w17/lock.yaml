@@ -35,10 +35,10 @@ plugins:
       version: 0.1.1
 project: examples-bookshop
 project_id: 1b17ac89-ad36-42b1-912c-8f87457fddd7
-sdk_version: v0.2.2
+sdk_version: v0.2.3
 secrets: null
 signature:
     alg: ed25519/v1
-    body: fcfc52deeda07b17bb1a7bfefa5476e1420516ae8427ea4f8bfcd2ace23e9a12f22836a757e459f3306f33a13029abb8666e2f6c49ccadc00d770a27f1846102
+    body: 74deda624dd3eeebbfcf7245aeaaeeb91b9f1f2266381fed7aaa60d419678bac46046663a15be111d601b4e137b3125176bced56ea56fea5a33457fb26139904
     key_id: ed25519:d1f1f31adf965af1
 w17_url: grpcs://api.w17.app:50051
