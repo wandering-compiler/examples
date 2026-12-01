@@ -35,10 +35,10 @@ org_slug: test
 plugins: []
 project: examples-business-rs
 project_id: ef646f38-3220-442f-8b8e-2ca6bd443448
-sdk_version: v0.2.3
+sdk_version: v0.2.4
 secrets: null
 signature:
     alg: ed25519/v1
-    body: 712d9addc138ece0e7b05d1b6b01d3d5a643bdc6c79d88a71f0c77ffff1708daf2239ce1dfff259f8cfa08fb236ac3be128b6a278857e78a8426e8fc681c2408
+    body: f37203f172ed763b522d310afae7e324cc63088c6df53b57fa1513ba3c2538806b7ba3aa1019ba49c8be4a8a34a80aa1f426c2e74f595ef2518e5deb9f1f400f
     key_id: ed25519:d1f1f31adf965af1
 w17_url: localhost:13444

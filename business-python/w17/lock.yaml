@@ -35,10 +35,10 @@ org_slug: test
 plugins: []
 project: examples-business-python
 project_id: 907d028b-e1c9-4aa8-b040-3d9d8c91830c
-sdk_version: v0.2.3
+sdk_version: v0.2.4
 secrets: null
 signature:
     alg: ed25519/v1
-    body: 64594b7ba9e71d9ff2c24b45e4fc7fbee618be3464990b6c2c9c349c47f072751e149c6d5c476e1a70f9c7f977bd397916114c6f1221db65f6beb27764ca7a03
+    body: a121e77ac8f9e2c3fd972bd5719625de63a1f2952938de647894a56d3f0c3e4e3f2cf286893044ab5d7d8eea3ccc25b1e325a10233b61e4c23223a9e40342901
     key_id: ed25519:d1f1f31adf965af1
 w17_url: localhost:13444

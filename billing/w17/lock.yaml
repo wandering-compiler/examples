@@ -47,10 +47,10 @@ plugins:
       version: 0.1.0
 project: examples-billing
 project_id: 514a5b95-afaf-4e9a-8730-5e172520c3a2
-sdk_version: v0.2.3
+sdk_version: v0.2.4
 secrets: null
 signature:
     alg: ed25519/v1
-    body: 0088fbd1e0a196e91425d380c33cc8b0af92c5e57258da34c08d5b1e53d59dbe2aa65bf8485da989f282c4c9c6a03c775c70d04e594b7e34e3f6b5db67a2900a
+    body: 206252a936d969e4e269d3aa36b8a2127d440256fccd727a7470ede6366b1cc191016d836cb45a30f83c8d92a879a95b126a3a397dd7e7795b4e685ef1201600
     key_id: ed25519:d1f1f31adf965af1
 w17_url: grpcs://api.w17.app:50051
