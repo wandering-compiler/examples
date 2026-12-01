@@ -51,10 +51,10 @@ plugins:
       version: 0.1.1
 project: examples-jobs
 project_id: 0e9d85e2-b985-4fea-9297-e721e9d2e520
-sdk_version: v0.2.3
+sdk_version: v0.2.4
 secrets: null
 signature:
     alg: ed25519/v1
-    body: 2b3b9a5a6e135915367986a57f831ee8393bc821cd94ed7d714dc4d7260ccf59e1c10ba1e8fdfbb9fbe46770f003809b550e7b3a9f41af020d65ac5d755f9401
+    body: c80d62f3304162c11c526e86176ac2a719ecf24bd18f5e08398ee5599c8809c08e37a9049dda624b4d8fa187bdc3abf9647f2e0b7f3ace8c4a990ae1e056c907
     key_id: ed25519:d1f1f31adf965af1
 w17_url: grpcs://api.w17.app:50051

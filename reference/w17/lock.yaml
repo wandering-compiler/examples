@@ -85,10 +85,10 @@ plugins:
       version: 0.1.0
 project: examples-reference
 project_id: dceefc0e-edfb-477a-a230-ed461733de9a
-sdk_version: v0.2.3
+sdk_version: v0.2.4
 secrets: null
 signature:
     alg: ed25519/v1
-    body: 752675471f861e613a980a5831f25f14503da2a51223b10a8a5db67d868f8d3108b108fabd87f76a2512b50805b4f9a77f25481edd78dac852851105b178ad0c
+    body: 84130f925f3c034227d87cf8d34771f5402a7ff1ca73ef8be90680301815a6735d29837fde302f0ddbe920c1a65fd73c8b24c64fa000e8f1136ca9b38d4fd009
     key_id: ed25519:d1f1f31adf965af1
 w17_url: grpcs://api.w17.app:50051
