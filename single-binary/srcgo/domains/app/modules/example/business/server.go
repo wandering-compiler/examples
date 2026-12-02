@@ -13,10 +13,12 @@ import (
 	"github.com/wandering-compiler/examples/single-binary/w17/stubs/egress"
 	payerspb "github.com/wandering-compiler/examples/single-binary/w17/stubs/pb/clients/payers"
 	quotespb "github.com/wandering-compiler/examples/single-binary/w17/stubs/pb/clients/quotes"
+	statementspb "github.com/wandering-compiler/examples/single-binary/w17/stubs/pb/clients/statements"
 	examplepb "github.com/wandering-compiler/examples/single-binary/w17/stubs/pb/domains/app/example"
 	"github.com/wandering-compiler/sdk/go/lib/kvfs"
 	distxpb "github.com/wandering-compiler/sdk/go/pb/common/distx"
 	"github.com/wandering-compiler/sdk/go/service/tx/distx"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -88,6 +90,43 @@ func (s *NotesFacadeServer) Quote(ctx context.Context, req *examplepb.QuoteReq) 
 		return nil, err
 	}
 	return &examplepb.QuoteResp{Id: q.GetId(), Text: q.GetText(), Author: q.GetAuthor()}, nil
+}
+
+// LastStatement asks a third-party API for a customer's last statement with
+// the customer's own token, which that API takes only as a URL path segment
+// (proto/clients/statements, generated with --per-call-credential-in-path
+// token). The request message has no field for the token: the call brings it
+// as egress.APIKey, the runtime escapes it into `{token}`, and spans and
+// errors carry the template, never the token.
+//
+// The client codes an upstream 401 INTERNAL, because for a client with a
+// credential of its own it means that credential is wrong. Here the
+// credential is the caller's: a 401 means the token they gave is refused,
+// so it is answered as their bad input.
+func (s *NotesFacadeServer) LastStatement(ctx context.Context, req *examplepb.StatementReq) (*examplepb.StatementResp, error) {
+	st, err := egress.Statements(egress.APIKey(req.GetToken())).Last(ctx, &statementspb.LastRequest{})
+	if upstreamReason(err) == "UPSTREAM_HTTP_401" {
+		return nil, status.Error(codes.InvalidArgument, "the statements API refused the token")
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &examplepb.StatementResp{Id: st.GetId(), Balance: st.GetBalance()}, nil
+}
+
+// upstreamReason is the reason an egress error carries in its ErrorInfo
+// (UPSTREAM_HTTP_<status> for an upstream's answer), or "".
+func upstreamReason(err error) string {
+	st, ok := status.FromError(err)
+	if !ok || err == nil {
+		return ""
+	}
+	for _, d := range st.Details() {
+		if info, ok := d.(*errdetails.ErrorInfo); ok {
+			return info.GetReason()
+		}
+	}
+	return ""
 }
 
 // PayerStatus asks a third-party SOAP register whether a VAT payer is

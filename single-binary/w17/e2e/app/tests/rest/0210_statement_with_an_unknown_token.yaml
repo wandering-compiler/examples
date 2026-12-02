@@ -1,0 +1,9 @@
+# Another customer's token, or a revoked one: the API answers 401, which the
+# facade turns into the caller's bad input (the client alone would code it
+# INTERNAL, as it does for a wrong credential of its own). The error names
+# the path template, never the token.
+method: example.NotesFacade.LastStatement
+input:
+    token: not-a-customer
+expect_error:
+    code: INVALID_ARGUMENT

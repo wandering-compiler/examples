@@ -1,0 +1,11 @@
+# A call on a customer's behalf, with their own token at an API that takes it
+# only in the URL path (proto/clients/statements): the client's request has
+# no field for it, the call brings it, and the runtime puts it in `{token}`
+# escaped as one segment — the stand-in knows the token with its slash and
+# space only when it arrives whole.
+method: example.NotesFacade.LastStatement
+input:
+    token: customer/token 1
+expect:
+    id: s-42
+    balance: 1250.50 CZK

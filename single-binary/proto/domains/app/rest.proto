@@ -90,6 +90,10 @@ option (w17.rest_api) = {
         // A SOAP register the same way: the egress client proto/clients/payers
         // was generated from its WSDL.
         { ref: "example.NotesFacade.PayerStatus", method: GET, path: "/payers/{dic}", exclude_auth: true },
+        // A customer's own token at an API that takes it only in the URL
+        // path (proto/clients/statements); POSTed, so it never sits in a URL
+        // here. The token is a guessable secret, so failures are limited.
+        { ref: "example.NotesFacade.LastStatement", method: POST, path: "/statements/last", exclude_auth: true, public_limit: PUBLIC_LIMIT_FAILED_ONLY },
 
         // The same file made per request and answered as the body, not
         // JSON: a link to this URL is the file.

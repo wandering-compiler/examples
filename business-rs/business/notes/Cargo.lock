@@ -3718,7 +3718,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "w17-business"
 version = "0.1.0"
-source = "git+https://github.com/wandering-compiler/sdk?tag=rs%2Fv0.2.4#7b3b3ccc3adbf9bf00ff5ecb1a23ccea9d2ff437"
+source = "git+https://github.com/wandering-compiler/sdk?tag=rs%2Fv0.2.5#2bad6908d190202386867464a0737b3b70ecb76f"
 dependencies = [
  "age",
  "async-nats",
@@ -3763,7 +3763,7 @@ dependencies = [
 [[package]]
 name = "w17-business-build"
 version = "0.1.0"
-source = "git+https://github.com/wandering-compiler/sdk?tag=rs%2Fv0.2.4#7b3b3ccc3adbf9bf00ff5ecb1a23ccea9d2ff437"
+source = "git+https://github.com/wandering-compiler/sdk?tag=rs%2Fv0.2.5#2bad6908d190202386867464a0737b3b70ecb76f"
 dependencies = [
  "heck",
  "hex",

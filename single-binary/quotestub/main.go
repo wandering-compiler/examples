@@ -9,6 +9,9 @@
 //   - the id `flaky` answers 503 to every first request of a run and the
 //     quote to the next: the client's retry is what turns it into a success;
 //   - GET /_stub/calls/{id} reports how many requests an id received;
+//   - GET /statements/{token}/last.json (statements.yaml) takes a customer's
+//     token only in the path: it answers the statement of the customer whose
+//     token it is, 401 for any other;
 //   - POST /registry is a SOAP 1.1 register of VAT payers (registry.wsdl):
 //     it requires the operation's SOAPAction, answers the status of each
 //     DIC asked for, a Client fault for the DIC `bad`, and a Server fault
@@ -31,6 +34,13 @@ import (
 var quotes = map[string]map[string]string{
 	"q1":    {"id": "q1", "text": "Simple things should be simple.", "author": "Alan Kay"},
 	"flaky": {"id": "flaky", "text": "Try again.", "author": "Unknown"},
+}
+
+// statements holds each customer's last statement by the token that
+// customer gave out. A token with a slash proves the runtime escapes it as
+// one path segment.
+var statements = map[string]map[string]string{
+	"customer/token 1": {"id": "s-42", "balance": "1250.50 CZK"},
 }
 
 func main() {
@@ -62,6 +72,14 @@ func main() {
 			return
 		}
 		writeJSON(w, http.StatusOK, q)
+	})
+	mux.HandleFunc("GET /statements/{token}/last.json", func(w http.ResponseWriter, r *http.Request) {
+		st, ok := statements[r.PathValue("token")]
+		if !ok {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"message": "unknown token"})
+			return
+		}
+		writeJSON(w, http.StatusOK, st)
 	})
 	mux.HandleFunc("GET /_stub/calls/{id}", func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()

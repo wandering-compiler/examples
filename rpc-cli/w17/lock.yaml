@@ -32,10 +32,10 @@ org_slug: wandering-compiler
 plugins: []
 project: examples-rpc-cli
 project_id: 2634d995-9103-44d3-90e4-d312721f21b0
-sdk_version: v0.2.4
+sdk_version: v0.2.5
 secrets: null
 signature:
     alg: ed25519/v1
-    body: 818e9bce05acde7e8540b05ec95fa1c81a006c0679564b0ba3221d2f2db82be777d17488448c5566569cb17481b184da01e87f2ccfd125033471149bfc905305
+    body: e5fb05ffcf7e3c85fcf7f9482bc69c2f4dd1396fc8ed5cbb9562246affef7db922628885d3c6dff961ba25b76571732ae42cac0fcf099ab12dabe93a8b1fa607
     key_id: ed25519:d1f1f31adf965af1
 w17_url: grpcs://api.w17.app:50051

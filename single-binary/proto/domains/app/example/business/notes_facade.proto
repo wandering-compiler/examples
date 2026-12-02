@@ -49,6 +49,17 @@ message QuoteResp {
   string author = 3;
 }
 
+// StatementReq — the customer's own token at the statements API, which this
+// call passes on and nothing stores.
+message StatementReq { string token = 1; }
+
+// StatementResp — the customer's last statement, through the egress client
+// proto/clients/statements.
+message StatementResp {
+  string id      = 1;
+  string balance = 2;
+}
+
 message PayerStatusReq { string dic = 1; }
 
 // PayerStatusResp — a VAT payer as the third-party SOAP register answered,
@@ -135,4 +146,11 @@ service NotesFacade {
   // is a SOAP envelope POSTed to W17_CLIENT_PAYERS_DSN, retried because the
   // operation was generated idempotent, a SOAP fault coded for this caller.
   rpc PayerStatus(PayerStatusReq) returns (PayerStatusResp);
+
+  // LastStatement — a call on a customer's behalf with their own token, which
+  // the upstream takes only in the URL path: `egress.Statements(egress.APIKey(tok))`
+  // brings the token with the call, and the runtime fills `{token}` in the
+  // path; W17_CLIENT_STATEMENTS_DSN holds only the host and says where the
+  // key goes.
+  rpc LastStatement(StatementReq) returns (StatementResp);
 }

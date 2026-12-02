@@ -3,7 +3,7 @@ module github.com/wandering-compiler/examples/assistant
 go 1.27.0
 
 require (
-	github.com/wandering-compiler/sdk/go v0.2.4
+	github.com/wandering-compiler/sdk/go v0.2.5
 	google.golang.org/grpc v1.83.2
 	google.golang.org/protobuf v1.36.12
 )
