@@ -1,0 +1,37 @@
+# The contract of a third-party API that takes a customer's own read-only
+# token only as a URL path segment, as some banks do — a stand-in, served by
+# the stub in this directory. The client is generated with the token left
+# out of every request (`w17ctl client generate quotestub/statements.yaml
+# --name statements --per-call-credential-in-path token`): each call brings
+# the customer's token, and the runtime puts it in the path.
+openapi: 3.0.3
+info:
+  title: Statements
+  version: "1"
+servers:
+  - url: https://statements.example
+components:
+  schemas:
+    Statement:
+      type: object
+      required: [id, balance]
+      properties:
+        id: { type: string }
+        balance: { type: string }
+paths:
+  /statements/{token}/last.json:
+    get:
+      operationId: last
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The customer's last statement.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Statement" }
+        "401":
+          description: An unknown token.

@@ -32,6 +32,9 @@ services:
       # The SOAP client proto/clients/payers: the register's endpoint, which
       # the same stand-in serves (quotestub/registry.wsdl).
       W17_CLIENT_PAYERS_DSN: http://quotestub:8080/registry
+      # The per-call client proto/clients/statements: the host only; each
+      # call brings the customer's key, which goes in the {token} path segment.
+      W17_CLIENT_STATEMENTS_DSN: http://quotestub:8080?auth=api_key&key=per_call&in=path&key_name=token
     depends_on:
       app-seed: { condition: service_completed_successfully }
       quotestub: { condition: service_started }
