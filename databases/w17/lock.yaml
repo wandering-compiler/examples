@@ -39,10 +39,10 @@ org_slug: wandering-compiler
 plugins: []
 project: examples-databases
 project_id: 6660fe96-cf06-4803-96ee-8ddb9997c494
-sdk_version: v0.2.4
+sdk_version: v0.2.5
 secrets: null
 signature:
     alg: ed25519/v1
-    body: ba8568a62265ae15f92a69601e02fa49cb441a7001856995f0ebd3323adadfb840ec8f354b3e0cc3e8370a93cd6bfb805f625750080d61a1f4cdf609b0be8304
+    body: 0e4677f3c3118f1679489d0e4e9176c2cea3f6c258c9f039896c81ac86c707b1ca5ca9347d42a2d492d3f6215722c8635562661deb53915b225353e8a79da10b
     key_id: ed25519:d1f1f31adf965af1
 w17_url: grpcs://api.w17.app:50051

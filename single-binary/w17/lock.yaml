@@ -53,10 +53,10 @@ plugins:
       version: 0.1.1
 project: examples-single-binary
 project_id: d1ef82a1-ffe4-4220-af2e-2bdeb3c99889
-sdk_version: v0.2.4
+sdk_version: v0.2.5
 secrets: null
 signature:
     alg: ed25519/v1
-    body: f2c3c1408f14f7a618b605e22793c7e7f3afd6079ad6c31bd84cbbb94cfae6d6b9588ed7284eea7ffc600df113bbec424fd2d3f3ddf3edf0e7697979c5124a09
+    body: 38e5f37d37495d41dff4b52b9778db0b828ad3fa461ebbf678f9fc12e6114722b879edd9d65c52168d0c79fcd6f906a6613f3abc7f5cbf7f9ceb4f85c6c8c209
     key_id: ed25519:d1f1f31adf965af1
 w17_url: grpcs://api.w17.app:50051
