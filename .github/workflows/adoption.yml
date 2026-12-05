@@ -487,3 +487,19 @@ jobs:
           else
             w17ctl test
           fi
+
+      # A failed suite leaves its stack running (w17ctl test says which
+      # project). Its containers' state and last lines are what tell a
+      # flaky run (an event that arrived late, a service that restarted)
+      # from a broken one, and the runner is gone once the job ends.
+      - name: Stack state and logs (on failure)
+        if: failure()
+        run: |
+          for p in $(docker compose ls --all --format json | jq -r '.[].Name'); do
+            echo "::group::compose project $p: containers"
+            docker compose -p "$p" ps -a || true
+            echo "::endgroup::"
+            echo "::group::compose project $p: the last 150 lines of every service, with times"
+            docker compose -p "$p" logs --no-color --timestamps --tail=150 || true
+            echo "::endgroup::"
+          done
