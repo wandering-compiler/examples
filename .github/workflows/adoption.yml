@@ -450,6 +450,19 @@ jobs:
                   echo "::warning::pull of $img stalled or failed (attempt $i)"
                 done
               done || true
+          # Build the stack's own images first, retried. A business tier's
+          # image installs its SDK from a package index (pip, npm, cargo),
+          # and one failed fetch there ends the build with what reads like a
+          # dependency conflict (pip's ResolutionImpossible when a grpcio
+          # download fails). BuildKit keeps the layers that succeeded, so a
+          # retry only redoes the failed step, and the suite below reuses
+          # the images. A build that keeps failing is left to the suite,
+          # which reports it.
+          for i in 1 2 3; do
+            docker compose build -q && break
+            echo "::warning::building the stack's images failed (attempt $i)"
+            sleep 15
+          done || true
           # An example with a live suite runs it: run.sh brings the stack up
           # with the generated suite (`w17ctl test --keep`), runs livetest/
           # inside the stack's network, and tears the stack down. One stack
