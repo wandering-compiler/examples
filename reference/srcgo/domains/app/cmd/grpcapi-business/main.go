@@ -40,6 +40,10 @@ import (
 	"github.com/wandering-compiler/sdk/go/core/grpcx"
 	"github.com/wandering-compiler/sdk/go/lib/i18n"
 	distxpb "github.com/wandering-compiler/sdk/go/pb/common/distx"
+	// OpenTelemetry for this hand-written main: runtime.Serve links none (a
+	// codegen 0.3 binary reports through system events); this project is on
+	// codegen 0.2, whose bundles keep their spans and metrics.
+	_ "github.com/wandering-compiler/sdk/go/core/observx"
 	w17runtime "github.com/wandering-compiler/sdk/go/service/runtime"
 	"github.com/wandering-compiler/sdk/go/service/tx/txregistry"
 )
@@ -121,7 +125,7 @@ func main() {
 		AuditLogMutation:     appStore.AuditLogMutation(),
 		TaskQuery:            appStore.TaskQuery(),
 		TaskMutation:         appStore.TaskMutation(),
-		OrgOpsQuery:       appStore.OrgOpsQuery(),
+		OrgOpsQuery:          appStore.OrgOpsQuery(),
 		SessionCacheMutation: appStore.SessionCacheMutation(),
 		Registry:             distxCoordinator{c: plat.DistributedTransaction()},
 	}
