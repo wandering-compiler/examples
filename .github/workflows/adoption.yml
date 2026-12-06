@@ -482,6 +482,11 @@ jobs:
             echo "e2e transports: $keep (left out: $skip)"
           fi
           export W17_TEST_TRANSPORT
+          # A live suite's run.sh tears its stack down on exit unless KEEP is
+          # set — on a failure too, so the "Stack state and logs" step below
+          # found nothing to show. The runner is discarded with the job, so
+          # the stack is kept for that step.
+          export KEEP=1
           if [ -x livetest/run.sh ]; then
             livetest/run.sh
           else
