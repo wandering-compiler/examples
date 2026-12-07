@@ -5,7 +5,9 @@
 # yaml-language-server: $schema=specs/infra.schema.json
 
 # The bookshop's two frontends, each added with one command and each talking to
-# the catalog's API (catalog-api) on its own origin, under /api:
+# the catalog's API (catalog-api) on its own origin, under /api. With two of
+# them, each names its hosts: web the environment's domain ("@"), site
+# next.<domain>.
 workloads:
   # web/ — a static Vite app (`w17ctl target frontend add web --framework vanilla`):
   # the gateway of catalog-api serves it; no container of its own.
@@ -13,6 +15,7 @@ workloads:
     frontend:
       serve: static
       api: catalog-api
+      hosts: ["@"]
   # site/ — a Next app (`w17ctl target frontend add site --framework next`): a
   # server of its own whose /api/* is forwarded to the gateway by the generated
   # client's proxy route.
@@ -20,3 +23,4 @@ workloads:
     frontend:
       serve: node
       api: catalog-api
+      hosts: [next]
