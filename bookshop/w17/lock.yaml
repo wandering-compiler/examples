@@ -1,6 +1,6 @@
 admin_languages: []
 admin_wire: CLIENT_WIRE_UNSPECIFIED
-codegen_version: v0.2
+codegen_version: v0.3
 connections:
     - default: true
       name: catalog-postgres
@@ -11,7 +11,16 @@ generated_code:
     binaries: []
     business_bundles: []
     ci_configs: []
-    clients: []
+    clients:
+        - framework: CLIENT_FRAMEWORK_CORE
+          language: CLIENT_LANGUAGE_TYPESCRIPT
+          output_root: web/api
+          wire: CLIENT_WIRE_UNSPECIFIED
+        - framework: CLIENT_FRAMEWORK_REACT
+          language: CLIENT_LANGUAGE_TYPESCRIPT
+          output_root: site/api
+          server: CLIENT_SERVER_NEXT
+          wire: CLIENT_WIRE_UNSPECIFIED
     deploy_targets: []
     e2e: true
     grpc_clients: []
@@ -35,7 +44,6 @@ plugins:
       version: 0.1.1
 project: examples-bookshop
 project_id: 1b17ac89-ad36-42b1-912c-8f87457fddd7
-sdk_version: v0.2.5
 secrets: null
 signature:
     alg: ed25519/v1
