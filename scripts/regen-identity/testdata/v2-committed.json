@@ -1,0 +1,1 @@
+{"codegen_version":"v0.3","org_id":"0ad10000-0000-7000-8000-0000000000b1","org_slug":"test","project":"shop","project_id":"0e4f6b81-5437-400f-a0bf-4d81cc211612","signature":{"alg":"ed25519/v2","body":"aa","key_id":"ed25519:1111111111111111"},"sources":{"proto_dir":"proto"},"w17_url":"localhost:50799"}
