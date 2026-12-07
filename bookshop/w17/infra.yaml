@@ -9,16 +9,18 @@
 # them, each names its hosts: web the environment's domain ("@"), site
 # next.<domain>.
 workloads:
-  # web/ — a static Vite app (`w17ctl target frontend add web --framework vanilla`):
+  # web/ — a static Vite app
+  # (`w17ctl target frontend add web --framework vanilla --api catalog-api`):
   # the gateway of catalog-api serves it; no container of its own.
   web:
     frontend:
       serve: static
       api: catalog-api
       hosts: ["@"]
-  # site/ — a Next app (`w17ctl target frontend add site --framework next`): a
-  # server of its own whose /api/* is forwarded to the gateway by the generated
-  # client's proxy route.
+  # site/ — a Next app
+  # (`w17ctl target frontend add site --framework next --api catalog-api --host next`):
+  # a server of its own whose /api/* is forwarded to the gateway by the
+  # generated client's proxy route.
   site:
     frontend:
       serve: node

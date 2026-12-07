@@ -1,5 +1,6 @@
 {
-  "name": "bookshop-site",
+  "name": "examples-bookshop-site",
+  "version": "0.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",

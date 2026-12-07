@@ -1,52 +1,36 @@
-admin_languages: []
-admin_wire: CLIENT_WIRE_UNSPECIFIED
 codegen_version: v0.3
 connections:
     - default: true
       name: catalog-postgres
-      target_content_sha256: ""
-      target_migration_id: ""
-formats: {}
 generated_code:
-    binaries: []
-    business_bundles: []
-    ci_configs: []
     clients:
-        - framework: CLIENT_FRAMEWORK_CORE
-          language: CLIENT_LANGUAGE_TYPESCRIPT
+        - framework: core
+          language: typescript
           output_root: web/api
-          wire: CLIENT_WIRE_UNSPECIFIED
-        - framework: CLIENT_FRAMEWORK_REACT
-          language: CLIENT_LANGUAGE_TYPESCRIPT
+        - framework: react
+          language: typescript
           output_root: site/api
-          server: CLIENT_SERVER_NEXT
-          wire: CLIENT_WIRE_UNSPECIFIED
-    deploy_targets: []
+          server: next
     e2e: true
-    grpc_clients: []
     pb_stubs:
         - language: go
-          output_root: ""
-          package: ""
-    proto_dir: proto
-    replicas: []
     stubs: srcgo/gen
-infra: null
 languages:
     - en
-languages_dir: w17/languages
 org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 plugins:
-    - git: null
-      name: auth
+    - name: auth
       source: local
       version: 0.1.1
 project: examples-bookshop
 project_id: 1b17ac89-ad36-42b1-912c-8f87457fddd7
-secrets: null
+sdk_version: v0.2.5
 signature:
-    alg: ed25519/v1
-    body: 8c635a4c69043cd8803d024999764ed85785ee9f27bf2d9f45edb7e12bf923deeae3f85789cbc843451342b1a57d64a52b7afb874e10c200676b12ec5b179900
-    key_id: ed25519:d1f1f31adf965af1
+    alg: ed25519/v2
+    body: 41501c585a30c5734c281837644f94ed9149809f83b250d5ed3a4b0c89d18245795c85d0086a4b30a93e177ae38e0dd867d61d0193b22a56d89d0e7b7e57c50c
+    key_id: ed25519:8615f4d3cb13e7f2
+sources:
+    languages_dir: w17/languages
+    proto_dir: proto
 w17_url: grpcs://api.w17.app:50051

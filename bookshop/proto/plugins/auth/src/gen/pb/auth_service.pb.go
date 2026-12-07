@@ -887,7 +887,7 @@ const file_business_auth_service_proto_rawDesc = "" +
 	"\n" +
 	"\x1bbusiness/auth_service.proto\x12\x10w17.contrib.auth\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18queries/auth_query.proto\x1a\x12types/models.proto\x1a\x11w17/contrib.proto\x1a\x0fw17/field.proto\"\xaa\x01\n" +
 	"\aAuthReq\x12I\n" +
-	"\aheaders\x18\x01 \x03(\v2&.w17.contrib.auth.AuthReq.HeadersEntryB\a\xca\xf3\x18\x03\xa0\x02\x01R\aheaders\x1a:\n" +
+	"\aheaders\x18\x01 \x03(\v2&.w17.contrib.auth.AuthReq.HeadersEntryB\a\xca\xf3\x18\x03\x98\x01\x01R\aheaders\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x18\xfa\xf4\x18\x14authenticate_turnkey\"\xd0\x01\n" +
@@ -919,18 +919,18 @@ const file_business_auth_service_proto_rawDesc = "" +
 	"\n" +
 	"SignInResp\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId\x12\x1f\n" +
-	"\x05token\x18\x02 \x01(\tB\t\xca\xf3\x18\x050\x01\xa0\x02\x01R\x05token\x12'\n" +
+	"\x05token\x18\x02 \x01(\tB\t\xca\xf3\x18\x050\x01\x98\x01\x01R\x05token\x12'\n" +
 	"\x0fpublic_computer\x18\x06 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_in_turnkeyJ\x04\b\x05\x10\x06R\x12device_trust_token\"\xc7\x01\n" +
 	"\tSignUpReq\x12\x1f\n" +
 	"\x05email\x18\x01 \x01(\tB\t\xca\xf3\x18\x05\b\x04@\xc0\x02R\x05email\x12\"\n" +
 	"\bpassword\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02\bBR\bpassword\x121\n" +
 	"\finvite_token\x18\x04 \x01(\tB\x0e\xca\xf3\x18\n" +
-	"\b\x01(\x01@\x80\x01\xa0\x02\x01R\vinviteToken\x12'\n" +
+	"\b\x01 \x01@\x80\x01\x98\x01\x01R\vinviteToken\x12'\n" +
 	"\x0fpublic_computer\x18\x05 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_up_turnkeyJ\x04\b\x03\x10\x04\"\x8c\x01\n" +
 	"\n" +
 	"SignUpResp\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId\x12\x1f\n" +
-	"\x05token\x18\x02 \x01(\tB\t\xca\xf3\x18\x050\x01\xa0\x02\x01R\x05token\x12'\n" +
+	"\x05token\x18\x02 \x01(\tB\t\xca\xf3\x18\x050\x01\x98\x01\x01R\x05token\x12'\n" +
 	"\x0fpublic_computer\x18\x05 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_up_turnkey\"%\n" +
 	"\tWhoAmIReq:\x18\xfa\xf4\x18\x14authenticate_turnkey\"G\n" +
 	"\n" +
@@ -1041,4 +1041,4 @@ func file_business_auth_service_proto_init() {
 	file_business_auth_service_proto_depIdxs = nil
 }
 
-// emit-sha256: 219d523edf77f15831779d6208c17901416a22e2e28b7f7d13b60cc8648fb166
+// emit-sha256: 7c949159e7d2d99bd6483f8ed8350096accbc1bac53a967eff247e6f201681ef
