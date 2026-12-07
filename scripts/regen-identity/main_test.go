@@ -13,10 +13,8 @@ func TestRun(t *testing.T) {
 	everyAllowed := []string{
 		"allowed: org_id (the console's own)",
 		"allowed: org_slug (the console's own)",
-		"allowed: project_id (the console's own)",
 		"allowed: signature.body (the console's own)",
 		"allowed: signature.key_id (the console's own)",
-		"allowed: w17_url (the console's own)",
 	}
 	cases := []struct {
 		name     string
@@ -33,6 +31,10 @@ func TestRun(t *testing.T) {
 		{name: "the signature's alg", before: "committed.yaml", after: "other-alg.yaml", code: 1, differs: []string{"differs: signature.alg"}, allowedL: everyAllowed},
 		{name: "the project slug", before: "committed.yaml", after: "other-project.yaml", code: 1, differs: []string{"differs: project"}, allowedL: everyAllowed},
 		{name: "a nested field", before: "committed.yaml", after: "other-nested.yaml", code: 1, differs: []string{"differs: connections[0].target_migration_id"}, allowedL: everyAllowed},
+		// Codegen never writes these two (only init and project register
+		// do), so a run that changed them is a defect, not the console.
+		{name: "the project id", before: "committed.yaml", after: "other-project-id.yaml", code: 1, differs: []string{"differs: project_id"}, allowedL: everyAllowed},
+		{name: "the console address", before: "committed.yaml", after: "other-w17-url.yaml", code: 1, differs: []string{"differs: w17_url"}, allowedL: everyAllowed},
 		{name: "a dropped field", before: "committed.yaml", after: "dropped-field.yaml", code: 1, differs: []string{"differs: codegen_version"}, allowedL: everyAllowed},
 	}
 	for _, c := range cases {

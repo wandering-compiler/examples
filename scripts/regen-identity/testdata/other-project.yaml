@@ -7,10 +7,10 @@ connections:
 org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 project: shop
-project_id: 69eff853-3d53-4330-bd4d-9764220f4153
+project_id: 907d028b-e1c9-4aa8-b040-3d9d8c91830c
 sdk_version: v0.2.5
 signature:
     alg: ed25519/v1
     body: 9c0e0000444e9d4584c8b7c1995382427a258af06aa73ec32f7a56886d7ed377
     key_id: ed25519:8615f4d3cb13e7f2
-w17_url: grpcs://api.w17.app:50051
+w17_url: localhost:13444

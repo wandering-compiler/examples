@@ -1,25 +1,27 @@
 // regen-identity compares a committed w17/lock.yaml with the one the hosted
 // console's codegen left behind, and fails on any difference outside the
-// fields that name the console and the project's identity on it.
+// fields codegen stamps about the console that ran it.
 //
 // The examples are generated and signed by two consoles: the platform CI's
-// regenerate-e2e uses a console built from the platform commit (its own key,
-// its own address, its own project and organization rows), and this
-// repository's `released` job uses the hosted one. Both must produce the same
-// project. What may differ is exactly what the console stamps about itself:
+// regenerate-e2e uses a console built from the platform commit (its own key),
+// and this repository's `released` job uses the hosted one. Both must produce
+// the same project. In the lock, codegen changes exactly this between them
+// (SignLockForPlacement in the platform's codegen service):
 //
 //	signature.key_id, signature.body   the key that signed, and its signature
-//	w17_url                            the console's address
-//	project_id, org_id, org_slug       the console's rows for the project
+//	org_id, org_slug                   the project's organization on that console
 //
-// signature.alg is not among them: it follows the lock's format, which the
-// project's codegen pin selects, so two consoles writing one project agree on
-// it. Every other field (the pins, the slug `project`, the connections, the
-// targets) is the project itself.
+// project_id and w17_url are not on the list: only `w17ctl init` and
+// `w17ctl project register` write them, never codegen, so a codegen that
+// changed them is a defect this must catch. signature.alg follows the lock's
+// format, which the project's codegen pin selects, so two consoles writing one
+// project agree on it. Every other field (the pins, the slug `project`, the
+// connections, the targets) is the project itself.
 //
 // Both lock formats are YAML documents with these keys at the top level (v1
 // and v2 differ elsewhere: lock-format.md in the platform repository), and a
-// JSON document is YAML too, so one decoder reads all of them.
+// JSON document is YAML too, so one decoder reads all of them. The comparison
+// is of content: a rewrite that keeps every value is the same lock.
 //
 // Usage: regen-identity <committed lock> <regenerated lock>
 // Either may be "-", standard input.
@@ -38,15 +40,13 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// allowed are the lock fields a different console may write differently, as
-// dotted paths from the document root.
+// allowed are the lock fields codegen on a different console writes
+// differently, as dotted paths from the document root.
 var allowed = []string{
 	"org_id",
 	"org_slug",
-	"project_id",
 	"signature.body",
 	"signature.key_id",
-	"w17_url",
 }
 
 func main() {

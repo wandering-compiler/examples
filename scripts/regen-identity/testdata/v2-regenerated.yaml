@@ -2,11 +2,11 @@ codegen_version: v0.3
 org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 project: shop
-project_id: dceefc0e-edfb-477a-a230-ed461733de9a
+project_id: 0e4f6b81-5437-400f-a0bf-4d81cc211612
 signature:
     alg: ed25519/v2
     body: bb
     key_id: ed25519:2222222222222222
 sources:
     proto_dir: proto
-w17_url: grpcs://api.w17.app:50051
+w17_url: localhost:50799
