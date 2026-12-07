@@ -512,12 +512,17 @@ jobs:
       # from a broken one, and the runner is gone once the job ends.
       - name: Stack state and logs (on failure)
         if: failure()
+        # Read from the containers themselves, not from `docker compose ls`:
+        # on plugins#303 it listed no project although the suite had left
+        # its stack running, and the step printed nothing.
         run: |
-          for p in $(docker compose ls --all --format json | jq -r '.[].Name'); do
-            echo "::group::compose project $p: containers"
-            docker compose -p "$p" ps -a || true
-            echo "::endgroup::"
-            echo "::group::compose project $p: the last 150 lines of every service, with times"
-            docker compose -p "$p" logs --no-color --timestamps --tail=150 || true
+          echo "::group::every container (name, state, compose project)"
+          docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Label "com.docker.compose.project"}}' || true
+          echo "::endgroup::"
+          for c in $(docker ps -aq); do
+            name=$(docker inspect -f '{{.Name}}' "$c" | sed 's#^/##')
+            echo "::group::$name: state and the last 150 lines, with times"
+            docker inspect -f 'state={{.State.Status}} exit={{.State.ExitCode}} restarts={{.RestartCount}} started={{.State.StartedAt}} health={{if .State.Health}}{{.State.Health.Status}}{{end}}' "$c" || true
+            docker logs --timestamps --tail=150 "$c" 2>&1 || true
             echo "::endgroup::"
           done
