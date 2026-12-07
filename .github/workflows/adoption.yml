@@ -40,7 +40,8 @@ on:
           lock fields codegen stamps about the console (scripts/check-regen-identity.sh). For this
           repository's own released run, where nothing under review replaces the SDK or the
           plugins: the committed examples may come from the console the platform CI builds, and
-          the hosted one must generate the same. Checked on the stable w17ctl row only.
+          the hosted one must generate the same. Checked on the stable w17ctl row only, so a
+          w17ctl_version other than stable fails the run rather than skip the check.
         type: boolean
         default: false
     secrets:
@@ -64,6 +65,17 @@ jobs:
     outputs:
       examples: ${{ steps.list.outputs.examples }}
     steps:
+      # The regeneration check runs on the stable w17ctl row only. A
+      # w17ctl_version other than stable leaves no such row, and the check
+      # would pass by never running: refuse the combination instead.
+      - name: Refuse a regeneration check no row would run
+        if: inputs.check_regen_identity && inputs.w17ctl_version != '' && inputs.w17ctl_version != 'stable'
+        env:
+          W17CTL_VERSION: ${{ inputs.w17ctl_version }}
+        run: |
+          echo "::error::check_regen_identity runs on the stable w17ctl row only, and w17ctl_version=$W17CTL_VERSION leaves none: the check would not run. Leave w17ctl_version empty (or stable), or check_regen_identity off."
+          exit 1
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: wandering-compiler/examples

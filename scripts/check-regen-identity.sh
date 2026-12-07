@@ -19,7 +19,8 @@
 # the egress clients (proto/clients/*/*.proto), in a (w17.lock_signature)
 # option. Those get no allowance: an examples line keeps the hosted console's
 # signatures, which it reproduces byte for byte (the signature is
-# deterministic), and hosted codegen refuses one another console made before
+# deterministic for one signing key; a key rotation re-signs every ACL lock),
+# and hosted codegen refuses one another console made before
 # this runs. A difference in one is a difference in what it signs.
 #
 # Run on what git tracks, so it cannot see generated output git ignores, a
@@ -34,7 +35,9 @@
 #
 # Exit 0: the committed tree. 1: it differs (each path and lock field is
 # listed). 2: a lock could not be read. 3: the comparer could not be built or
-# run. 2 and 3 say "could not compare": they are never a divergence.
+# run. 2 and 3 say "could not compare", never that the example differs, but
+# they still fail the job: 2 is deterministic (fix the lock or the comparer),
+# 3 may be transient (run the job again).
 set -euo pipefail
 
 dir="${1:-.}"
@@ -45,9 +48,15 @@ lock="${prefix}w17/lock.yaml"
 name="${prefix%/}"
 name="${name:-.}"
 
+# could_not_compare <reason> <exit> <advice>
 could_not_compare() {
-	echo "::error::$name: could not compare $lock with the committed one: $1. This says nothing about the example; run the job again."
+	echo "::error::$name: could not compare $lock with the committed one: $1. $3"
 	exit "$2"
+}
+
+# The comparer could not be built or run: nothing about the example.
+comparer_unavailable() {
+	could_not_compare "$1" 3 "This says nothing about the example; run the job again."
 }
 
 # same_content <path>: the file in the tree has the content HEAD has (as git
@@ -108,11 +117,11 @@ if [ "$lock_changed" = 1 ]; then
 		if "$here/build-regen-identity.sh" "$work/regen-identity" >&2; then
 			bin="$work/regen-identity"
 		else
-			could_not_compare "the lock comparer did not build" 3
+			comparer_unavailable "the lock comparer did not build"
 		fi
 	fi
 	if [ ! -x "$bin" ]; then
-		could_not_compare "the lock comparer $bin is not there (it did not build)" 3
+		comparer_unavailable "the lock comparer $bin is not there (it did not build)"
 	fi
 	set +e
 	lock_report="$(git -C "$top" show "HEAD:$lock" | "$bin" - "$top/$lock")"
@@ -122,8 +131,9 @@ if [ "$lock_changed" = 1 ]; then
 	case "$rc" in
 	0) ;;
 	1) lock_failed=1 ;;
-	2) could_not_compare "a lock could not be read" 2 ;;
-	*) could_not_compare "the lock comparer failed (exit $rc)" 3 ;;
+	2) could_not_compare "a lock could not be read as a YAML mapping (the comparer's error is above)" 2 \
+		"A re-run gives the same result: look at the committed and the regenerated w17/lock.yaml, and fix the lock or the comparer." ;;
+	*) comparer_unavailable "the lock comparer failed (exit $rc)" ;;
 	esac
 fi
 
@@ -145,6 +155,9 @@ Likely causes, and the fix for each:
     commit the result.
   - The hosted compiler changed since the commit was generated (a patch
     deploy): the same regeneration.
+  - The hosted console rotated its signing key, which re-signs every ACL
+    lock (proto/domains/*/w17.lock.acl.proto shows as changed): the same
+    regeneration.
 EOF
 for p in "${bad[@]}"; do
 	echo "  file: $p"

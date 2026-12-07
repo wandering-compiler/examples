@@ -69,6 +69,7 @@ fresh lockfield
 cp "$fixtures/other-field.yaml" "$repo/shop/w17/lock.yaml"
 expect "another lock field" 1 "lock field: sdk_version"
 expect "a failure names its likely causes" 1 "Likely causes, and the fix for each:"
+expect "a failure names a signing key rotation" 1 "rotated its signing key"
 
 fresh alg
 cp "$fixtures/other-alg.yaml" "$repo/shop/w17/lock.yaml"
@@ -119,6 +120,7 @@ expect "a rename's source is not an entry" 1 "file: shop/extra.txt (new)" "file:
 fresh broken
 printf 'a: [\n' > "$repo/shop/w17/lock.yaml"
 expect "a lock that does not parse" 2 "could not compare"
+expect "a lock that does not parse is not worth a re-run" 2 "A re-run gives the same result" "run the job again"
 
 # The comparer is built in a step of its own; when that fails, a changed lock
 # cannot be compared, which is never reported as a divergence.
@@ -126,6 +128,7 @@ fresh nocomparer
 cp "$fixtures/identity-only.yaml" "$repo/shop/w17/lock.yaml"
 envs=(REGEN_IDENTITY_BIN="$work/not-built")
 expect "a comparer that was not built" 3 "could not compare" "does not reproduce"
+expect "a comparer that was not built is worth a re-run" 3 "run the job again"
 fresh nocomparerunchanged
 expect "no comparer, and no lock to compare" 0 "is what is committed"
 
