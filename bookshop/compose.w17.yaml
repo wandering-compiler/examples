@@ -63,13 +63,15 @@ services:
       retries: 30
 
   # Distributed tracing backend — Jaeger all-in-one. Default-on:
-  # every bundle ships W17_OTEL_ENDPOINT=w17-tracing:4317 in its
-  # .env.defaults, so OTLP/gRPC spans land here and you can open
-  # the UI to confirm the whole request path is traced.
+  # each domain's storage bundle hosts its telemetry consumer, which
+  # ships W17_OTEL_ENDPOINT=w17-tracing:4318 in its .env.defaults
+  # and exports the domain's system events here over OTLP/HTTP —
+  # every bundle's calls as traces, and the processes' metrics —
+  # so you can open the UI to confirm the whole request path.
   #
   #   UI:   http://localhost:16686
-  #   OTLP: w17-tracing:4317 (in-network only — bundles dial it
-  #         over the compose network; not host-published)
+  #   OTLP: w17-tracing:4318 (HTTP) and :4317 (gRPC), in-network
+  #         only — reached over the compose network; not host-published
   #
   # Free for local dev (Apache-2.0, self-hosted image). Turn it
   # OFF without editing this tool-owned file — in the sibling
@@ -85,11 +87,12 @@ services:
       COLLECTOR_OTLP_ENABLED: "true"
     ports:
       - "${W17_BIND_HOST:-0.0.0.0}:${W17_TRACING_UI_HOST_PORT:-16686}:16686"
-    # OTLP ingest is internal-only: bundles reach it at
-    # w17-tracing:4317 over the compose network, so it
-    # is exposed to siblings but never host-published.
+    # OTLP ingest is internal-only: the telemetry consumers reach it at
+    # w17-tracing:4318 (OTLP/HTTP) over the compose network,
+    # so it is exposed to siblings but never host-published.
     expose:
       - "4317"
+      - "4318"
 
 volumes:
   catalog-postgres-data:
