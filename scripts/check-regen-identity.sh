@@ -25,8 +25,7 @@
 #
 # Run on what git tracks, so it cannot see generated output git ignores, a
 # committed file the hosted console no longer produces (codegen never
-# deletes), or seeds it does not render again (the platform's
-# docs/decisions/the-next-line.md lists these).
+# deletes), or seeds it does not render again.
 #
 # The lock is compared by scripts/regen-identity. REGEN_IDENTITY_BIN names the
 # built comparer (the workflow builds it once per job with
@@ -147,8 +146,7 @@ cat <<'EOF'
 Likely causes, and the fix for each:
   - The platform CI's console generated the commit, and the hosted console
     generates something else: output that depends on the console is a
-    compiler defect. Fix it in the platform (docs/decisions/the-next-line.md
-    there), not here.
+    compiler defect. Fix it in the platform, not here.
   - This w17ctl writes differently from the one that generated the commit (a
     line it adds to w17/.gitignore, a rewrite it no longer skips): regenerate
     the example with the newest stable w17ctl against the hosted console and
