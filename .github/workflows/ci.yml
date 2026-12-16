@@ -34,7 +34,21 @@ jobs:
   released:
     if: github.event_name != 'schedule' && github.base_ref != 'next' && github.ref_name != 'next'
     uses: ./.github/workflows/adoption.yml
+    with:
+      check_regen_identity: true
     secrets: inherit
+
+  # The tests of the check `released` runs after codegen
+  # (scripts/check-regen-identity.sh and the lock comparer under it).
+  scripts:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w/scripts/regen-identity golang:1.27 go vet ./...
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w/scripts/regen-identity golang:1.27 go test ./...
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w golang:1.27 scripts/tests/check-regen-identity.sh
 
   # Also on a manual run, to try the main branches without waiting for night.
   nightly:

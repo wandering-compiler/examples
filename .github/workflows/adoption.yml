@@ -34,6 +34,16 @@ on:
           fails, so the plugins CI leaves mcp out on purpose.
         type: string
         default: ""
+      check_regen_identity:
+        description: >-
+          after codegen, fail unless the example is exactly the committed tree, apart from the
+          lock fields codegen stamps about the console (scripts/check-regen-identity.sh). For this
+          repository's own released run, where nothing under review replaces the SDK or the
+          plugins: the committed examples may come from the console the platform CI builds, and
+          the hosted one must generate the same. Checked on the stable w17ctl row only, so a
+          w17ctl_version other than stable fails the run rather than skip the check.
+        type: boolean
+        default: false
     secrets:
       W17_TOKEN:
         description: API token of a machine account on the console
@@ -49,20 +59,45 @@ permissions:
 
 jobs:
   # Which examples to run: the `examples` input, or every directory with a
-  # w17/lock.yaml.
+  # w17/lock.yaml — with an SDK under review, only those on its line.
   list:
     runs-on: ubuntu-latest
     outputs:
       examples: ${{ steps.list.outputs.examples }}
     steps:
+      # The regeneration check runs on the stable w17ctl row only. A
+      # w17ctl_version other than stable leaves no such row, and the check
+      # would pass by never running: refuse the combination instead.
+      - name: Refuse a regeneration check no row would run
+        if: inputs.check_regen_identity && inputs.w17ctl_version != '' && inputs.w17ctl_version != 'stable'
+        env:
+          W17CTL_VERSION: ${{ inputs.w17ctl_version }}
+        run: |
+          echo "::error::check_regen_identity runs on the stable w17ctl row only, and w17ctl_version=$W17CTL_VERSION leaves none: the check would not run. Leave w17ctl_version empty (or stable), or check_regen_identity off."
+          exit 1
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: wandering-compiler/examples
           ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || 'main' }}
           path: examples
 
+      - name: Resolve the SDK's line
+        id: sdk
+        if: inputs.sdk_ref != ''
+        run: |
+          set -euo pipefail
+          v="$(docker run --rm -e GOFLAGS=-mod=mod -e GODEBUG=http2client=0 golang:1.27 go list -m -f '{{.Version}}' "github.com/wandering-compiler/sdk/go@${{ inputs.sdk_ref }}")"
+          line="$(printf '%s' "$v" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')"
+          echo "line=$line" >> "$GITHUB_OUTPUT"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "SDK at $v, the $line line"
+
       - id: list
         working-directory: examples
+        env:
+          SDK_LINE: ${{ steps.sdk.outputs.line }}
+          SDK_VERSION: ${{ steps.sdk.outputs.version }}
         run: |
           set -euo pipefail
           list="${{ inputs.examples }}"
@@ -74,6 +109,27 @@ jobs:
             done
           fi
           [ -n "$list" ] || { echo "::error::no example (a directory with w17/lock.yaml) found"; exit 1; }
+          # The SDK and codegen are on one line: an SDK under review runs only
+          # the examples that generate with its line (no codegen_version is
+          # v0.1; an RC pin is its minor's). The others are never paired with
+          # it — said, not hidden. A v0.0.0 pseudo-version names no line.
+          if [ -n "$SDK_LINE" ] && [ "$SDK_LINE" != v0.0 ]; then
+            kept="" left=""
+            for e in $list; do
+              pin="$(sed -n 's/^codegen_version:[[:space:]]*//p' "$e/w17/lock.yaml" | tr -d '"' | head -n1)"
+              if [ -z "$pin" ]; then line=v0.1; else line="$(printf '%s' "$pin" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')"; fi
+              if [ "$line" = "$SDK_LINE" ]; then kept="$kept $e"; else left="$left $e($line)"; fi
+            done
+            if [ -n "$left" ]; then
+              echo "::notice::SDK $SDK_VERSION is on the $SDK_LINE line; these examples generate with another line and are not run against it:$left"
+            fi
+            if [ -z "$kept" ]; then
+              echo "::notice::no example generates with $SDK_LINE yet, so nothing is run against SDK $SDK_VERSION. The examples move to $SDK_LINE with its release."
+              echo "examples=[]" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            list="$kept"
+          fi
           # shellcheck disable=SC2086 # the list is space-separated on purpose
           json="$(printf '%s\n' $list | jq -R . | jq -cs .)"
           echo "examples=$json" >> "$GITHUB_OUTPUT"
@@ -87,6 +143,7 @@ jobs:
   # containers as a module proxy (see "Serve the module cache").
   modules:
     needs: list
+    if: needs.list.outputs.examples != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -171,6 +228,7 @@ jobs:
   # the run's length rather than the sum of all of them.
   example:
     needs: [list, modules]
+    if: needs.list.outputs.examples != '[]'
     name: ${{ matrix.example }} (w17ctl ${{ matrix.w17ctl }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -204,6 +262,31 @@ jobs:
           # from the SDK or the plugins tests the examples as they are.
           ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || 'main' }}
           path: examples
+
+      # The SDK and codegen are on one line: code a v0.2 engine writes builds
+      # only against a v0.2 SDK, a v0.3 engine's only against a v0.3 SDK. An
+      # SDK under review of another line than the example's codegen_version
+      # is a pairing that must not exist, so it fails here, saying so,
+      # instead of as a build error deep in the generated tree.
+      - name: Refuse an SDK of another line than the example
+        if: inputs.sdk_ref != ''
+        working-directory: examples/${{ matrix.example }}
+        env:
+          SDK_VERSION: ${{ needs.modules.outputs.sdk_version }}
+        run: |
+          set -euo pipefail
+          pin="$(sed -n 's/^codegen_version:[[:space:]]*//p' w17/lock.yaml | tr -d '"' | head -n1)"
+          # No pin is v0.1 for good; an RC pin is its minor's.
+          if [ -z "$pin" ]; then line=v0.1; else line="$(printf '%s' "$pin" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')"; fi
+          sdk_line="$(printf '%s' "$SDK_VERSION" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')"
+          if [ "$sdk_line" = v0.0 ]; then
+            exit 0 # an SDK commit from before its first release names no line
+          fi
+          if [ "$sdk_line" != "$line" ]; then
+            echo "::error::the SDK under review ($SDK_VERSION) is on the $sdk_line line and ${{ matrix.example }} generates with $line (codegen_version ${pin:-none}): the SDK and codegen must be on one line. The examples move to $sdk_line with its release."
+            exit 1
+          fi
+          echo "SDK $SDK_VERSION and codegen ${pin:-none} are both on $line"
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: inputs.plugins_ref != ''
@@ -288,6 +371,20 @@ jobs:
           echo "W17_GOPROXY_CONTAINER=w17-goproxy" >> "$GITHUB_ENV"
           echo "module cache served at http://$ip ($(du -sh "$HOME/gomod" | cut -f1))"
 
+      # The lock comparer check-regen-identity.sh runs, built once for the job
+      # (three tries: its one module comes from a proxy). A build that still
+      # fails is not a failure of this step: the check then says it could not
+      # compare a changed lock, never that the example differs from it.
+      - name: Build the lock comparer
+        if: inputs.check_regen_identity && matrix.w17ctl == 'stable'
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/regen-identity/regen-identity"
+          if ! "$GITHUB_WORKSPACE/examples/scripts/build-regen-identity.sh" "$bin"; then
+            echo "::warning::the lock comparer did not build: a changed lock cannot be compared in this job"
+          fi
+          echo "REGEN_IDENTITY_BIN=$bin" >> "$GITHUB_ENV"
+
       - name: Generate, build and test
         working-directory: examples/${{ matrix.example }}
         run: |
@@ -366,6 +463,17 @@ jobs:
             sleep "$wait"
           done
           rm -f codegen.log
+          # Right after codegen, before anything below edits the tree: the
+          # hosted console must regenerate the committed example. A commit
+          # generated by the platform CI's own console differs from it only
+          # in the lock's signature key and body, org_id and org_slug; any
+          # other file or lock field is listed and fails. The newest stable
+          # w17ctl is the one it compares with, so the pre row does not run
+          # it: one report per example, and a prerelease that writes more (a
+          # new .gitignore line) shows when it becomes the stable release.
+          if [ "${{ inputs.check_regen_identity }}" = true ] && [ "${{ matrix.w17ctl }}" = stable ]; then
+            "$GITHUB_WORKSPACE/examples/scripts/check-regen-identity.sh"
+          fi
           # The plugins under review can change their tables, and a binary
           # refuses a seed rendered against another schema ("the schema it was
           # rendered against changed"). So the swapped-in plugins get their
@@ -512,12 +620,17 @@ jobs:
       # from a broken one, and the runner is gone once the job ends.
       - name: Stack state and logs (on failure)
         if: failure()
+        # Read from the containers themselves, not from `docker compose ls`:
+        # on plugins#303 it listed no project although the suite had left
+        # its stack running, and the step printed nothing.
         run: |
-          for p in $(docker compose ls --all --format json | jq -r '.[].Name'); do
-            echo "::group::compose project $p: containers"
-            docker compose -p "$p" ps -a || true
-            echo "::endgroup::"
-            echo "::group::compose project $p: the last 150 lines of every service, with times"
-            docker compose -p "$p" logs --no-color --timestamps --tail=150 || true
+          echo "::group::every container (name, state, compose project)"
+          docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Label "com.docker.compose.project"}}' || true
+          echo "::endgroup::"
+          for c in $(docker ps -aq); do
+            name=$(docker inspect -f '{{.Name}}' "$c" | sed 's#^/##')
+            echo "::group::$name: state and the last 150 lines, with times"
+            docker inspect -f 'state={{.State.Status}} exit={{.State.ExitCode}} restarts={{.RestartCount}} started={{.State.StartedAt}} health={{if .State.Health}}{{.State.Health.Status}}{{end}}' "$c" || true
+            docker logs --timestamps --tail=150 "$c" 2>&1 || true
             echo "::endgroup::"
           done

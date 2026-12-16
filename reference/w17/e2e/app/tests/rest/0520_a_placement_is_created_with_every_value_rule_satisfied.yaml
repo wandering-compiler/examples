@@ -37,8 +37,13 @@ expect:
 # both silent = the hub lost its bus; 0060 alone silent = the label
 # stopped being relayed past the first tier. Neither is visible in a
 # response body — the row is written in every one of those worlds.
+#
+# The window is 15 s, not the default 5: this is the first event the storage
+# tier emits after the stack started, and its subscriber's first delivery can
+# take longer on a loaded CI runner (as business-python's first await does).
 await_events:
     - topic: directory.plan.published
+      timeout_ms: 15000
       match:
         plan_id: {matcher: eq, value: "${plan.id}"}
         tier: {matcher: eq, value: FEATURED}
