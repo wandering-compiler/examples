@@ -59,7 +59,7 @@ permissions:
 
 jobs:
   # Which examples to run: the `examples` input, or every directory with a
-  # w17/lock.yaml.
+  # w17/lock.yaml — with an SDK under review, only those on its line.
   list:
     runs-on: ubuntu-latest
     outputs:
@@ -82,8 +82,22 @@ jobs:
           ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || 'main' }}
           path: examples
 
+      - name: Resolve the SDK's line
+        id: sdk
+        if: inputs.sdk_ref != ''
+        run: |
+          set -euo pipefail
+          v="$(docker run --rm -e GOFLAGS=-mod=mod -e GODEBUG=http2client=0 golang:1.27 go list -m -f '{{.Version}}' "github.com/wandering-compiler/sdk/go@${{ inputs.sdk_ref }}")"
+          line="$(printf '%s' "$v" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')"
+          echo "line=$line" >> "$GITHUB_OUTPUT"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "SDK at $v, the $line line"
+
       - id: list
         working-directory: examples
+        env:
+          SDK_LINE: ${{ steps.sdk.outputs.line }}
+          SDK_VERSION: ${{ steps.sdk.outputs.version }}
         run: |
           set -euo pipefail
           list="${{ inputs.examples }}"
@@ -95,6 +109,27 @@ jobs:
             done
           fi
           [ -n "$list" ] || { echo "::error::no example (a directory with w17/lock.yaml) found"; exit 1; }
+          # The SDK and codegen are on one line: an SDK under review runs only
+          # the examples that generate with its line (no codegen_version is
+          # v0.1; an RC pin is its minor's). The others are never paired with
+          # it — said, not hidden. A v0.0.0 pseudo-version names no line.
+          if [ -n "$SDK_LINE" ] && [ "$SDK_LINE" != v0.0 ]; then
+            kept="" left=""
+            for e in $list; do
+              pin="$(sed -n 's/^codegen_version:[[:space:]]*//p' "$e/w17/lock.yaml" | tr -d '"' | head -n1)"
+              if [ -z "$pin" ]; then line=v0.1; else line="$(printf '%s' "$pin" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')"; fi
+              if [ "$line" = "$SDK_LINE" ]; then kept="$kept $e"; else left="$left $e($line)"; fi
+            done
+            if [ -n "$left" ]; then
+              echo "::notice::SDK $SDK_VERSION is on the $SDK_LINE line; these examples generate with another line and are not run against it:$left"
+            fi
+            if [ -z "$kept" ]; then
+              echo "::notice::no example generates with $SDK_LINE yet, so nothing is run against SDK $SDK_VERSION. The examples move to $SDK_LINE with its release."
+              echo "examples=[]" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            list="$kept"
+          fi
           # shellcheck disable=SC2086 # the list is space-separated on purpose
           json="$(printf '%s\n' $list | jq -R . | jq -cs .)"
           echo "examples=$json" >> "$GITHUB_OUTPUT"
@@ -108,6 +143,7 @@ jobs:
   # containers as a module proxy (see "Serve the module cache").
   modules:
     needs: list
+    if: needs.list.outputs.examples != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -192,6 +228,7 @@ jobs:
   # the run's length rather than the sum of all of them.
   example:
     needs: [list, modules]
+    if: needs.list.outputs.examples != '[]'
     name: ${{ matrix.example }} (w17ctl ${{ matrix.w17ctl }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
