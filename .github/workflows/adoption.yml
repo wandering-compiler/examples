@@ -226,6 +226,31 @@ jobs:
           ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || 'main' }}
           path: examples
 
+      # The SDK and codegen are on one line: code a v0.2 engine writes builds
+      # only against a v0.2 SDK, a v0.3 engine's only against a v0.3 SDK. An
+      # SDK under review of another line than the example's codegen_version
+      # is a pairing that must not exist, so it fails here, saying so,
+      # instead of as a build error deep in the generated tree.
+      - name: Refuse an SDK of another line than the example
+        if: inputs.sdk_ref != ''
+        working-directory: examples/${{ matrix.example }}
+        env:
+          SDK_VERSION: ${{ needs.modules.outputs.sdk_version }}
+        run: |
+          set -euo pipefail
+          pin="$(sed -n 's/^codegen_version:[[:space:]]*//p' w17/lock.yaml | tr -d '"' | head -n1)"
+          # No pin is v0.1 for good; an RC pin is its minor's.
+          if [ -z "$pin" ]; then line=v0.1; else line="$(printf '%s' "$pin" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')"; fi
+          sdk_line="$(printf '%s' "$SDK_VERSION" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')"
+          if [ "$sdk_line" = v0.0 ]; then
+            exit 0 # an SDK commit from before its first release names no line
+          fi
+          if [ "$sdk_line" != "$line" ]; then
+            echo "::error::the SDK under review ($SDK_VERSION) is on the $sdk_line line and ${{ matrix.example }} generates with $line (codegen_version ${pin:-none}): the SDK and codegen must be on one line. The examples move to $sdk_line with its release."
+            exit 1
+          fi
+          echo "SDK $SDK_VERSION and codegen ${pin:-none} are both on $line"
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: inputs.plugins_ref != ''
         with:
