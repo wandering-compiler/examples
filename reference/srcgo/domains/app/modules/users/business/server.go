@@ -25,9 +25,8 @@ import (
 	"fmt"
 	"log"
 
-	"google.golang.org/grpc/metadata"
-
 	"github.com/wandering-compiler/sdk/go/core/observx"
+	"github.com/wandering-compiler/sdk/go/lib/reqmeta"
 
 	userspb "github.com/wandering-compiler/examples/reference/gen/pb/domains/app/workspace/users"
 
@@ -101,31 +100,14 @@ func projectListUsers(in *userspb.ListUsersResp) *userspb.ListUsersResp {
 	return out
 }
 
-// mdFirst returns the first value of an incoming metadata key, or
-// "" when the key never arrived. Deliberately not "" vs absent —
-// the gateway middlewares never stamp an empty value (a blank
-// header is skipped), so the two cases are the same fact: nothing
-// routed a value here.
-func mdFirst(md metadata.MD, key string) string {
-	if vs := md.Get(key); len(vs) > 0 {
+// hdrFirst returns the first value a trusted tier forwarded under key, or
+// "" when the key never arrived. Deliberately not "" vs absent — the
+// gateway middlewares never stamp an empty value (a blank header is
+// skipped), so the two cases are the same fact: nothing routed a value
+// here.
+func hdrFirst(in reqmeta.Incoming, key string) string {
+	if vs := in.Header(key); len(vs) > 0 {
 		return vs[0]
-	}
-	return ""
-}
-
-// mdLast returns the LAST value of an incoming metadata key — the one
-// a real consumer of a PRECEDENCE-carrying key reads.
-//
-// Propagated headers arrive once, so mdFirst answers them. The locale
-// keys do not: the gateway appends one value per writer, weakest first
-// (auto-installed Accept-Language rename → authored header_renames →
-// per-endpoint metadata_bindings), and `i18n.LocaleFromContext` /
-// `i18n.FormatLocaleFromContext` both take the last. Echoing the first
-// would report a value no handler in the stack acts on — which is the
-// opposite of what this method exists for.
-func mdLast(md metadata.MD, key string) string {
-	if vs := md.Get(key); len(vs) > 0 {
-		return vs[len(vs)-1]
 	}
 	return ""
 }
@@ -145,13 +127,16 @@ func mdLast(md metadata.MD, key string) string {
 // (`X-Client-Version` → `x-client-version`), while a rename or a
 // metadata binding writes the key the declaration NAMES.
 func (s *UsersServer) EchoRequestContext(ctx context.Context, _ *userspb.EchoRequestContextReq) (*userspb.EchoRequestContextResp, error) {
-	md, _ := metadata.FromIncomingContext(ctx)
+	in := reqmeta.From(ctx)
 	return &userspb.EchoRequestContextResp{
-		RequestId:     mdFirst(md, "x-request-id"),
-		ClientVersion: mdFirst(md, "x-client-version"),
-		TraceOrigin:   mdFirst(md, "w17-trace-origin"),
-		EchoChannel:   mdFirst(md, "w17-echo-channel"),
-		Language:      mdLast(md, "w17-language"),
+		RequestId:     in.RequestID(),
+		ClientVersion: hdrFirst(in, "x-client-version"),
+		TraceOrigin:   hdrFirst(in, "w17-trace-origin"),
+		EchoChannel:   hdrFirst(in, "w17-echo-channel"),
+		// The LAST value: the gateway appends one per writer, weakest first
+		// (auto-installed Accept-Language rename → authored header_renames →
+		// per-endpoint metadata_bindings), and i18n reads the last too.
+		Language: in.Language(),
 	}, nil
 }
 

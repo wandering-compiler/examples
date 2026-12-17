@@ -1,0 +1,5 @@
+# The generated client (w17ctl codegen writes it; never commit it).
+/api/
+node_modules/
+/.next/
+next-env.d.ts

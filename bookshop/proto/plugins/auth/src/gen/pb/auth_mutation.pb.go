@@ -2587,7 +2587,7 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"thumbprint\x18\x05 \x01(\tR\n" +
 	"thumbprint\x12'\n" +
 	"\x0fpublic_computer\x18\x06 \x01(\bR\x0epublicComputer\x12;\n" +
-	"\x15approved_by_device_id\x18\a \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\x12approvedByDeviceId\"C\n" +
+	"\x15approved_by_device_id\x18\a \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\x12approvedByDeviceId\"C\n" +
 	"\x0eIssueTokenResp\x121\n" +
 	"\x05token\x18\x01 \x01(\v2\x1b.w17.contrib.auth.UserTokenR\x05token\"R\n" +
 	"\x0eRevokeTokenReq\x12!\n" +
@@ -2595,7 +2595,7 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\n" +
 	"token_hash\x18\x02 \x01(\tR\ttokenHash\"l\n" +
 	"\x13UpgradeTokenHashReq\x12,\n" +
-	"\flegacy_token\x18\x01 \x01(\tB\t\xca\xf3\x18\x050\x01\xa0\x02\x01R\vlegacyToken\x12'\n" +
+	"\flegacy_token\x18\x01 \x01(\tB\t\xca\xf3\x18\x050\x01\x98\x01\x01R\vlegacyToken\x12'\n" +
 	"\n" +
 	"token_hash\x18\x02 \x01(\tB\b\xca\xf3\x18\x04\b\x01@@R\ttokenHash\"\x16\n" +
 	"\x14UpgradeTokenHashResp\"E\n" +
@@ -2657,12 +2657,12 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"thumbprint\"\x19\n" +
 	"\x17ResetSignInAttemptsResp\"\xa7\x03\n" +
 	"\x14RecordSignInEventReq\x12!\n" +
-	"\auser_id\x18\x01 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\x06userId\x12%\n" +
+	"\auser_id\x18\x01 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\x06userId\x12%\n" +
 	"\aaddress\x18\x02 \x01(\tB\v\xca\xf3\x18\a\b\x010\x01@\xc0\x02R\aaddress\x12%\n" +
-	"\tdevice_id\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\bdeviceId\x12*\n" +
+	"\tdevice_id\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\bdeviceId\x12*\n" +
 	"\n" +
 	"thumbprint\x18\x04 \x01(\tB\n" +
-	"\xca\xf3\x18\x06\b\x01(\x01@+R\n" +
+	"\xca\xf3\x18\x06\b\x01 \x01@+R\n" +
 	"thumbprint\x12\x1a\n" +
 	"\x02ip\x18\x05 \x01(\tB\n" +
 	"\xca\xf3\x18\x06\b\x010\x01@-R\x02ip\x12*\n" +
@@ -2715,21 +2715,21 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
 	"\arole_id\x18\x02 \x01(\tR\x06roleId\x12'\n" +
 	"\n" +
-	"revoked_by\x18\x04 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\trevokedBy:\b\xfa\xf4\x18\x04rbac\"T\n" +
+	"revoked_by\x18\x04 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\trevokedBy:\b\xfa\xf4\x18\x04rbac\"T\n" +
 	"\x16RevokeRoleFromUserResp\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
 	"\arole_id\x18\x02 \x01(\tR\x06roleId:\b\xfa\xf4\x18\x04rbac\"\x85\x01\n" +
 	"\x16AddPermissionToRoleReq\x12\x17\n" +
 	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12#\n" +
 	"\rpermission_id\x18\x02 \x01(\x05R\fpermissionId\x12#\n" +
-	"\badded_by\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\aaddedBy:\b\xfa\xf4\x18\x04rbac\"n\n" +
+	"\badded_by\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\aaddedBy:\b\xfa\xf4\x18\x04rbac\"n\n" +
 	"\x17AddPermissionToRoleResp\x12I\n" +
 	"\x0frole_permission\x18\x01 \x01(\v2 .w17.contrib.auth.RolePermissionR\x0erolePermission:\b\xfa\xf4\x18\x04rbac\"\x8e\x01\n" +
 	"\x1bRemovePermissionFromRoleReq\x12\x17\n" +
 	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12#\n" +
 	"\rpermission_id\x18\x02 \x01(\x05R\fpermissionId\x12'\n" +
 	"\n" +
-	"removed_by\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\tremovedBy:\b\xfa\xf4\x18\x04rbac\"f\n" +
+	"removed_by\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\tremovedBy:\b\xfa\xf4\x18\x04rbac\"f\n" +
 	"\x1cRemovePermissionFromRoleResp\x12\x17\n" +
 	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12#\n" +
 	"\rpermission_id\x18\x02 \x01(\x05R\fpermissionId:\b\xfa\xf4\x18\x04rbac\"a\n" +
@@ -2750,7 +2750,8 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\x05email\x12\x14$response.user.email\n" +
 	"'\n" +
 	"\n" +
-	"created_at\x12\x19$response.user.created_at\xf2\xf3\x18\xd9\aB\xd6\a\n" +
+	"created_at\x12\x19$response.user.created_at\xf2\xf3\x18\xd9\a\n" +
+	"\xd6\a\n" +
 	"\x04main\x12\xcd\aINSERT INTO @module.User SET email = :email, password_hash = :password_hash RETURNING id AS user.id,           email AS user.email,           password_hash AS user.password_hash,           created_at AS user.created_at,           ?feature(email_verification) email_verified_at AS user.email_verified_at,           ?feature(email_verification) email_proof AS user.email_proof,           ?feature(user_admin) disabled_at AS user.disabled_at,           ?feature(service_account) kind AS user.kind,           device_trust_revoked_at AS user.device_trust_revoked_at,           ?feature(user_admin) erased_at AS user.erased_at,           ?feature(marketing_consent) marketing_consent AS user.marketing_consent,           ?feature(marketing_consent) marketing_consent_at AS user.marketing_consent_at,           ?feature(bot_token_guard) allowed_cidrs AS user.allowed_cidrs,           sign_in_failures AS user.sign_in_failures,           sign_in_window_at AS user.sign_in_window_at\x12\xb3\x0e\n" +
 	"\n" +
 	"IssueToken\x12\x1f.w17.contrib.auth.IssueTokenReq\x1a .w17.contrib.auth.IssueTokenResp\"\xe1\r\x9a\xbd\x18\x9f\x01\n" +
@@ -2762,11 +2763,14 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"'\n" +
 	"\tissued_at\x12\x1a$response.token.created_at\n" +
 	" \n" +
-	"\tdevice_id\x12\x13$request.thumbprint\xf2\xf3\x18\xb8\fB\xb5\f\n" +
+	"\tdevice_id\x12\x13$request.thumbprint\xf2\xf3\x18\xb8\f\n" +
+	"\xb5\f\n" +
 	"\x04main\x12\xac\fINSERT INTO @module.UserToken SET user_id = :user_id, token_hash = :token_hash, expires_at = :expires_at, device_id = :device_id, public_computer = :public_computer, approved_by_device_id = :approved_by_device_id RETURNING id AS token.id,           user_id AS token.user_id,           device_id AS token.device_id,           public_computer AS token.public_computer,           approved_by_device_id AS token.approved_by_device_id,           created_at AS token.created_at,           token AS token.token,           expires_at AS token.expires_at,           ?feature(api_token) token_type AS token.token_type,           ?feature(api_token) name AS token.name,           ?feature(api_token) last_used_at AS token.last_used_at,           mcp_only AS token.mcp_only,           token_hash AS token.token_hash,           revoked_at AS token.revoked_at,           revoked_by AS token.revoked_by,           revoke_reason AS token.revoke_reason,           ?feature(service_account) bearer AS token.bearer,           ?feature(step_up) stepped_up_at AS token.stepped_up_at,           ?feature(step_up) step_up_attempts AS token.step_up_attempts,           ?feature(step_up) step_up_locked_until AS token.step_up_locked_until,           ?feature(oauth_server) oauth_grant_id AS token.oauth_grant_id,           ?feature(oauth_server) resource AS token.resource,           ?feature(oauth_server) oauth_org_id AS token.oauth_org_id,           ?feature(step_up_code) step_up_code_hash AS token.step_up_code_hash,           ?feature(step_up_code) step_up_code_sent_at AS token.step_up_code_sent_at\x12\x9c\x02\n" +
-	"\vRevokeToken\x12 .w17.contrib.auth.RevokeTokenReq\x1a!.w17.contrib.auth.RevokeTokenResp\"\xc7\x01\xf2\xf3\x18\xc2\x01B\xbf\x01\n" +
+	"\vRevokeToken\x12 .w17.contrib.auth.RevokeTokenReq\x1a!.w17.contrib.auth.RevokeTokenResp\"\xc7\x01\xf2\xf3\x18\xc2\x01\n" +
+	"\xbf\x01\n" +
 	"\x04main\x12\xb6\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoke_reason = 10 WHERE (token_hash = :token_hash OR token = :legacy_token) AND revoked_at IS NULL RETURNING id AS token_id, user_id\x12\xe9\x01\n" +
-	"\x10UpgradeTokenHash\x12%.w17.contrib.auth.UpgradeTokenHashReq\x1a&.w17.contrib.auth.UpgradeTokenHashResp\"\x85\x01\xf2\xf3\x18\x80\x01B~\n" +
+	"\x10UpgradeTokenHash\x12%.w17.contrib.auth.UpgradeTokenHashReq\x1a&.w17.contrib.auth.UpgradeTokenHashResp\"\x85\x01\xf2\xf3\x18\x80\x01\n" +
+	"~\n" +
 	"\x04main\x12vUPDATE @module.UserToken SET token_hash = :token_hash, token = NULL WHERE token = :legacy_token AND token_hash IS NULL\x12\xc5\x03\n" +
 	"\x12RevokeSessionToken\x12'.w17.contrib.auth.RevokeSessionTokenReq\x1a(.w17.contrib.auth.RevokeSessionTokenResp\"\xdb\x02\x9a\xbd\x18p\n" +
 	"\fTokenRevoked\x12`\n" +
@@ -2775,25 +2779,36 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\x1c\n" +
 	"\auser_id\x12\x11$response.user_id\n" +
 	" \n" +
-	"\tdevice_id\x12\x13$request.thumbprint\xf2\xf3\x18\xca\x01B\xc7\x01\n" +
+	"\tdevice_id\x12\x13$request.thumbprint\xf2\xf3\x18\xca\x01\n" +
+	"\xc7\x01\n" +
 	"\x04main\x12\xbe\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoked_by = :user_id, revoke_reason = 1 WHERE id = :token_id AND user_id = :user_id AND revoked_at IS NULL RETURNING id AS token_id, user_id\x8a\xf5\x18\x14authenticate_turnkey\x12\xc5\x03\n" +
-	"\x12CountSignInAttempt\x12'.w17.contrib.auth.CountSignInAttemptReq\x1a(.w17.contrib.auth.CountSignInAttemptResp\"\xdb\x02\xf2\xf3\x18\xd6\x02B\xd3\x02\n" +
+	"\x12CountSignInAttempt\x12'.w17.contrib.auth.CountSignInAttemptReq\x1a(.w17.contrib.auth.CountSignInAttemptResp\"\xdb\x02\xf2\xf3\x18\xd6\x02\n" +
+	"\xd3\x02\n" +
 	"\x04main\x12\xca\x02UPDATE @module.User SET sign_in_failures = CASE WHEN sign_in_window_at IS NULL OR sign_in_window_at < :cutoff THEN 1 ELSE sign_in_failures + 1 END, sign_in_window_at = CASE WHEN sign_in_window_at IS NULL OR sign_in_window_at < :cutoff THEN :now ELSE sign_in_window_at END WHERE id = :user_id RETURNING sign_in_failures AS attempts\x12\xa6\x04\n" +
-	"\x18CountDeviceSignInAttempt\x12-.w17.contrib.auth.CountDeviceSignInAttemptReq\x1a..w17.contrib.auth.CountDeviceSignInAttemptResp\"\xaa\x03\xf2\xf3\x18\xa5\x03B\xa2\x03\n" +
+	"\x18CountDeviceSignInAttempt\x12-.w17.contrib.auth.CountDeviceSignInAttemptReq\x1a..w17.contrib.auth.CountDeviceSignInAttemptResp\"\xaa\x03\xf2\xf3\x18\xa5\x03\n" +
+	"\xa2\x03\n" +
 	"\x04main\x12\x99\x03UPDATE @module.Device SET sign_in_failures = CASE WHEN sign_in_window_at IS NULL OR sign_in_window_at < :cutoff THEN 1 ELSE sign_in_failures + 1 END, sign_in_window_at = CASE WHEN sign_in_window_at IS NULL OR sign_in_window_at < :cutoff THEN :now ELSE sign_in_window_at END WHERE user_id = :user_id AND thumbprint = :thumbprint AND revoked_at IS NULL AND api_key = FALSE RETURNING sign_in_failures AS attempts\x12\xe2\x02\n" +
-	"\x13ResetSignInAttempts\x12(.w17.contrib.auth.ResetSignInAttemptsReq\x1a).w17.contrib.auth.ResetSignInAttemptsResp\"\xf5\x01\xf2\xf3\x18\xf0\x01Be\n" +
-	"\aaccount\x12ZUPDATE @module.User SET sign_in_failures = 0, sign_in_window_at = NULL WHERE id = :user_idB\x86\x01\n" +
+	"\x13ResetSignInAttempts\x12(.w17.contrib.auth.ResetSignInAttemptsReq\x1a).w17.contrib.auth.ResetSignInAttemptsResp\"\xf5\x01\xf2\xf3\x18\xf0\x01\n" +
+	"e\n" +
+	"\aaccount\x12ZUPDATE @module.User SET sign_in_failures = 0, sign_in_window_at = NULL WHERE id = :user_id\n" +
+	"\x86\x01\n" +
 	"\x04main\x12~UPDATE @module.Device SET sign_in_failures = 0, sign_in_window_at = NULL WHERE user_id = :user_id AND thumbprint = :thumbprint\x12\xb2\x06\n" +
-	"\x0eRegisterDevice\x12#.w17.contrib.auth.RegisterDeviceReq\x1a$.w17.contrib.auth.RegisterDeviceResp\"\xd4\x05\xf2\xf3\x18\xcf\x05B\xcc\x05\n" +
+	"\x0eRegisterDevice\x12#.w17.contrib.auth.RegisterDeviceReq\x1a$.w17.contrib.auth.RegisterDeviceResp\"\xd4\x05\xf2\xf3\x18\xcf\x05\n" +
+	"\xcc\x05\n" +
 	"\x04main\x12\xc3\x05UPSERT INTO @module.Device SET user_id = :user_id, thumbprint = :thumbprint, label = :label, ip = :ip, api_key = :api_key ON CONFLICT (user_id, thumbprint) DO UPDATE SET last_seen_at = NOW(), label = :label, ip = :ip RETURNING id AS device.id,           user_id AS device.user_id,           thumbprint AS device.thumbprint,           label AS device.label,           ip AS device.ip,           trusted_at AS device.trusted_at,           last_seen_at AS device.last_seen_at,           created_at AS device.created_at,           revoked_at AS device.revoked_at,           api_key AS device.api_key,           sign_in_failures AS device.sign_in_failures,           sign_in_window_at AS device.sign_in_window_at\x12\xf5\x02\n" +
-	"\x11RecordSignInEvent\x12&.w17.contrib.auth.RecordSignInEventReq\x1a'.w17.contrib.auth.RecordSignInEventResp\"\x8e\x02\xf2\xf3\x18\x89\x02B\x86\x02\n" +
+	"\x11RecordSignInEvent\x12&.w17.contrib.auth.RecordSignInEventReq\x1a'.w17.contrib.auth.RecordSignInEventResp\"\x8e\x02\xf2\xf3\x18\x89\x02\n" +
+	"\x86\x02\n" +
 	"\x04main\x12\xfd\x01INSERT INTO @module.SignInEvent SET user_id = :user_id, address = :address, device_id = :device_id, thumbprint = :thumbprint, ip = :ip, user_agent = :user_agent, method = :method, outcome = :outcome, public_computer = :public_computer RETURNING id AS id\x12\x80\x03\n" +
-	"\vTrustDevice\x12 .w17.contrib.auth.TrustDeviceReq\x1a!.w17.contrib.auth.TrustDeviceResp\"\xab\x02\xf2\xf3\x18\xa6\x02B\xa3\x02\n" +
+	"\vTrustDevice\x12 .w17.contrib.auth.TrustDeviceReq\x1a!.w17.contrib.auth.TrustDeviceResp\"\xab\x02\xf2\xf3\x18\xa6\x02\n" +
+	"\xa3\x02\n" +
 	"\x04main\x12\x9a\x02UPDATE @module.Device SET trusted_at = NOW(), last_seen_at = NOW() WHERE id = :device_id AND user_id = :user_id AND revoked_at IS NULL AND NOT EXISTS (SELECT u.id FROM @module.User u WHERE u.id = :user_id AND u.device_trust_revoked_at > :not_revoked_after) RETURNING id AS device_id\x12\xab\x04\n" +
-	"\x12RevokeDeviceTokens\x12'.w17.contrib.auth.RevokeDeviceTokensReq\x1a(.w17.contrib.auth.RevokeDeviceTokensResp\"\xc1\x03\xf2\xf3\x18\xbc\x03B\x86\x02\n" +
-	"\bapproved\x12\xf9\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoked_by = :revoked_by, revoke_reason = 5 WHERE user_id = :user_id AND approved_by_device_id = :device_id AND id <> :keep_token_id AND revoked_at IS NULL AND ?feature(api_token) token_type IN (1, 3)B\xb0\x01\n" +
+	"\x12RevokeDeviceTokens\x12'.w17.contrib.auth.RevokeDeviceTokensReq\x1a(.w17.contrib.auth.RevokeDeviceTokensResp\"\xc1\x03\xf2\xf3\x18\xbc\x03\n" +
+	"\x86\x02\n" +
+	"\bapproved\x12\xf9\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoked_by = :revoked_by, revoke_reason = 5 WHERE user_id = :user_id AND approved_by_device_id = :device_id AND id <> :keep_token_id AND revoked_at IS NULL AND ?feature(api_token) token_type IN (1, 3)\n" +
+	"\xb0\x01\n" +
 	"\x04main\x12\xa7\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoked_by = :revoked_by, revoke_reason = 5 WHERE user_id = :user_id AND device_id = :device_id AND revoked_at IS NULL\x12\x82\x02\n" +
-	"\x11MarkDeviceRevoked\x12&.w17.contrib.auth.MarkDeviceRevokedReq\x1a'.w17.contrib.auth.MarkDeviceRevokedResp\"\x9b\x01\xf2\xf3\x18\x96\x01B\x93\x01\n" +
+	"\x11MarkDeviceRevoked\x12&.w17.contrib.auth.MarkDeviceRevokedReq\x1a'.w17.contrib.auth.MarkDeviceRevokedResp\"\x9b\x01\xf2\xf3\x18\x96\x01\n" +
+	"\x93\x01\n" +
 	"\x04main\x12\x8a\x01UPDATE @module.Device SET revoked_at = NOW() WHERE id = :device_id AND user_id = :user_id AND revoked_at IS NULL RETURNING id AS device_id\x12\xa5\a\n" +
 	"\n" +
 	"CreateRole\x12\x1f.w17.contrib.auth.CreateRoleReq\x1a .w17.contrib.auth.CreateRoleResp\"\xd3\x06\x9a\xbd\x18s\n" +
@@ -2804,23 +2819,29 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\x04name\x12\x13$response.role.name\n" +
 	"'\n" +
 	"\n" +
-	"created_at\x12\x19$response.role.created_at\xf2\xf3\x18\xcf\x05B\xcc\x05\n" +
+	"created_at\x12\x19$response.role.created_at\xf2\xf3\x18\xcf\x05\n" +
+	"\xcc\x05\n" +
 	"\x04main\x12\xc3\x05INSERT INTO @module.Role SET name = :name, description = :description RETURNING id AS role.id,           name AS role.name,           description AS role.description,           created_at AS role.created_at,           ?feature(api_token) token_type AS role.token_type,           all_permissions AS role.all_permissions,           assign_first_user AS role.assign_first_user,           assign_default AS role.assign_default,           preset_key AS role.preset_key,           display_name AS role.display_name,           ?feature(org_membership) org_scoped AS role.org_scoped,           deleted_at AS role.deleted_at,           ended_key AS role.ended_key,           ?feature(org_roles) org_id AS role.org_id\x8a\xf5\x18\x04rbac\x12\x9f\x02\n" +
 	"\n" +
 	"UpdateRole\x12\x1f.w17.contrib.auth.UpdateRoleReq\x1a .w17.contrib.auth.UpdateRoleResp\"\xcd\x01\x9a\xbd\x18-\n" +
 	"\vRoleUpdated\x12\x1e\n" +
 	"\x1c\n" +
-	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\x8f\x01B\x8c\x01\n" +
+	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\x8f\x01\n" +
+	"\x8c\x01\n" +
 	"\x04main\x12\x83\x01UPDATE @module.Role SET name = :name, description = :description WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS role_id\x8a\xf5\x18\x04rbac\x12\xaf\b\n" +
 	"\n" +
 	"DeleteRole\x12\x1f.w17.contrib.auth.DeleteRoleReq\x1a .w17.contrib.auth.DeleteRoleResp\"\xdd\a\x9a\xbd\x18-\n" +
 	"\vRoleDeleted\x12\x1e\n" +
 	"\x1c\n" +
-	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\x9f\aB[\n" +
-	"\x04lock\x12SUPDATE @module.Role SET id = id WHERE all_permissions = TRUE AND deleted_at IS NULLB\xbd\x04\n" +
+	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\x9f\a\n" +
+	"[\n" +
+	"\x04lock\x12SUPDATE @module.Role SET id = id WHERE all_permissions = TRUE AND deleted_at IS NULL\n" +
+	"\xbd\x04\n" +
 	"\n" +
-	"last_admin\x12\xa5\x03SELECT h.id AS id FROM @module.UserRole h JOIN @module.Role r ON r.id = h.role_id WHERE h.role_id = :role_id AND h.revoked_at IS NULL AND r.all_permissions = TRUE AND r.deleted_at IS NULL AND NOT EXISTS (SELECT o.id FROM @module.UserRole o JOIN @module.Role w ON w.id = o.role_id WHERE o.user_id = h.user_id AND o.role_id <> :role_id AND o.revoked_at IS NULL AND w.all_permissions = TRUE AND w.deleted_at IS NULL) LIMIT 1\"\x86\x01\b\x01\x12\x0fLAST_ADMIN_ROLE\x1aqSomeone holds no other administrator role than this one. Give them another administrator role before retiring it.Bx\n" +
-	"\x06grants\x12nUPDATE @module.UserRole SET revoked_at = NOW(), ended_key = id WHERE role_id = :role_id AND revoked_at IS NULLB\x85\x01\n" +
+	"last_admin\x12\xa5\x03SELECT h.id AS id FROM @module.UserRole h JOIN @module.Role r ON r.id = h.role_id WHERE h.role_id = :role_id AND h.revoked_at IS NULL AND r.all_permissions = TRUE AND r.deleted_at IS NULL AND NOT EXISTS (SELECT o.id FROM @module.UserRole o JOIN @module.Role w ON w.id = o.role_id WHERE o.user_id = h.user_id AND o.role_id <> :role_id AND o.revoked_at IS NULL AND w.all_permissions = TRUE AND w.deleted_at IS NULL) LIMIT 1\"\x86\x01\b\x01\x12\x0fLAST_ADMIN_ROLE\x1aqSomeone holds no other administrator role than this one. Give them another administrator role before retiring it.\n" +
+	"x\n" +
+	"\x06grants\x12nUPDATE @module.UserRole SET revoked_at = NOW(), ended_key = id WHERE role_id = :role_id AND revoked_at IS NULL\n" +
+	"\x85\x01\n" +
 	"\x04main\x12}UPDATE @module.Role SET deleted_at = NOW(), ended_key = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS role_id\x8a\xf5\x18\x04rbac\x12\xbc\a\n" +
 	"\x10AssignRoleToUser\x12%.w17.contrib.auth.AssignRoleToUserReq\x1a&.w17.contrib.auth.AssignRoleToUserResp\"\xd8\x06\x9a\xbd\x18\xbc\x01\n" +
 	"\x10UserRoleAssigned\x12\xa7\x01\n" +
@@ -2831,15 +2852,18 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"&\n" +
 	"\arole_id\x12\x1b$response.user_role.role_id\n" +
 	"-\n" +
-	"\vassigned_at\x12\x1e$response.user_role.created_at\xf2\xf3\x18\x8a\x05B\xa7\x01\n" +
-	"\x04role\x12]UPDATE @module.Role SET id = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS id\x1a@\b\x01\x12\x0eROLE_NOT_FOUND\x1a,That role does not exist, or it was deleted.B\xdd\x03\n" +
+	"\vassigned_at\x12\x1e$response.user_role.created_at\xf2\xf3\x18\x8a\x05\n" +
+	"\xa7\x01\n" +
+	"\x04role\x12]UPDATE @module.Role SET id = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS id\x1a@\b\x01\x12\x0eROLE_NOT_FOUND\x1a,That role does not exist, or it was deleted.\n" +
+	"\xdd\x03\n" +
 	"\x04main\x12\xd4\x03INSERT INTO @module.UserRole SET user_id = :user_id, role_id = :role.id, ?feature(org_membership) org_id = :org_id RETURNING id AS user_role.id,           user_id AS user_role.user_id,           role_id AS user_role.role_id,           ?feature(org_membership) org_id AS user_role.org_id,           created_at AS user_role.created_at,           revoked_at AS user_role.revoked_at,           revoked_by AS user_role.revoked_by,           ended_key AS user_role.ended_key\x8a\xf5\x18\x04rbac\x12\xf2\x03\n" +
 	"\x12RevokeRoleFromUser\x12'.w17.contrib.auth.RevokeRoleFromUserReq\x1a(.w17.contrib.auth.RevokeRoleFromUserResp\"\x88\x03\x9a\xbd\x18O\n" +
 	"\x0fUserRoleRevoked\x12<\n" +
 	"\x1c\n" +
 	"\auser_id\x12\x11$response.user_id\n" +
 	"\x1c\n" +
-	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\xa8\x02B\xa5\x02\n" +
+	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\xa8\x02\n" +
+	"\xa5\x02\n" +
 	"\x04main\x12\x9c\x02UPDATE @module.UserRole SET revoked_at = NOW(), revoked_by = :revoked_by, ended_key = id WHERE user_id = :user_id AND role_id = :role_id AND ?feature(org_membership) org_id IS NOT DISTINCT FROM :org_id AND revoked_at IS NULL RETURNING user_id, role_id, ?feature(org_membership) org_id\x8a\xf5\x18\x04rbac\x12\xe6\n" +
 	"\n" +
 	"\x13AddPermissionToRole\x12(.w17.contrib.auth.AddPermissionToRoleReq\x1a).w17.contrib.auth.AddPermissionToRoleResp\"\xf9\t\x9a\xbd\x18\xe6\x01\n" +
@@ -2851,24 +2875,33 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"8\n" +
 	"\rpermission_id\x12'$response.role_permission.permission_id\n" +
 	"0\n" +
-	"\badded_at\x12$$response.role_permission.created_at\xf2\xf3\x18\x81\bB\xa7\x01\n" +
-	"\x04role\x12]UPDATE @module.Role SET id = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS id\x1a@\b\x01\x12\x0eROLE_NOT_FOUND\x1a,That role does not exist, or it was deleted.B\xe4\x01\n" +
-	"\agranted\x12\x8d\x01SELECT rp.id AS id FROM @module.RolePermission rp WHERE rp.role_id = :role.id AND rp.permission_id = :permission_id AND rp.removed_at IS NULL\"I\b\x02\x12\x1aPERMISSION_ALREADY_GRANTED\x1a)The role already carries that permission.B\x89\x01\n" +
-	"\x03log\x12\x81\x01INSERT INTO @module.RolePermissionChange SET role_id = :role.id, permission_id = :permission_id, kind = 1, changed_by = :added_byB\xe1\x03\n" +
+	"\badded_at\x12$$response.role_permission.created_at\xf2\xf3\x18\x81\b\n" +
+	"\xa7\x01\n" +
+	"\x04role\x12]UPDATE @module.Role SET id = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS id\x1a@\b\x01\x12\x0eROLE_NOT_FOUND\x1a,That role does not exist, or it was deleted.\n" +
+	"\xe4\x01\n" +
+	"\agranted\x12\x8d\x01SELECT rp.id AS id FROM @module.RolePermission rp WHERE rp.role_id = :role.id AND rp.permission_id = :permission_id AND rp.removed_at IS NULL\"I\b\x02\x12\x1aPERMISSION_ALREADY_GRANTED\x1a)The role already carries that permission.\n" +
+	"\x89\x01\n" +
+	"\x03log\x12\x81\x01INSERT INTO @module.RolePermissionChange SET role_id = :role.id, permission_id = :permission_id, kind = 1, changed_by = :added_by\n" +
+	"\xe1\x03\n" +
 	"\x04main\x12\xd8\x03UPSERT INTO @module.RolePermission SET role_id = :role.id, permission_id = :permission_id ON CONFLICT (role_id, permission_id) DO UPDATE SET removed_at = NULL, removed_by = NULL RETURNING id AS role_permission.id,           role_id AS role_permission.role_id,           permission_id AS role_permission.permission_id,           created_at AS role_permission.created_at,           removed_at AS role_permission.removed_at,           removed_by AS role_permission.removed_by\x8a\xf5\x18\x04rbac\x12\xca\x04\n" +
 	"\x18RemovePermissionFromRole\x12-.w17.contrib.auth.RemovePermissionFromRoleReq\x1a..w17.contrib.auth.RemovePermissionFromRoleResp\"\xce\x03\x9a\xbd\x18a\n" +
 	"\x15RolePermissionRemoved\x12H\n" +
 	"\x1c\n" +
 	"\arole_id\x12\x11$response.role_id\n" +
 	"(\n" +
-	"\rpermission_id\x12\x17$response.permission_id\xf2\xf3\x18\xdc\x02B\x8b\x01\n" +
-	"\x03log\x12\x83\x01INSERT INTO @module.RolePermissionChange SET role_id = :role_id, permission_id = :permission_id, kind = 2, changed_by = :removed_byB\xcb\x01\n" +
+	"\rpermission_id\x12\x17$response.permission_id\xf2\xf3\x18\xdc\x02\n" +
+	"\x8b\x01\n" +
+	"\x03log\x12\x83\x01INSERT INTO @module.RolePermissionChange SET role_id = :role_id, permission_id = :permission_id, kind = 2, changed_by = :removed_by\n" +
+	"\xcb\x01\n" +
 	"\x04main\x12\xc2\x01UPDATE @module.RolePermission SET removed_at = NOW(), removed_by = :removed_by WHERE role_id = :role_id AND permission_id = :permission_id AND removed_at IS NULL RETURNING role_id, permission_id\x8a\xf5\x18\x04rbac\x12\xd9\x01\n" +
-	"\x12UpdateUserPassword\x12'.w17.contrib.auth.UpdateUserPasswordReq\x1a(.w17.contrib.auth.UpdateUserPasswordResp\"p\xf2\xf3\x18lBj\n" +
+	"\x12UpdateUserPassword\x12'.w17.contrib.auth.UpdateUserPasswordReq\x1a(.w17.contrib.auth.UpdateUserPasswordResp\"p\xf2\xf3\x18l\n" +
+	"j\n" +
 	"\x04main\x12bUPDATE @module.User SET password_hash = :password_hash WHERE id = :user_id RETURNING id AS user_id\x12\xff\x01\n" +
-	"\x12RehashUserPassword\x12'.w17.contrib.auth.RehashUserPasswordReq\x1a(.w17.contrib.auth.RehashUserPasswordResp\"\x95\x01\xf2\xf3\x18\x90\x01B\x8d\x01\n" +
+	"\x12RehashUserPassword\x12'.w17.contrib.auth.RehashUserPasswordReq\x1a(.w17.contrib.auth.RehashUserPasswordResp\"\x95\x01\xf2\xf3\x18\x90\x01\n" +
+	"\x8d\x01\n" +
 	"\x04main\x12\x84\x01UPDATE @module.User SET password_hash = :password_hash WHERE id = :user_id AND password_hash = :current_hash RETURNING id AS user_id\x12\xe7\x01\n" +
-	"\x13ClaimBootstrapAdmin\x12(.w17.contrib.auth.ClaimBootstrapAdminReq\x1a).w17.contrib.auth.ClaimBootstrapAdminResp\"{\xf2\xf3\x18oBm\n" +
+	"\x13ClaimBootstrapAdmin\x12(.w17.contrib.auth.ClaimBootstrapAdminReq\x1a).w17.contrib.auth.ClaimBootstrapAdminResp\"{\xf2\xf3\x18o\n" +
+	"m\n" +
 	"\x04main\x12eUPSERT INTO @module.BootstrapClaim SET slot = :slot, user_id = :user_id ON CONFLICT (slot) DO NOTHING\x8a\xf5\x18\x04rbacB\xbe\x01\n" +
 	"\x14com.w17.contrib.authB\x11AuthMutationProtoP\x01Z1github.com/wandering-compiler/plugins/auth/gen/pb\xa2\x02\x03WCA\xaa\x02\x10W17.Contrib.Auth\xca\x02\x10W17\\Contrib\\Auth\xe2\x02\x1cW17\\Contrib\\Auth\\GPBMetadata\xea\x02\x12W17::Contrib::Authb\x06proto3"
 
@@ -3039,4 +3072,4 @@ func file_mutations_auth_mutation_proto_init() {
 	file_mutations_auth_mutation_proto_depIdxs = nil
 }
 
-// emit-sha256: f9e2f8a2a0c343cebca5d9569f689d39838d736196e113085e746d9d6b3490b0
+// emit-sha256: cb77209590ac731c8529fbeb5e201fcb4dc64c920115c7ae63113d1da1deb538
