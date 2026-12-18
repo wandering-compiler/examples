@@ -1,0 +1,11 @@
+# Run after tests/cli/0050_cancel_job.yaml, in the scenario's own transport
+# (the CLI): the cancel is read back by `job get`, not taken from the
+# cancel's own answer.
+method: jobs.JobQuery.GetJob
+input:
+    args: ["${cli_job_id}"]
+expect:
+    exit_code: 0
+    stdout:
+        id: "${cli_job_id}"
+        status: 4

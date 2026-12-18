@@ -48,9 +48,11 @@ time, once for the environment whatever the replica count, as a job of the
 the command). Each call of the run carries the scheduled-run principal (no
 user; `principal.Scheduled(ctx)` in a handler), and the run writes a started
 and a finished line naming one trace. Nothing runs on a timer under `w17ctl
-stack up`; run it as the job does, on the stack's network —
-`ops-gateway-cli --each-organization --timeout 24h0m0s job count` with
-`OPS_GATEWAY_BACKEND_ADDR=ops-storage:50051`, as `livetest/run.sh` does.
+stack up`; the e2e suite runs it as the job does
+(`w17/e2e/ops/tests/schedule/`): `/server cli --each-organization --timeout
+24h0m0s job count` in a one-off container of the `ops-gateway` image, and
+checks the run's record. By hand, on a running stack:
+`docker compose run --rm --no-deps ops-gateway cli --each-organization --timeout 24h0m0s job count`.
 
 ```sh
 OPS_GATEWAY_GATEWAY_ADDR=localhost:8082 go run ./w17/services/ops-ctl/cmd/ops-gateway-ctl job get 710001
@@ -58,18 +60,32 @@ OPS_GATEWAY_GATEWAY_ADDR=localhost:8082 go run ./w17/services/ops-ctl/cmd/ops-ga
 
 ## Tests
 
-The generated e2e suite drives REST, MCP and the admin, and this domain has
-none of them, so the lock has `e2e: false`. `livetest/run.sh` brings the
-stack up with the rows of `fixtures/ops/test.json` (seeded by the step in
-`compose.rpc-cli.yaml`) and checks, over reflection and with grpcurl, which
-services and methods the surface serves, calls `GetJob` through it, and
-runs both binaries against the stack.
+The generated e2e suite (`w17/e2e/ops/tests/`, `e2e: true` in the lock) runs
+against the rows of `fixtures/ops/test.json` (seeded by the step in
+`compose.rpc-cli.yaml`):
+
+- `tests/rpc/` calls every method of the public gRPC surface under its
+  public service (`JobAdmin/CreateJob`, `JobMutation/CancelJob`,
+  `JobRead/GetJob`, `JobRead/ListJobs`), a miss included;
+- `tests/cli/` runs every command of `ops-gateway`'s CLI as the image runs
+  it (`/server cli <command>` in a one-off container): `job count`, `job
+  get` (a row and a miss), `job list`, `job create` (and its usage error),
+  `job cancel` read back;
+- `tests/schedule/` runs `job count` as its schedule does and checks the
+  run's record: one started and one finished line, one trace.
+
+`livetest/run.sh` runs the suite (`w17ctl test --keep`) and then, on the same
+stack, what no scenario can say: which services the surface lists over
+reflection (and that CountJobs is on none), `ops-gateway-ctl` — built from its
+own module, which no image carries — against the public surface, and both
+binaries' `--version` and `--help`.
 
 ## Run it
 
 ```sh
 w17ctl codegen
-livetest/run.sh      # brings the stack up, runs the checks, tears it down
+w17ctl test          # the generated suite: brings a stack up, runs it, tears it down
+livetest/run.sh      # the suite, then the checks above on the same stack
 ```
 
 Or bring the stack up and leave it running:

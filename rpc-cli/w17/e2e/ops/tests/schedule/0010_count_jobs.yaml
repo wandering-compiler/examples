@@ -1,0 +1,24 @@
+# Edit, then REGENERATE before running: the suite executes the BAKED
+# copy of this file (scenarios_gen_test.go), not the file itself.
+# `w17ctl codegen` && `w17ctl test` — skip the regen and the run
+# silently asserts the previous expectations and passes.
+#
+# `job count` as its schedule (`0 6 * * *`, Europe/Prague) runs it in every
+# deployment: `/server cli --each-organization --timeout 24h0m0s job count`
+# in a one-off container of ops-gateway's image, under the scheduled-run
+# principal. The runner reads the run's record off its log: one "started"
+# and one "finished" line naming one trace, or the step fails.
+#
+# The project keeps no organizations (no auth plugin), so the run goes once,
+# with no organization's range. The count is at least the three seeded jobs:
+# the cli and rpc scenarios, which run first, add their own.
+method: jobs.JobQuery.CountJobs
+expect:
+    exit_code: 0
+    run:
+        outcome: finished
+        command: job count
+        trace_id: {matcher: regex, pattern: "^[0-9a-f]{32}$"}
+        organizations: {matcher: count, op: "==", value: 0}
+    outputs: {matcher: count, op: "==", value: 1}
+    outputs.0.total: {matcher: num, op: ">=", value: 3}

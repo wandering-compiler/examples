@@ -1,0 +1,19 @@
+# Edit, then REGENERATE before running: the suite executes the BAKED
+# copy of this file (scenarios_gen_test.go), not the file itself.
+# `w17ctl codegen` && `w17ctl test` — skip the regen and the run
+# silently asserts the previous expectations and passes.
+#
+# `job create <name> --priority 4`: a flag after the positional is parsed
+# too. The id it prints is captured for the steps below.
+method: jobs.JobMutation.CreateJob
+input:
+    args: ["written by the cli", "--priority", "4"]
+expect:
+    exit_code: 0
+    stdout:
+        id: {capture: cli_job_id}
+        name: written by the cli
+        # The column default: JOB_STATUS_QUEUED.
+        status: 1
+        priority: 4
+        created_at: {matcher: not_empty}
