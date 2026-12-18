@@ -41,6 +41,17 @@ out of it:
   surface, so it has only the commands whose methods are on it. `job count`
   (`CountJobs`) is not among them.
 
+`job count` also has a **schedule** (`schedule: { cron: "0 6 * * *" timezone:
+"Europe/Prague" }`): every deployment of the project runs it at 06:00 Prague
+time, once for the environment whatever the replica count, as a job of the
+`ops-gateway` image (`w17/services/ops-gateway/src/cli/schedule.json` names
+the command). Each call of the run carries the scheduled-run principal (no
+user; `principal.Scheduled(ctx)` in a handler), and the run writes a started
+and a finished line naming one trace. Nothing runs on a timer under `w17ctl
+stack up`; run it as the job does, on the stack's network —
+`ops-gateway-cli --each-organization --timeout 24h0m0s job count` with
+`OPS_GATEWAY_BACKEND_ADDR=ops-storage:50051`, as `livetest/run.sh` does.
+
 ```sh
 OPS_GATEWAY_GATEWAY_ADDR=localhost:8082 go run ./w17/services/ops-ctl/cmd/ops-gateway-ctl job get 710001
 ```

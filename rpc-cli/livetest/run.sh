@@ -10,7 +10,9 @@
 #   3. JobRead also answers to its second name, acme.ops.v1.JobRead, and no
 #      undeclared name is served;
 #   4. GetJob through the public surface returns a seeded row;
-#   5. ops-gateway-cli, which dials the backend, runs `job count`;
+#   5. ops-gateway-cli, which dials the backend, runs `job count`, by hand and
+#      as its schedule runs it (`--each-organization --timeout`), which records
+#      the run's start and finish under one trace;
 #   6. ops-gateway-ctl, which has only the public surface, runs `job get` and
 #      has no `job count`;
 #   7. both binaries report the declared version and description.
@@ -115,6 +117,16 @@ out="$(run -e OPS_GATEWAY_BACKEND_ADDR=ops-storage:50051 alpine /bin-livetest/op
   || fail "ops-gateway-cli job count failed: $out"
 printf '%s\n' "$out" | sed 's/^/    /'
 grep -Eq '"total": *"?3"?' <<<"$out" || fail "job count did not report the 3 seeded jobs"
+
+echo "==> job count as its schedule runs it (once, with the run's record)"
+grep -q '"count"' w17/services/ops-gateway/src/cli/schedule.json || fail "schedule.json does not list job count"
+out="$(run -e OPS_GATEWAY_BACKEND_ADDR=ops-storage:50051 alpine /bin-livetest/ops-gateway-cli --each-organization --timeout 24h0m0s job count 2>&1)" \
+  || fail "the scheduled job count failed: $out"
+printf '%s\n' "$out" | sed 's/^/    /'
+grep -Eq '"total": *"?3"?' <<<"$out" || fail "the scheduled job count did not report the 3 seeded jobs"
+trace="$(sed -n 's/.*scheduled run of "job count" started (trace \([0-9a-f]\{32\}\))$/\1/p' <<<"$out")"
+[ -n "$trace" ] || fail "the scheduled run does not say it started, with its trace"
+grep -q "scheduled run finished in .* (trace $trace)\$" <<<"$out" || fail "the scheduled run does not say it finished, with the same trace"
 
 echo "==> ops-gateway-ctl job get $seed_id (through the public surface)"
 out="$(run -e OPS_GATEWAY_GATEWAY_ADDR="$surface" alpine /bin-livetest/ops-gateway-ctl job get "$seed_id" 2>&1)" \
