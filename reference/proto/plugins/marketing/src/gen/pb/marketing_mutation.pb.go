@@ -1029,35 +1029,50 @@ const file_mutations_marketing_mutation_proto_rawDesc = "" +
 	"\x10EraseActivityReq\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId:\x14\xfa\xf4\x18\x10brevo_attributes2\xb0\x1f\n" +
 	"\x11MarketingMutation\x12\xb8\x01\n" +
-	"\x0fRecordSentEvent\x12).w17.contrib.marketing.RecordSentEventReq\x1a*.w17.contrib.marketing.RecordSentEventResp\"N\xf2\xf3\x18AB?\n" +
+	"\x0fRecordSentEvent\x12).w17.contrib.marketing.RecordSentEventReq\x1a*.w17.contrib.marketing.RecordSentEventResp\"N\xf2\xf3\x18A\n" +
+	"?\n" +
 	"\x04main\x127INSERT INTO @module.SentEvent SET id = :id RETURNING id\x8a\xf5\x18\x05brevo\x12\xcb\x01\n" +
-	"\x16ForgetSentEventsBefore\x120.w17.contrib.marketing.ForgetSentEventsBeforeReq\x1a1.w17.contrib.marketing.ForgetSentEventsBeforeResp\"L\xf2\xf3\x18?B=\n" +
+	"\x16ForgetSentEventsBefore\x120.w17.contrib.marketing.ForgetSentEventsBeforeReq\x1a1.w17.contrib.marketing.ForgetSentEventsBeforeResp\"L\xf2\xf3\x18?\n" +
+	"=\n" +
 	"\x04main\x125DELETE FROM @module.SentEvent WHERE sent_at < :before\x8a\xf5\x18\x05brevo\x12\x90\x02\n" +
-	"\x0fSetContactEmail\x12).w17.contrib.marketing.SetContactEmailReq\x1a'.w17.contrib.marketing.ContactWriteResp\"\xa8\x01\xf2\xf3\x18\x9a\x01B\x97\x01\n" +
+	"\x0fSetContactEmail\x12).w17.contrib.marketing.SetContactEmailReq\x1a'.w17.contrib.marketing.ContactWriteResp\"\xa8\x01\xf2\xf3\x18\x9a\x01\n" +
+	"\x97\x01\n" +
 	"\x04main\x12\x8e\x01UPSERT INTO @module.Contact SET user_id = :user_id, email = :email, sent_blacklisted = TRUE ON CONFLICT (user_id) DO UPDATE SET email = :email\x8a\xf5\x18\x05brevo\x12\xe7\x01\n" +
-	"\rEnsureContact\x12'.w17.contrib.marketing.EnsureContactReq\x1a'.w17.contrib.marketing.ContactWriteResp\"\x83\x01\xf2\xf3\x18vBt\n" +
+	"\rEnsureContact\x12'.w17.contrib.marketing.EnsureContactReq\x1a'.w17.contrib.marketing.ContactWriteResp\"\x83\x01\xf2\xf3\x18v\n" +
+	"t\n" +
 	"\x04main\x12lUPSERT INTO @module.Contact SET user_id = :user_id, sent_blacklisted = TRUE ON CONFLICT (user_id) DO NOTHING\x8a\xf5\x18\x05brevo\x12\xaf\x02\n" +
-	"\x11SetContactConsent\x12+.w17.contrib.marketing.SetContactConsentReq\x1a).w17.contrib.marketing.ContactUpdatedResp\"\xc1\x01\xf2\xf3\x18\xb3\x01B\xb0\x01\n" +
+	"\x11SetContactConsent\x12+.w17.contrib.marketing.SetContactConsentReq\x1a).w17.contrib.marketing.ContactUpdatedResp\"\xc1\x01\xf2\xf3\x18\xb3\x01\n" +
+	"\xb0\x01\n" +
 	"\x04main\x12\xa7\x01UPDATE @module.Contact SET consent = :consent, consent_at = :consent_at WHERE user_id = :user_id AND (consent_at IS NULL OR consent_at < :consent_at) RETURNING user_id\x8a\xf5\x18\x05brevo\x12\xbe\x02\n" +
-	"\x16SetContactUnsubscribed\x120.w17.contrib.marketing.SetContactUnsubscribedReq\x1a).w17.contrib.marketing.ContactUpdatedResp\"\xc6\x01\xf2\xf3\x18\xb8\x01B\xb5\x01\n" +
+	"\x16SetContactUnsubscribed\x120.w17.contrib.marketing.SetContactUnsubscribedReq\x1a).w17.contrib.marketing.ContactUpdatedResp\"\xc6\x01\xf2\xf3\x18\xb8\x01\n" +
+	"\xb5\x01\n" +
 	"\x04main\x12\xac\x01UPDATE @module.Contact SET unsubscribed_at = :unsubscribed_at WHERE user_id = :user_id AND (unsubscribed_at IS NULL OR unsubscribed_at < :unsubscribed_at) RETURNING user_id\x8a\xf5\x18\x05brevo\x12\xb7\x02\n" +
-	"\x19SetContactSentBlacklisted\x123.w17.contrib.marketing.SetContactSentBlacklistedReq\x1a'.w17.contrib.marketing.ContactWriteResp\"\xbb\x01\xf2\xf3\x18\xad\x01B\xaa\x01\n" +
+	"\x19SetContactSentBlacklisted\x123.w17.contrib.marketing.SetContactSentBlacklistedReq\x1a'.w17.contrib.marketing.ContactWriteResp\"\xbb\x01\xf2\xf3\x18\xad\x01\n" +
+	"\xaa\x01\n" +
 	"\x04main\x12\xa1\x01UPSERT INTO @module.Contact SET user_id = :user_id, sent_blacklisted = :sent_blacklisted ON CONFLICT (user_id) DO UPDATE SET sent_blacklisted = :sent_blacklisted\x8a\xf5\x18\x05brevo\x12\x85\x02\n" +
-	"\fEraseContact\x12&.w17.contrib.marketing.EraseContactReq\x1a'.w17.contrib.marketing.ContactWriteResp\"\xa3\x01\xf2\xf3\x18\x95\x01B\x92\x01\n" +
+	"\fEraseContact\x12&.w17.contrib.marketing.EraseContactReq\x1a'.w17.contrib.marketing.ContactWriteResp\"\xa3\x01\xf2\xf3\x18\x95\x01\n" +
+	"\x92\x01\n" +
 	"\x04main\x12\x89\x01UPSERT INTO @module.Contact SET user_id = :user_id, erased_at = NOW() ON CONFLICT (user_id) DO UPDATE SET email = NULL, erased_at = NOW()\x8a\xf5\x18\x05brevo\x12\xf4\x01\n" +
-	"\x13ClaimReconciliation\x12-.w17.contrib.marketing.ClaimReconciliationReq\x1a).w17.contrib.marketing.ReconciliationResp\"\x82\x01\xf2\xf3\x18uBs\n" +
+	"\x13ClaimReconciliation\x12-.w17.contrib.marketing.ClaimReconciliationReq\x1a).w17.contrib.marketing.ReconciliationResp\"\x82\x01\xf2\xf3\x18u\n" +
+	"s\n" +
 	"\x04main\x12kINSERT INTO @module.Reconciliation SET name = :name, claimed_by = :owner, claimed_at = NOW() RETURNING name\x8a\xf5\x18\x05brevo\x12\xcd\x02\n" +
-	"\x16TakeOverReconciliation\x120.w17.contrib.marketing.TakeOverReconciliationReq\x1a).w17.contrib.marketing.ReconciliationResp\"\xd5\x01\xf2\xf3\x18\xc7\x01B\xc4\x01\n" +
+	"\x16TakeOverReconciliation\x120.w17.contrib.marketing.TakeOverReconciliationReq\x1a).w17.contrib.marketing.ReconciliationResp\"\xd5\x01\xf2\xf3\x18\xc7\x01\n" +
+	"\xc4\x01\n" +
 	"\x04main\x12\xbb\x01UPDATE @module.Reconciliation SET claimed_by = :owner, claimed_at = NOW() WHERE name = :name AND finished_at IS NULL AND (claimed_by = :owner OR claimed_at < :stale_before) RETURNING name\x8a\xf5\x18\x05brevo\x12\x92\x02\n" +
-	"\x13RenewReconciliation\x12-.w17.contrib.marketing.ReconciliationOwnerReq\x1a).w17.contrib.marketing.ReconciliationResp\"\xa0\x01\xf2\xf3\x18\x92\x01B\x8f\x01\n" +
+	"\x13RenewReconciliation\x12-.w17.contrib.marketing.ReconciliationOwnerReq\x1a).w17.contrib.marketing.ReconciliationResp\"\xa0\x01\xf2\xf3\x18\x92\x01\n" +
+	"\x8f\x01\n" +
 	"\x04main\x12\x86\x01UPDATE @module.Reconciliation SET claimed_at = NOW() WHERE name = :name AND claimed_by = :owner AND finished_at IS NULL RETURNING name\x8a\xf5\x18\x05brevo\x12\x94\x02\n" +
-	"\x14FinishReconciliation\x12-.w17.contrib.marketing.ReconciliationOwnerReq\x1a).w17.contrib.marketing.ReconciliationResp\"\xa1\x01\xf2\xf3\x18\x93\x01B\x90\x01\n" +
+	"\x14FinishReconciliation\x12-.w17.contrib.marketing.ReconciliationOwnerReq\x1a).w17.contrib.marketing.ReconciliationResp\"\xa1\x01\xf2\xf3\x18\x93\x01\n" +
+	"\x90\x01\n" +
 	"\x04main\x12\x87\x01UPDATE @module.Reconciliation SET finished_at = NOW() WHERE name = :name AND claimed_by = :owner AND finished_at IS NULL RETURNING name\x8a\xf5\x18\x05brevo\x12\x91\x02\n" +
-	"\x0eRecordActivity\x12\".w17.contrib.marketing.ActivityReq\x1a(.w17.contrib.marketing.ActivityWriteResp\"\xb0\x01\xf2\xf3\x18\x97\x01B\x94\x01\n" +
+	"\x0eRecordActivity\x12\".w17.contrib.marketing.ActivityReq\x1a(.w17.contrib.marketing.ActivityWriteResp\"\xb0\x01\xf2\xf3\x18\x97\x01\n" +
+	"\x94\x01\n" +
 	"\x04main\x12\x8b\x01UPSERT INTO @module.Activity SET user_id = :user_id, attribute = :attribute, last_at = :last_at ON CONFLICT (user_id, attribute) DO NOTHING\x8a\xf5\x18\x10brevo_attributes\x12\x8f\x02\n" +
-	"\fBumpActivity\x12\".w17.contrib.marketing.ActivityReq\x1a(.w17.contrib.marketing.ActivityMovedResp\"\xb0\x01\xf2\xf3\x18\x97\x01B\x94\x01\n" +
+	"\fBumpActivity\x12\".w17.contrib.marketing.ActivityReq\x1a(.w17.contrib.marketing.ActivityMovedResp\"\xb0\x01\xf2\xf3\x18\x97\x01\n" +
+	"\x94\x01\n" +
 	"\x04main\x12\x8b\x01UPDATE @module.Activity SET last_at = :last_at WHERE user_id = :user_id AND attribute = :attribute AND last_at < :last_at RETURNING user_id\x8a\xf5\x18\x10brevo_attributes\x12\xbb\x01\n" +
-	"\rEraseActivity\x12'.w17.contrib.marketing.EraseActivityReq\x1a(.w17.contrib.marketing.ActivityWriteResp\"W\xf2\xf3\x18?B=\n" +
+	"\rEraseActivity\x12'.w17.contrib.marketing.EraseActivityReq\x1a(.w17.contrib.marketing.ActivityWriteResp\"W\xf2\xf3\x18?\n" +
+	"=\n" +
 	"\x04main\x125DELETE FROM @module.Activity WHERE user_id = :user_id\x8a\xf5\x18\x10brevo_attributes\x1a\t\x82\xf5\x18\x05brevoB\xe1\x01\n" +
 	"\x19com.w17.contrib.marketingB\x16MarketingMutationProtoP\x01Z6github.com/wandering-compiler/plugins/marketing/gen/pb\xa2\x02\x03WCM\xaa\x02\x15W17.Contrib.Marketing\xca\x02\x15W17\\Contrib\\Marketing\xe2\x02!W17\\Contrib\\Marketing\\GPBMetadata\xea\x02\x17W17::Contrib::Marketingb\x06proto3"
 
@@ -1165,4 +1180,4 @@ func file_mutations_marketing_mutation_proto_init() {
 	file_mutations_marketing_mutation_proto_depIdxs = nil
 }
 
-// emit-sha256: 4292eb72cef7ce20e33a7d89330dca099df1d1bead2685e46fb82fa83187ef2e
+// emit-sha256: 41f65eb5b3be51503832362eac4f5e2ae917b2a380dd384f1eed565fcb6185b2

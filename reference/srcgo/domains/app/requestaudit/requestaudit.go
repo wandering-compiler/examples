@@ -20,6 +20,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"time"
 
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -45,6 +46,11 @@ type Entry struct {
 	UserID           string          `json:"user_id,omitempty"`
 	HTTPStatus       int32           `json:"http_status"`
 	MarketingConsent *bool           `json:"marketing_consent,omitempty"`
+	Route            string          `json:"route,omitempty"`
+	Start            string          `json:"start,omitempty"`
+	DurationMicros   int64           `json:"duration_micros,omitempty"`
+	MessagesSent     int64           `json:"messages_sent,omitempty"`
+	MessagesReceived int64           `json:"messages_received,omitempty"`
 	Request          json.RawMessage `json:"request,omitempty"`
 	Response         json.RawMessage `json:"response,omitempty"`
 }
@@ -91,6 +97,13 @@ func (l list) append(ctx context.Context, b *eventlog.ConsumedBatch) error {
 			UserID:           r.Meta.GetUserId(),
 			HTTPStatus:       r.Meta.GetHttpStatus(),
 			MarketingConsent: r.Meta.MarketingConsent,
+			Route:            r.Meta.GetRoute(),
+			DurationMicros:   r.Meta.GetDurationMicros(),
+			MessagesSent:     r.Meta.GetMessagesSent(),
+			MessagesReceived: r.Meta.GetMessagesReceived(),
+		}
+		if st := r.Meta.GetStart(); st != nil {
+			e.Start = st.AsTime().UTC().Format(time.RFC3339Nano)
 		}
 		var err error
 		if e.Request, err = marshal(r.Request); err != nil {

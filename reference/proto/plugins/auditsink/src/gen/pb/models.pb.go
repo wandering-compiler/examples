@@ -106,12 +106,12 @@ const file_types_models_proto_rawDesc = "" +
 	"\n" +
 	"\x12types/models.proto\x12\x15w17.contrib.auditsink\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11w17/contrib.proto\x1a\fw17/db.proto\x1a\x0fw17/field.proto\x1a\x10w17/module.proto\"\xc2\x01\n" +
 	"\tAuditSink\x12\x19\n" +
-	"\x02id\x18\x01 \x01(\x03B\t\xca\xf3\x18\x05\x10\x01\xb8\x01(R\x02id\x12$\n" +
+	"\x02id\x18\x01 \x01(\x03B\t\xca\xf3\x18\x05\x10\x01\xe0\x01(R\x02id\x12$\n" +
 	"\asubject\x18\x02 \x01(\tB\n" +
 	"\xca\xf3\x18\x06\b\x01@xH\x01R\asubject\x12 \n" +
 	"\x06detail\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x020\x01R\x06detail\x12D\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\t\xca\xf3\x18\x05 \x01\xb8\x01\x01R\tcreatedAt:\f\xc2\xf3\x18\x00\xfa\xf4\x18\x04sinkB\xee\x01\xe2\xf4\x18\t\x1a\a\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\t\xca\xf3\x18\x05\x18\x01\xe0\x01\x01R\tcreatedAt:\f\xc2\xf3\x18\x00\xfa\xf4\x18\x04sinkB\xee\x01\xe2\xf4\x18\t\x1a\a\n" +
 	"\x05store\n" +
 	"\x19com.w17.contrib.auditsinkB\vModelsProtoP\x01ZAgithub.com/wandering-compiler/examples/reference/auditsink/gen/pb\xa2\x02\x03WCA\xaa\x02\x15W17.Contrib.Auditsink\xca\x02\x15W17\\Contrib\\Auditsink\xe2\x02!W17\\Contrib\\Auditsink\\GPBMetadata\xea\x02\x17W17::Contrib::Auditsinkb\x06proto3"
 
@@ -165,4 +165,4 @@ func file_types_models_proto_init() {
 	file_types_models_proto_depIdxs = nil
 }
 
-// emit-sha256: 0b9344de52bbaf87425bb8dc00d54f7fe32c0965fa85cd6af8db741b884dae8d
+// emit-sha256: e3a620df4e8cb60b220d635e06e2073f2b4995d7a2df52d510d5f8ad1552c442

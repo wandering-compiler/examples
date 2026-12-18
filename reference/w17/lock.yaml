@@ -1,29 +1,15 @@
 admin_languages:
     - cs
     - en
-admin_wire: CLIENT_WIRE_UNSPECIFIED
-codegen_version: v0.2
+codegen_version: v0.3.0-rc.3
 connections:
     - default: true
       name: app-postgres
-      target_content_sha256: ""
-      target_migration_id: ""
-    - default: false
-      name: app-redis
-      target_content_sha256: ""
-      target_migration_id: ""
-    - default: false
-      name: billing-postgres
-      target_content_sha256: ""
-      target_migration_id: ""
+    - name: app-redis
+    - name: billing-postgres
 formats:
     cs:
-        date: ""
-        datetime: ""
-        decimal: ""
         number: de
-        percent: ""
-        time: ""
 generated_code:
     binaries:
         - components:
@@ -31,8 +17,17 @@ generated_code:
             - gateway
             - storage
           domain: billing
-    business_bundles: []
-    ci_configs:
+    clients:
+        - framework: core
+          language: typescript
+          output_root: w17/web-client
+          rest_surface: public
+        - framework: core
+          language: javascript
+          output_root: w17/js-client
+          rest_surface: public
+    e2e: true
+    e2e_ci:
         - provider: azure
         - provider: bitbucket
         - provider: circleci
@@ -40,55 +35,31 @@ generated_code:
         - provider: github
         - provider: gitlab
         - provider: jenkins
-    clients:
-        - framework: CLIENT_FRAMEWORK_CORE
-          language: CLIENT_LANGUAGE_TYPESCRIPT
-          output_root: w17/web-client
-          rest_surface: public
-          wire: CLIENT_WIRE_UNSPECIFIED
-        - framework: CLIENT_FRAMEWORK_CORE
-          language: CLIENT_LANGUAGE_JAVASCRIPT
-          output_root: w17/js-client
-          rest_surface: public
-          wire: CLIENT_WIRE_UNSPECIFIED
-    deploy_targets: []
-    e2e: true
     grpc_clients:
         - language: go
-          output_root: ""
     pb_stubs:
         - language: go
-          output_root: ""
-          package: ""
-    proto_dir: proto
-    replicas: []
     stubs: srcgo/gen
-infra: null
 languages:
     - cs
     - en
-languages_dir: w17/languages
 org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 plugins:
-    - git: null
-      name: auth
+    - name: auth
       source: local
-      version: 0.1.1
-    - git:
-        commit: fe2dbd3c7c52486d54d5e6cee76bbe9c2553b88b
-        digest: c3c8f24409b190b67384db78b40f0fc996039c7e6be8b1a18048a86d35b6c74c
-        ref: marketing/v0.1.0
-        repo: https://github.com/wandering-compiler/plugins
-      name: marketing
-      source: git
-      version: 0.1.0
+      version: 0.3.0-rc.1
+    - name: marketing
+      source: local
+      version: 0.3.0-rc.1
 project: examples-reference
 project_id: dceefc0e-edfb-477a-a230-ed461733de9a
-sdk_version: v0.2.5
-secrets: null
+sdk_version: v0.3.0-rc.3
 signature:
-    alg: ed25519/v1
-    body: 1f8ce4de444e9d4584c8b7c1995382427a258af06aa73ec32f7a56886d7ed377b200763c81614a142c817908c8614d6782b8721a6a859af516151e100c4a540c
-    key_id: ed25519:d1f1f31adf965af1
+    alg: ed25519/v2
+    body: 1f6b5dc0dd293744e975eba4a78fb8b3c76d4316dbe10ad4733acd5c45b6eec42b88b663771c24e033033dd9278bce4a9df57f226d3bf796e3d8bcde08216408
+    key_id: ed25519:8615f4d3cb13e7f2
+sources:
+    languages_dir: w17/languages
+    proto_dir: proto
 w17_url: grpcs://api.w17.app:50051

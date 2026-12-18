@@ -25,7 +25,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/wandering-compiler/sdk/go/core/observx"
+	"github.com/wandering-compiler/sdk/go/core/observx/obscore"
 	"github.com/wandering-compiler/sdk/go/lib/reqmeta"
 
 	userspb "github.com/wandering-compiler/examples/reference/gen/pb/domains/app/workspace/users"
@@ -167,7 +167,7 @@ func (s *UsersServer) IngestSignedWebhook(_ context.Context, req *userspb.Ingest
 // ReportClientFault reports a client's crash to error tracking.
 //
 // The report carries the request being served: the runtime's recovery
-// interceptor stored it in the context, and observx writes it into the
+// interceptor stored it in the context, and obscore writes it into the
 // report by its fields' labels — the contact e-mail in, the device secret
 // and the plan terms out. Nothing here filters anything; this handler
 // passing the whole request along is the case the labels exist for.
@@ -175,7 +175,7 @@ func (s *UsersServer) ReportClientFault(ctx context.Context, req *userspb.Report
 	id := make([]byte, 8)
 	_, _ = rand.Read(id)
 	reportID := hex.EncodeToString(id)
-	observx.ReportError(ctx, fmt.Errorf("client fault %s: %s", reportID, req.GetMessage()))
+	obscore.ReportError(ctx, fmt.Errorf("client fault %s: %s", reportID, req.GetMessage()))
 	return &userspb.ReportClientFaultResp{ReportId: reportID}, nil
 }
 
