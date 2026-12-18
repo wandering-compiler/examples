@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+// The project file (w17/project.proto): what the whole project shares. On
+// the 0.3 contract a file store is declared here once, and every process
+// reads it from W17_STORE_<NAME>_DSN: `app-uploads` holds the task
+// attachments and covers the upload endpoints write and the download
+// endpoints serve (compose.reference.yaml points it at MinIO).
+package e2e.project;
+
+import "w17/project.proto";
+
+option (w17.project) = {
+  stores: [
+    { name: "app-uploads", kind: KIND_OBJECT }
+  ]
+};

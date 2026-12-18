@@ -1,13 +1,19 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: w17\n"
-"POT-Creation-Date: 2026-11-28 13:25+0000\n"
+"POT-Creation-Date: 2026-12-18 13:56+0000\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "A machine account is not a team member. Give it its roles directly."
+msgstr ""
+
+msgid "A machine account joins its organization when it is created, not by an invitation."
+msgstr ""
+
+msgid "A machine account joins its organization when it is created."
 msgstr ""
 
 msgid "A plan with this name already exists. Choose another name."
@@ -142,6 +148,9 @@ msgstr ""
 msgid "An account with this email address exists, and the sign-in provider has not verified the address. Sign in with your password instead."
 msgstr ""
 
+msgid "An organization with this slug already exists. Choose another slug."
+msgstr ""
+
 msgid "An organization's plan is changed by the platform, not from inside the organization."
 msgstr ""
 
@@ -226,6 +235,15 @@ msgstr "Cache · User Session Mutation · Upsert User Session"
 msgid "Cache · User Session Query · Get User Session"
 msgstr "Cache · User Session Query · Get User Session"
 
+msgid "Choose a role for the machine account. Without one, its token can do nothing."
+msgstr ""
+
+msgid "Choose an organization first: a machine account's token is issued inside one."
+msgstr ""
+
+msgid "Choose an organization first: machine accounts belong to one."
+msgstr ""
+
 msgid "Choose at least one permission for the role."
 msgstr ""
 
@@ -256,6 +274,12 @@ msgstr ""
 msgid "Confirm your email address before accepting this invitation."
 msgstr ""
 
+msgid "Enter an email address for the machine account."
+msgstr ""
+
+msgid "Enter the organization's name."
+msgstr ""
+
 msgid "Every organization has this package; it is not given or taken."
 msgstr ""
 
@@ -274,7 +298,16 @@ msgstr ""
 msgid "Give the team a name."
 msgstr ""
 
+msgid "Invite either an email address or an existing account, not both."
+msgstr ""
+
 msgid "Name the kind of membership this applies to."
+msgstr ""
+
+msgid "Name the organization."
+msgstr ""
+
+msgid "No account exists for this sign-in, and this service does not create accounts through a sign-in provider. Ask an administrator for an account."
 msgstr ""
 
 msgid "No file was attached."
@@ -311,6 +344,9 @@ msgid "Registration is not open for this email address."
 msgstr ""
 
 msgid "Role {role} is not one this organization's teams can hold."
+msgstr ""
+
+msgid "Select the rows to act on. This action does not apply to every row at once."
 msgstr ""
 
 msgid "Set up an authenticator app first. Recovery codes belong to it."
@@ -655,6 +691,9 @@ msgstr ""
 msgid "The captcha was not accepted. Solve it again."
 msgstr ""
 
+msgid "The confirmation code is wrong or has expired. Register again to get a new code."
+msgstr ""
+
 msgid "The file is too large."
 msgstr ""
 
@@ -682,10 +721,22 @@ msgstr ""
 msgid "The role already carries that permission."
 msgstr ""
 
+msgid "The role in this invitation has changed since it was sent. Ask for a new invitation."
+msgstr ""
+
 msgid "The service is temporarily unavailable."
 msgstr ""
 
 msgid "There is no organization role named {role}."
+msgstr ""
+
+msgid "There is no organization {org}."
+msgstr ""
+
+msgid "There is no role {role}."
+msgstr ""
+
+msgid "There is no such account."
 msgstr ""
 
 msgid "There is no such package."
@@ -703,7 +754,22 @@ msgstr ""
 msgid "This API token expired on {date}. Create a new token."
 msgstr ""
 
+msgid "This account already has a password, so it needs no setup link."
+msgstr ""
+
 msgid "This account has been disabled."
+msgstr ""
+
+msgid "This account holds a role with permissions you do not have, so you cannot issue its setup link."
+msgstr ""
+
+msgid "This account is disabled or erased, so it cannot be invited."
+msgstr ""
+
+msgid "This account is disabled or erased, so it cannot become a member."
+msgstr ""
+
+msgid "This account is erased or a machine account, so its roles are not changed here."
 msgstr ""
 
 msgid "This address belongs to another organization than the one you chose."
@@ -736,6 +802,9 @@ msgstr ""
 msgid "This host already serves another organization."
 msgstr ""
 
+msgid "This invitation cannot be used: it has expired, was already accepted, or is meant for another account. Ask for a new invitation."
+msgstr ""
+
 msgid "This invitation is for a different email address, or has already been used. Ask for a new invitation."
 msgstr ""
 
@@ -758,6 +827,9 @@ msgid "This machine account already has a different key. Use that key, or revoke
 msgstr ""
 
 msgid "This machine account holds a role with permissions you do not hold, so you cannot issue a token for it."
+msgstr ""
+
+msgid "This machine account is disabled. Enable it before issuing a token."
 msgstr ""
 
 msgid "This member holds a role with permissions you do not have, so you cannot change or remove their membership."
@@ -799,10 +871,25 @@ msgstr ""
 msgid "This request needs a solved captcha."
 msgstr ""
 
+msgid "This role is for machine accounts. A person's account cannot use it."
+msgstr ""
+
+msgid "This role is for people who sign in. A machine account cannot have it."
+msgstr ""
+
 msgid "This role is held across the whole platform, not in one organization."
 msgstr ""
 
+msgid "This role is held in an organization. Choose the organization."
+msgstr ""
+
+msgid "This role is held in an organization. Give it through the organization's membership."
+msgstr ""
+
 msgid "This service is not available in your location."
+msgstr ""
+
+msgid "This setup link no longer works. Ask the person who created your account for a new one."
 msgstr ""
 
 msgid "This sign-in request has expired or was already answered. Start again from the application."
@@ -823,6 +910,9 @@ msgstr ""
 msgid "This would leave no active account able to administer the realm. Give someone else an administrator role first."
 msgstr ""
 
+msgid "Tokens can be issued only for the machine accounts of your organization."
+msgstr ""
+
 msgid "Too many requests. Please wait and try again."
 msgstr ""
 
@@ -836,6 +926,9 @@ msgid "Too many wrong passwords. Wait a while and try again."
 msgstr ""
 
 msgid "Two-step sign-in is switched off here."
+msgstr ""
+
+msgid "Use only lowercase letters, digits and single hyphens in the slug, starting and ending with a letter or digit."
 msgstr ""
 
 msgid "Users · Campaign Flight · View"

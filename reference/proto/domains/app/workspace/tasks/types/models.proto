@@ -495,8 +495,8 @@ message TaskUpload {
     type: UPLOADED_FILE,
     extensions: ["txt", "md"],
     upload: {
-      connection:       "app-uploads",
-      bucket_path:      "/task-attachments",
+      store:            "app-uploads",
+      path:             "task-attachments",
       expected_objects: 100000,
       max_per_bucket:   100,
       max_size_bytes:   65536
@@ -530,8 +530,8 @@ message TaskCover {
       type: UPLOADED_IMAGE,
       extensions: ["png", "jpg", "jpeg"],
       upload: {
-        connection:       "app-uploads",
-        bucket_path:      "/task-covers",
+        store:            "app-uploads",
+        path:             "task-covers",
         expected_objects: 100000,
         max_per_bucket:   100,
         max_size_bytes:   1048576,
