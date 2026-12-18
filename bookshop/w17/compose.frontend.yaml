@@ -3,7 +3,7 @@
 # The project's frontends on this machine (w17/infra.yaml, frontend:).
 # `w17ctl stack up` layers this file over the project's compose; it is
 # not part of compose.w17.yaml, because a static frontend is served from a
-# directory of this checkout (docs/specs/infra/frontend-local.md):
+# directory of this checkout:
 #
 #   - serve: static — the gateway of its api serves it on the gateway's own
 #     port, from w17/tmp/frontend/<name>: the last one-shot build's output,
