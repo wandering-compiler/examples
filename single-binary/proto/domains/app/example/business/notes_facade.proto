@@ -102,8 +102,9 @@ service NotesFacade {
   // ReadAttachment — the business tier reading a file the GATEWAY
   // wrote. It resolves the note's storage handle over the storage
   // client, then opens the object through the injected read-only store
-  // (`clients.AppUploadsStore()`), which the bundle built from the same
-  // bucket root the gateway writes into.
+  // (`clients.Stores().AppUploadsNoteAttachments()`), which the binary
+  // built from the same store (W17_STORE_APP_UPLOADS_DSN) the gateway
+  // writes into.
   //
   // This is the shape the UPLOADED_FILE docs promise ("business code
   // reads files back through the same handle") and the one an import
@@ -137,20 +138,20 @@ service NotesFacade {
   // Quote — the business tier calling a third-party REST API through a
   // generated egress client (proto/clients/quotes): `egress.Quotes()` is a
   // gRPC client served in-process by this bundle, each call an HTTP request
-  // with the credential from W17_CLIENT_QUOTES_DSN, retried when the API is
+  // with the credential from W17_EGRESS_QUOTES_DSN, retried when the API is
   // briefly unavailable, its errors coded for this caller.
   rpc Quote(QuoteReq) returns (QuoteResp);
 
   // PayerStatus — the same through a SOAP service: `egress.Payers()` was
   // generated from the register's WSDL (proto/clients/payers), and each call
-  // is a SOAP envelope POSTed to W17_CLIENT_PAYERS_DSN, retried because the
+  // is a SOAP envelope POSTed to W17_EGRESS_PAYERS_DSN, retried because the
   // operation was generated idempotent, a SOAP fault coded for this caller.
   rpc PayerStatus(PayerStatusReq) returns (PayerStatusResp);
 
   // LastStatement — a call on a customer's behalf with their own token, which
   // the upstream takes only in the URL path: `egress.Statements(egress.APIKey(tok))`
   // brings the token with the call, and the runtime fills `{token}` in the
-  // path; W17_CLIENT_STATEMENTS_DSN holds only the host and says where the
+  // path; W17_EGRESS_STATEMENTS_DSN holds only the host and says where the
   // key goes.
   rpc LastStatement(StatementReq) returns (StatementResp);
 }

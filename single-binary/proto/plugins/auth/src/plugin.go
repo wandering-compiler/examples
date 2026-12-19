@@ -39,6 +39,8 @@ import (
 //     `registry.RegisterAuthServiceServer`.
 //  3. Registers the handler's Shutdown method as the bundle's
 //     drain hook via `registry.RegisterShutdown`.
+//  4. Starts the email-key backfill (handlers/email_key.go): accounts
+//     written before User.email_key get theirs in the background.
 //
 // `cfg` is the typed env-var bundle (`gen.EnvConfig`) populated
 // from `<DOMAIN>_<PLUGIN>_<NAME>` env vars at bundle boot
@@ -88,6 +90,7 @@ func RegisterPlugin(cfg *gen.EnvConfig, registry gen.HandlerRegistry, clients ge
 
 		// oauth knob (ignored unless the `oauth` feature is staged).
 		OAuthRedirectBase: cfg.OauthRedirectBase,
+		OAuthLinkOnly:     !cfg.OauthCreateAccounts,
 
 		// Reset / verification token lifetimes (<=0 → the handler file's
 		// default; ignored unless the matching feature is staged).
@@ -95,11 +98,18 @@ func RegisterPlugin(cfg *gen.EnvConfig, registry gen.HandlerRegistry, clients ge
 		EmailVerificationTTLSeconds: cfg.EmailVerificationTtlSeconds,
 
 		InviteOnly: cfg.InviteOnly,
+		// email_aliases: reject (an account per mailbox) or allow.
+		EmailAliases: cfg.EmailAliases,
 		// org_from_sole_membership (org_membership): off = an organization only
 		// ever comes from the request.
 		NoOrgFromSoleMembership: !cfg.OrgFromSoleMembership,
 		EmailProofRequired:      cfg.EmailProofRequired,
 		OrgInviteTTLHours:       cfg.OrgInviteTtlHours,
+		AccountSetupTTLHours:    cfg.AccountSetupTtlHours,
+		AccountSetupURL:         cfg.AccountSetupURL,
+		// backoffice_invites with invite_accept_from_list: no link for an
+		// invitation of an existing account.
+		HideAccountInviteLink: cfg.BackofficeInviteHideAccountLink,
 
 		SignUpAllowlist:              cfg.SignUpAllowlist,
 		SignUpConfirmationTTLSeconds: cfg.SignUpConfirmationTtlSeconds,
@@ -138,6 +148,9 @@ func RegisterPlugin(cfg *gen.EnvConfig, registry gen.HandlerRegistry, clients ge
 	}
 	registry.RegisterAuthServiceServer(h)
 	registry.RegisterShutdown(h.Shutdown)
+	// Accounts written before User.email_key get theirs in the background;
+	// the drain hook above stops it.
+	h.StartEmailKeyBackfill()
 	return nil
 }
 

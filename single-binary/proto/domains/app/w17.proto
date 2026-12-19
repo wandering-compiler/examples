@@ -33,6 +33,17 @@ option (w17.domain) = {
       auth_input: { header_name: "Authorization", scheme: "Bearer" }
       features:   { names: [ "rbac", "authenticate_turnkey", "sign_in_turnkey" ] }
       presets: { admin: { enabled: false } }
+      // The admin's operators, seeded (fixtures/app/test.json): no sign-up,
+      // and the realm's own `superadmin` role runs it.
+      auth_model: {
+        tenancy: TENANCY_SINGLE
+        registration: REGISTRATION_CLOSED
+        address_proof: ADDRESS_PROOF_NONE
+        operators: OPERATORS_REALM_ROLES
+        org_admins: ORG_ADMINS_NONE
+        machine_accounts: MACHINE_ACCOUNTS_NONE
+        products: PRODUCTS_STANDALONE
+      }
     }
   ]
 };
@@ -64,10 +75,10 @@ option (w17.module) = {
       transport: TRANSPORT_NATS
       retry: {
         max_deliver: 5
-        ack_wait_seconds: 30
+        ack_wait: "30s"
         backoff: BACKOFF_EXPONENTIAL
       }
-      drain_timeout_seconds: 30
+      drain_timeout: "30s"
     }
   ]
 };

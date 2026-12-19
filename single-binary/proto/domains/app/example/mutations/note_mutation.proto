@@ -35,8 +35,8 @@ message AttachNoteReq {
     type: UPLOADED_FILE,
     extensions: ["txt", "md"],
     upload: {
-      connection:       "app-uploads",
-      bucket_path:      "/note-attachments",
+      store:            "app-uploads",
+      path:             "note-attachments",
       expected_objects: 10000,
       max_per_bucket:   100,
       max_size_bytes:   65536
@@ -44,18 +44,18 @@ message AttachNoteReq {
   }];
 }
 
-// RecordNoteExportReq — the handle the facade's kvfs.Put returned.
+// RecordNoteExportReq — the handle the facade's PutPlaced returned.
 message RecordNoteExportReq {
   int64  note_id = 1;
   string file    = 2 [(w17.field) = {
     type: UPLOADED_FILE,
     upload: {
-      connection:       "app-exports",
-      bucket_path:      "/note-exports",
+      store:            "app-exports",
+      path:             "note-exports",
       expected_objects: 10000,
       max_per_bucket:   100,
       max_size_bytes:   65536,
-      writer:           BUSINESS
+      writer:           WRITER_BUSINESS
     }
   }];
 }

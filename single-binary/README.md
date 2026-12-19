@@ -23,8 +23,11 @@ generated_code:
   from the business tier, with subscribers in the same domain
   (`subscribers.proto`). One handler reacts to the `auth` plugin's
   `UserCreated`.
-- **Uploads:** the gateway stores a multipart file and the business tier
-  reads it back from the same bucket.
+- **Files:** the gateway stores a multipart file in the `app-uploads`
+  store and the business tier reads it back from the same store; the
+  business tier writes the files it makes (an export) to `app-exports`.
+  Both stores are declared once in `proto/project.proto` and each is one
+  variable, `W17_STORE_<NAME>_DSN`, for the whole binary.
 - **An admin** for the notes, behind a login of the `auth` plugin. The
   admin keeps its own listener (:9090) inside the binary, beside the
   gateway's (:8080).
