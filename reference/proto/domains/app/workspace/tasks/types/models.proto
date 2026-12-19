@@ -538,7 +538,13 @@ message TaskCover {
         variants: [
           { name: "thumb", max_width: 64, max_height: 64 },
           { name: "card",  max_width: 320, format: IMAGE_FORMAT_JPEG, quality: 80 }
-        ]
+        ],
+        // A replaced or deleted cover is deleted on the next GC run, with its
+        // variants (`<key>~thumb`, `<key>~card`) — overriding the store's 14d
+        // so the e2e suite can watch it go (tests/schedule/). A real project
+        // keeps the store's default: codegen warns that this is shorter than
+        // the database's point-in-time window.
+        retention: "immediately"
       }
     }];
   google.protobuf.Timestamp uploaded_at = 4 [(w17.field) = { default_auto: NOW, immutable: true }];

@@ -35,10 +35,16 @@ services:
       # suite reads. On codegen 0.3 they run here, beside the domain's one
       # system-events subscriber.
       APP_REQUEST_AUDIT_REDIS_ADDR: app-redis:6379
+      # The storage binary's `gc` (the hourly file GC job, and the e2e
+      # tests/schedule/ run) deletes released uploads from the same bucket
+      # the gateway writes them to: one store, one value for every process
+      # that opens it.
+      W17_STORE_APP_UPLOADS_DSN: s3://minioadmin:minioadmin@app-uploads?endpoint=http://minio:9000&region=us-east-1&path_style=true
     depends_on:
       app-seed: { condition: service_completed_successfully }
       brevostub: { condition: service_started }
       app-redis: { condition: service_healthy }
+      minio: { condition: service_healthy }
 
   app-business:
     build: { context: ., dockerfile: business/Dockerfile, args: [GOPROXY, GOSUMDB, GODEBUG] }

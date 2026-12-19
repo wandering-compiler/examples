@@ -1,0 +1,28 @@
+# Edit, then REGENERATE before running: the suite executes the BAKED
+# copy of this file (scenarios_gen_test.go), not the file itself.
+# `w17ctl codegen` && `w17ctl test` — skip the regen and the run
+# silently asserts the previous expectations and passes.
+#
+# The storage binary's file GC, as its job (`files-gc`, hourly at :17) runs
+# it in every deployment: `/server gc --timeout 50m0s` in a one-off container
+# of the storage tier's image, with the tier's database DSN and the
+# app-uploads bucket's W17_STORE_APP_UPLOADS_DSN. It is no CLI command and
+# no RPC: it runs where the database is, as `migrate` does.
+#
+# tests/rest/0920–0923 released a cover (`retention: "immediately"`) by
+# deleting its task, and saw it still served. This run deletes it and its
+# variants — at least one deletion, none failed. The attachments released
+# by earlier scenarios (0080 deletes a task; TaskUpload inherits the store's
+# 14d) are not due, so they stay queued and are not counted. The run's
+# record is the same two lines every scheduled run writes, under one trace.
+method: w17.FileGC.Run
+expect:
+    exit_code: 0
+    run:
+        outcome: finished
+        command: gc
+        trace_id: {matcher: regex, pattern: "^[0-9a-f]{32}$"}
+    stdout.deleted: {matcher: num, op: ">=", value: 1}
+    stdout.failed: {matcher: num, op: "==", value: 0}
+    stdout.refused: {matcher: num, op: "==", value: 0}
+    stdout.connections: {matcher: count, op: "==", value: 1}
