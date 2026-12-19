@@ -1,0 +1,10 @@
+# Deleting the task deletes its cover's row by cascade (task_covers.task_id
+# → tasks), and the trigger on task_covers records the cover's handle in the
+# connection's w17_gc table in the same transaction: no row references the
+# cover any more.
+method: tasks.TasksService.DeleteTask
+pre:
+    - fixtures/gc_the_released_cover_url.yaml
+input:
+    id: ${task.id}
+expect: {}

@@ -1,0 +1,10 @@
+# Where the cover to release is served: the URL the checks after the GC run
+# download it (and its thumb variant) from once its row is gone.
+method: tasks.TaskQuery.GetTaskCover
+pre:
+    - fixtures/gc_a_released_cover.yaml
+    - auth/auth.yaml
+input:
+    id: ${gc_released.id}
+expect:
+    image_path: {matcher: regex, pattern: "^/api/v1/tasks/files/task-covers/", capture: gc_released.url}

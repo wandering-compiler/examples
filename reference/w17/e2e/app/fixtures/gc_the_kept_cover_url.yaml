@@ -1,0 +1,9 @@
+# Where the cover to keep is served, for the check after the GC run.
+method: tasks.TaskQuery.GetTaskCover
+pre:
+    - fixtures/gc_a_kept_cover.yaml
+    - auth/auth.yaml
+input:
+    id: ${gc_kept.id}
+expect:
+    image_path: {matcher: regex, pattern: "^/api/v1/tasks/files/task-covers/", capture: gc_kept.url}
