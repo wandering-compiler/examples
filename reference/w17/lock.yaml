@@ -48,17 +48,22 @@ org_slug: wandering-compiler
 plugins:
     - name: auth
       source: local
-      version: 0.3.0-rc.1
-    - name: marketing
-      source: local
-      version: 0.3.0-rc.1
+      version: 0.1.1
+    - git:
+        commit: fe2dbd3c7c52486d54d5e6cee76bbe9c2553b88b
+        digest: c3c8f24409b190b67384db78b40f0fc996039c7e6be8b1a18048a86d35b6c74c
+        ref: marketing/v0.1.0
+        repo: https://github.com/wandering-compiler/plugins
+      name: marketing
+      source: git
+      version: 0.1.0
 project: examples-reference
 project_id: dceefc0e-edfb-477a-a230-ed461733de9a
 sdk_version: v0.3.0-rc.3
 signature:
     alg: ed25519/v2
-    body: 1f6b5dc0dd293744e975eba4a78fb8b3c76d4316dbe10ad4733acd5c45b6eec42b88b663771c24e033033dd9278bce4a9df57f226d3bf796e3d8bcde08216408
-    key_id: ed25519:8615f4d3cb13e7f2
+    body: 490084e3b4f5e30a3b6b7f29ba924270086dc2dab9aa45a46a8f3e19ee43c63dd1344357cba161b32d6a240aad24b8e5037fa1f82e15fccb4c76e8306245bb05
+    key_id: ed25519:d1f1f31adf965af1
 sources:
     languages_dir: w17/languages
     proto_dir: proto
