@@ -21,6 +21,20 @@ on:
         description: space-separated example directories (empty = all)
         type: string
         default: ""
+      examples_ref:
+        description: >-
+          the examples repository's branch or commit to take the examples from, on a call from
+          another repository (empty = main). The plugins of a coming minor are adopted into the
+          examples of that minor, which live on next until it is released.
+        type: string
+        default: ""
+      codegen_line:
+        description: >-
+          run only the examples that generate with this codegen line (v0.3), the others said and
+          left out (empty = every example). A plugin of one line is refused in a project of
+          another, so the plugins CI names its plugins' line.
+        type: string
+        default: ""
       w17ctl_version:
         description: w17ctl release to run (empty = both the newest stable release and the newest prerelease)
         type: string
@@ -79,7 +93,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: wandering-compiler/examples
-          ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || 'main' }}
+          ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || inputs.examples_ref || 'main' }}
           path: examples
 
       - name: Resolve the SDK's line
@@ -96,8 +110,8 @@ jobs:
       - id: list
         working-directory: examples
         env:
-          SDK_LINE: ${{ steps.sdk.outputs.line }}
-          SDK_VERSION: ${{ steps.sdk.outputs.version }}
+          SDK_LINE: ${{ steps.sdk.outputs.line || inputs.codegen_line }}
+          SDK_VERSION: ${{ steps.sdk.outputs.version || format('of the codegen line {0}', inputs.codegen_line) }}
         run: |
           set -euo pipefail
           list="${{ inputs.examples }}"
@@ -153,7 +167,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: wandering-compiler/examples
-          ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || 'main' }}
+          ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || inputs.examples_ref || 'main' }}
           path: examples
 
       - name: Resolve the SDK version
@@ -260,7 +274,7 @@ jobs:
           repository: wandering-compiler/examples
           # This repository's own runs test the change under review; a call
           # from the SDK or the plugins tests the examples as they are.
-          ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || 'main' }}
+          ref: ${{ github.repository == 'wandering-compiler/examples' && github.sha || inputs.examples_ref || 'main' }}
           path: examples
 
       # The SDK and codegen are on one line: code a v0.2 engine writes builds
