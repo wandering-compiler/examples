@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/wandering-compiler/sdk/go/lib/reqmeta"
 	distxpb "github.com/wandering-compiler/sdk/go/pb/common/distx"
 	w17pb "github.com/wandering-compiler/sdk/go/pb/w17"
 	"github.com/wandering-compiler/sdk/go/service/tx/distx"
@@ -101,9 +101,8 @@ const maxAddressLen = 320
 // (only a well-formed one: anything else is no proof), the client address
 // and the user agent, taken as Device.ip / Device.label take them.
 func beginSignIn(ctx context.Context, method pb.SignInMethod) *signInAttempt {
-	md, _ := metadata.FromIncomingContext(ctx)
 	a := &signInAttempt{method: method}
-	if jkt := firstMeta(md, dpopJKTKey); validThumbprint(jkt) {
+	if jkt := reqmeta.From(ctx).ProofKey(); validThumbprint(jkt) {
 		a.thumbprint = jkt
 	}
 	a.userAgent, a.ip = deviceLabel(ctx)
@@ -330,22 +329,4 @@ func outageCode(c codes.Code) bool {
 		return true
 	}
 	return false
-}
-
-// ListMySignInEvents returns the caller's own sign-in history: the attempts
-// that reached their account, newest first, the latest 100. The account is
-// the envelope's, never a request field, so nobody reads another's history
-// here; an attempt that reached no account (user_id NULL) is nobody's to
-// read but the operator's (the admin Sign-ins page).
-func (h *AuthServiceHandler) ListMySignInEvents(ctx context.Context, _ *pb.ListMySignInEventsReq) (_ *pb.ListMySignInEventsResp, err error) {
-	defer markReplaySafe(&err)
-	userID, err := callerUserID(ctx)
-	if err != nil {
-		return nil, Unauthenticated(err)
-	}
-	resp, err := h.Query.ListUserSignInEvents(ctx, &pb.ListUserSignInEventsReq{UserId: userID})
-	if err != nil {
-		return nil, err
-	}
-	return &pb.ListMySignInEventsResp{Events: resp.GetEvents()}, nil
 }

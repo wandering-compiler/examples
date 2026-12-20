@@ -6,4 +6,5 @@ use (
 	./w17/services/ops-gateway
 	./w17/services/ops-storage
 	./w17/stubs
+	./w17/services/e2erunner
 )

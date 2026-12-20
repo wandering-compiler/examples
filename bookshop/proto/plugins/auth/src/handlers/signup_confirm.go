@@ -92,6 +92,12 @@ func normalizeSignUpCode(code string) string {
 var errSignUpConfirmInvalid = status.Error(codes.InvalidArgument,
 	"the confirmation code is wrong or has expired — register again to get a new one")
 
+// signUpConfirmInvalid is errSignUpConfirmInvalid with the person's sentence,
+// one for every cause.
+func signUpConfirmInvalid(ctx context.Context) error {
+	return refuseAs(ctx, codes.InvalidArgument, errSignUpConfirmInvalid, CodeSignUpConfirmInvalid, "code", MsgSignUpConfirmInvalid, nil)
+}
+
 // The address already has an account: emailTaken (errors.go). Said by
 // ConfirmSignUp only — to whoever holds the code mailed to that address, i.e.
 // its owner — never by SignUp under this feature, whose answer must not tell a
@@ -135,6 +141,7 @@ var claimedSignUpJoin = func(_ *pb.ClaimPendingSignUpResp) *orgJoin { return nil
 var confirmCreateUser = func(ctx context.Context, h *AuthServiceHandler, claimed *pb.ClaimPendingSignUpResp) (string, error) {
 	resp, err := h.Mutation.CreateUser(ctx, &pb.CreateUserReq{
 		Email:        claimed.GetEmail(),
+		EmailKey:     h.emailKeyFor(claimed.GetEmail()),
 		PasswordHash: claimed.GetPasswordHash(),
 	})
 	if err != nil {
@@ -274,17 +281,17 @@ func (h *AuthServiceHandler) ConfirmSignUp(ctx context.Context, req *pb.ConfirmS
 		if operationalCode(err) != codes.OK {
 			return nil, Unauthenticated(err)
 		}
-		return nil, errSignUpConfirmInvalid
+		return nil, signUpConfirmInvalid(ctx)
 	}
 	attempt.named(att.GetEmail())
 	if att.GetAttempts() > maxSignUpConfirmAttempts {
 		attempt.outcome = pb.SignInOutcome_SIGN_IN_OUTCOME_TOO_MANY_ATTEMPTS
 	}
 	if att.GetAttempts() == 0 || att.GetAttempts() > maxSignUpConfirmAttempts {
-		return nil, errSignUpConfirmInvalid
+		return nil, signUpConfirmInvalid(ctx)
 	}
 	if ok, _, _ := h.PasswordHash.VerifyAndRotate(att.GetCodeHash(), normalizeSignUpCode(req.GetCode()), nil); !ok {
-		return nil, errSignUpConfirmInvalid
+		return nil, signUpConfirmInvalid(ctx)
 	}
 	if err := signUpAllowlistGate(h, att.GetEmail()); err != nil {
 		return nil, err
@@ -322,13 +329,13 @@ func (h *AuthServiceHandler) confirmSignUpTx(txCtx context.Context, pendingID, i
 	claimed, err := h.Mutation.ClaimPendingSignUp(txCtx, &pb.ClaimPendingSignUpReq{PendingId: pendingID})
 	if err != nil {
 		if status.Code(err) == codes.NotFound {
-			return nil, errSignUpConfirmInvalid
+			return nil, signUpConfirmInvalid(txCtx)
 		}
 		return nil, err
 	}
 	if claimed.GetEmail() == "" {
 		// Claimed by a concurrent confirmation between the check and here.
-		return nil, errSignUpConfirmInvalid
+		return nil, signUpConfirmInvalid(txCtx)
 	}
 	// SignUp refuses the address already; a registration parked before it did
 	// is refused here, and the transaction leaves it unclaimed.
@@ -379,7 +386,8 @@ func (h *AuthServiceHandler) confirmSignUpTx(txCtx context.Context, pendingID, i
 	// The confirming request is the mint, so its public-computer choice
 	// decides the session, not the parked registration's.
 	public := attempt.publicComputer
-	token, err := h.issueBoundToken(txCtx, userID, dev, h.sessionExpiry(public), sessionGrant{public: public})
+	expiresAt := h.sessionExpiry(public)
+	token, err := h.issueBoundToken(txCtx, userID, dev, expiresAt, sessionGrant{public: public})
 	if err != nil {
 		return nil, err
 	}
@@ -390,6 +398,7 @@ func (h *AuthServiceHandler) confirmSignUpTx(txCtx context.Context, pendingID, i
 		UserId:         userID,
 		Token:          token,
 		PublicComputer: public,
+		ExpiresAt:      expiresAt,
 	}, nil
 }
 

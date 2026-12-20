@@ -823,8 +823,33 @@ type User struct {
 	// (ResetSignInAttempts). Base tier.
 	SignInFailures int64                  `protobuf:"varint,15,opt,name=sign_in_failures,json=signInFailures,proto3" json:"sign_in_failures,omitempty"`
 	SignInWindowAt *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=sign_in_window_at,json=signInWindowAt,proto3" json:"sign_in_window_at,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// email_key — the MAILBOX this account's address delivers to, and what
+	// "one account per address" is enforced on (unique). `email` above stays
+	// the address as given, the one mail goes to and the one shown; this key
+	// is the address lower-cased and, under `email_aliases: reject` (the
+	// default), with a provider's aliases folded: `+tag` dropped for the
+	// providers whose `+` is sub-addressing, dots dropped and googlemail.com
+	// made gmail.com for Gmail (handlers/email_key.go holds the table). Without
+	// it jane+1@gmail.com, jane+2@gmail.com and j.ane@gmail.com were three
+	// accounts — three verified sign-ups — for one inbox.
+	//
+	// Every lookup by address (sign-in, reset, OAuth linking, the invite
+	// gates) matches the typed address OR this key, the exact address first.
+	//
+	// NULL is a real state, and NULL never collides (the unique index ignores
+	// it):
+	//   - under `email_aliases: allow`, every account written: the address
+	//     itself is then the only key, and `email` is unique already;
+	//   - an account written before this column existed, until the boot
+	//     backfill (backfillEmailKeys) gives it its key;
+	//   - the LATER of two existing accounts whose keys collide: never merged,
+	//     the oldest holds the key, the later one keeps NULL and still signs in
+	//     with its exact address; the collision is reported with both ids.
+	//
+	// Base tier: the always-compiled SignIn reads it.
+	EmailKey      string `protobuf:"bytes,17,opt,name=email_key,json=emailKey,proto3" json:"email_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *User) Reset() {
@@ -904,6 +929,13 @@ func (x *User) GetSignInWindowAt() *timestamppb.Timestamp {
 		return x.SignInWindowAt
 	}
 	return nil
+}
+
+func (x *User) GetEmailKey() string {
+	if x != nil {
+		return x.EmailKey
+	}
+	return ""
 }
 
 // UserToken — bearer-token record. Project clients trade an
@@ -2131,7 +2163,7 @@ var File_types_models_proto protoreflect.FileDescriptor
 
 const file_types_models_proto_rawDesc = "" +
 	"\n" +
-	"\x12types/models.proto\x12\x10w17.contrib.auth\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11w17/contrib.proto\x1a\fw17/db.proto\x1a\x0fw17/field.proto\"\xaa\x03\n" +
+	"\x12types/models.proto\x12\x10w17.contrib.auth\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11w17/contrib.proto\x1a\fw17/db.proto\x1a\x0fw17/field.proto\"\xd6\x03\n" +
 	"\x04User\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\tB\v\xca\xf3\x18\a\b\x03\x10\x01\xe0\x01\vR\x02id\x12!\n" +
 	"\x05email\x18\x02 \x01(\tB\v\xca\xf3\x18\a\b\x048\x01@\xc0\x02R\x05email\x12+\n" +
@@ -2141,7 +2173,8 @@ const file_types_models_proto_rawDesc = "" +
 	"\x17device_trust_revoked_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\x14deviceTrustRevokedAt\x123\n" +
 	"\x10sign_in_failures\x18\x0f \x01(\x03B\t\xca\xf3\x18\x05\b\f\xd0\x01\x00R\x0esignInFailures\x12O\n" +
-	"\x11sign_in_window_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\x0esignInWindowAt:\x04\xc2\xf3\x18\x00J\x04\b\x05\x10\x06\"\x85\x06\n" +
+	"\x11sign_in_window_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\x0esignInWindowAt\x12*\n" +
+	"\temail_key\x18\x11 \x01(\tB\r\xca\xf3\x18\t\b\x01 \x018\x01@\xc0\x02R\bemailKey:\x04\xc2\xf3\x18\x00J\x04\b\x05\x10\x06\"\x85\x06\n" +
 	"\tUserToken\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\tB\v\xca\xf3\x18\a\b\x03\x10\x01\xe0\x01\vR\x02id\x12\"\n" +
 	"\x05token\x18\x02 \x01(\tB\f\xca\xf3\x18\b\bC \x018\x01@@R\x05token\x125\n" +
@@ -2464,4 +2497,4 @@ func file_types_models_proto_init() {
 	file_types_models_proto_depIdxs = nil
 }
 
-// emit-sha256: 5d521986693512f9d9a2d3797dba40ffd0191b65449eb11ca99d4476d4588814
+// emit-sha256: 3751f4a321ac6f105a56e1e923c9c7ad4a8068eee10b88c8b6027dc3b8f0031a

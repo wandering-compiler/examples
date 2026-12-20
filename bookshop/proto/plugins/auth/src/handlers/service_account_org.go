@@ -3,6 +3,8 @@ package handlers
 import (
 	"context"
 
+	"google.golang.org/grpc/codes"
+
 	pb "github.com/wandering-compiler/plugins/auth/gen/pb"
 )
 
@@ -17,7 +19,14 @@ func init() {
 		enroll:   enrollBotInOrg,
 		accounts: orgMemberAccounts,
 		isMember: isOrgMember,
-		lock:     lockBotOrg,
+		isMemberOf: func(ctx context.Context, h *AuthServiceHandler, userID, orgID string) (bool, error) {
+			resp, err := h.Query.GetOrgMember(ctx, &pb.GetOrgMemberReq{UserId: userID, OrgId: orgID})
+			if err != nil {
+				return false, err
+			}
+			return resp.GetUserId() != "", nil
+		},
+		lock: lockBotOrg,
 	}
 }
 
@@ -44,10 +53,12 @@ func lockBotOrg(h *AuthServiceHandler, txCtx context.Context, orgID string) (con
 // unattended caller with no `W17-Org` header has no scope either: a token
 // minted through the UI pushes nothing and reports "no permissions resolved
 // for this principal".
-func enrollBotInOrg(txCtx context.Context, h *AuthServiceHandler, userID, roleID, orgID string) error {
-	if _, err := h.Mutation.AddOrgMembership(txCtx, &pb.AddOrgMembershipReq{
-		UserId: userID, OrgId: orgID, Role: "member",
-	}); err != nil {
+func enrollBotInOrg(txCtx context.Context, h *AuthServiceHandler, userID, roleID, orgID string, writeKind membershipWrite) error {
+	add := &pb.AddOrgMembershipReq{UserId: userID, OrgId: orgID, Role: "member"}
+	if writeKind != nil {
+		writeKind(add)
+	}
+	if _, err := h.Mutation.AddOrgMembership(txCtx, add); err != nil {
 		return err
 	}
 	// Granted INSIDE that organization, for the same reason.
@@ -62,7 +73,7 @@ func enrollBotInOrg(txCtx context.Context, h *AuthServiceHandler, userID, roleID
 func orgMemberAccounts(ctx context.Context, h *AuthServiceHandler) ([]*pb.User, error) {
 	orgID, err := activeOrgID(ctx)
 	if err != nil {
-		return nil, errSelectOrgForBots
+		return nil, refuseAs(ctx, codes.FailedPrecondition, errSelectOrgForBots, CodeOrganizationRequired, "", MsgSelectOrgForBots, nil)
 	}
 	resp, err := h.Query.ListOrgMemberAccounts(ctx, &pb.ListOrgMemberAccountsReq{OrgId: orgID})
 	if err != nil {
@@ -75,7 +86,7 @@ func orgMemberAccounts(ctx context.Context, h *AuthServiceHandler) ([]*pb.User, 
 func isOrgMember(ctx context.Context, h *AuthServiceHandler, userID string) (bool, error) {
 	orgID, err := activeOrgID(ctx)
 	if err != nil {
-		return false, errSelectOrgForToken
+		return false, refuseAs(ctx, codes.FailedPrecondition, errSelectOrgForToken, CodeOrganizationRequired, "", MsgSelectOrgForToken, nil)
 	}
 	resp, err := h.Query.GetOrgMember(ctx, &pb.GetOrgMemberReq{UserId: userID, OrgId: orgID})
 	if err != nil {
