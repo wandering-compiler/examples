@@ -9,10 +9,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/wandering-compiler/sdk/go/lib/principal"
+	"github.com/wandering-compiler/sdk/go/lib/reqmeta"
 
 	pb "github.com/wandering-compiler/plugins/auth/gen/pb"
 )
@@ -43,7 +43,7 @@ const (
 	// dpopJKTKey is the possession thumbprint the gateway stamps — metadata
 	// key on a mint request, AuthReq header key on Authenticate (lower-case,
 	// as the gateway folds header names).
-	dpopJKTKey = "x-w17-dpop-jkt"
+	dpopJKTKey = principal.MintKeyMetadataKey
 
 	// dpopScheme is the Authorization scheme of a bound token (RFC 9449 §7.1).
 	// A bound token presented under any other scheme is refused: the gateway
@@ -55,12 +55,12 @@ const (
 	// gateway-owned (x-w17-*, stripped from client input), set only by the
 	// MCP surface, whose clients keep the OAuth 2.1 flow without DPoP. With
 	// it, a proofless request may present an mcp_only token.
-	surfaceKey = "x-w17-surface"
+	surfaceKey = principal.SurfaceKey
 	surfaceMCP = "mcp"
 	// mcpResourceKey is the OAuth resource the MCP surface serves, stamped
 	// by the gateway on a surface that is a protected resource
 	// (principal.MCPResourceKey).
-	mcpResourceKey = "x-w17-mcp-resource"
+	mcpResourceKey = principal.MCPResourceKey
 
 	// thumbprintLen is the length of an RFC 7638 SHA-256 thumbprint in
 	// base64url without padding (32 bytes → 43 characters).
@@ -103,8 +103,7 @@ func validThumbprint(s string) bool {
 // calls it FIRST — before a password is hashed, an attempt is counted or a
 // single-use code is spent — so a client that cannot sign burns nothing.
 func mintThumbprint(ctx context.Context) (string, error) {
-	md, _ := metadata.FromIncomingContext(ctx)
-	jkt := firstMeta(md, dpopJKTKey)
+	jkt := reqmeta.From(ctx).ProofKey()
 	if !validThumbprint(jkt) {
 		return "", deviceProofRequired(ctx, true)
 	}
@@ -262,10 +261,14 @@ func (h *AuthServiceHandler) issueBoundToken(ctx context.Context, userID string,
 // is challenged again next time) and does not fail the session just issued.
 // It is written after the session's transaction commits, so a failed trust
 // statement cannot abort that transaction.
-func issueSession(ctx context.Context, h *AuthServiceHandler, a *signInAttempt, userID string, dev signInDevice, trustCutoff *timestamppb.Timestamp) (string, error) {
-	token, err := h.mintSession(ctx, a, userID, dev, h.sessionExpiry(a.publicComputer), "")
+//
+// It returns the token and the session's expiry, which the mint answers as
+// its expires_at: a web session's cookie lives exactly that long.
+func issueSession(ctx context.Context, h *AuthServiceHandler, a *signInAttempt, userID string, dev signInDevice, trustCutoff *timestamppb.Timestamp) (string, *timestamppb.Timestamp, error) {
+	expiresAt := h.sessionExpiry(a.publicComputer)
+	token, err := h.mintSession(ctx, a, userID, dev, expiresAt, "")
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	if trustCutoff != nil && !a.publicComputer {
 		_, _ = h.Mutation.TrustDevice(ctx, &pb.TrustDeviceReq{
@@ -274,7 +277,7 @@ func issueSession(ctx context.Context, h *AuthServiceHandler, a *signInAttempt, 
 			NotRevokedAfter: trustCutoff,
 		})
 	}
-	return token, nil
+	return token, expiresAt, nil
 }
 
 // requestThumbprint is the key thumbprint of the device the current request
@@ -287,8 +290,7 @@ func requestThumbprint(ctx context.Context) string {
 	if err := principal.Envelope(ctx, &ar); err == nil && ar.GetDeviceId() != "" {
 		return ar.GetDeviceId()
 	}
-	md, _ := metadata.FromIncomingContext(ctx)
-	if jkt := firstMeta(md, dpopJKTKey); validThumbprint(jkt) {
+	if jkt := reqmeta.From(ctx).ProofKey(); validThumbprint(jkt) {
 		return jkt
 	}
 	return ""
@@ -428,24 +430,24 @@ var neverRevoked = timestamppb.New(time.Unix(0, 0))
 // Neither identifies the device; both are made valid UTF-8 and cut to their
 // columns on a rune boundary, so no header becomes invalid UTF-8 at rest.
 func deviceLabel(ctx context.Context) (label, ip string) {
-	md, _ := metadata.FromIncomingContext(ctx)
-	ua := firstMeta(md, forwardedUserAgentMetadataKey)
+	in := reqmeta.From(ctx)
+	ua := firstOf(in.Header(forwardedUserAgentMetadataKey))
 	if ua == "" {
-		ua = firstMeta(md, userAgentMetadataKey)
+		ua = firstOf(in.Header(userAgentMetadataKey))
 	}
 	// Valid UTF-8 first: a header may carry any bytes, and the columns (and
 	// the sign-in history's) are text.
 	return truncate(strings.ToValidUTF8(ua, invalidUTF8), maxLabelLen),
-		truncate(strings.ToValidUTF8(firstHop(firstMeta(md, clientIPMetadataKey)), invalidUTF8), maxIPLen)
+		truncate(strings.ToValidUTF8(firstHop(firstOf(in.Header(clientIPMetadataKey))), invalidUTF8), maxIPLen)
 }
 
 // invalidUTF8 replaces a byte that is not UTF-8 in a value kept as text: the
 // replacement character, so the byte stays visible as a bad one.
 const invalidUTF8 = "\uFFFD"
 
-// firstMeta returns the first value for a metadata key, or "".
-func firstMeta(md metadata.MD, key string) string {
-	if vals := md.Get(key); len(vals) > 0 {
+// firstOf returns the first of vals, or "".
+func firstOf(vals []string) string {
+	if len(vals) > 0 {
 		return vals[0]
 	}
 	return ""

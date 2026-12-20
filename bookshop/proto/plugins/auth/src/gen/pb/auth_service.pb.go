@@ -64,7 +64,7 @@ import (
 	_ "github.com/wandering-compiler/sdk/go/pb/w17"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	_ "google.golang.org/protobuf/types/known/timestamppb"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -417,8 +417,13 @@ type SignInResp struct {
 	// public_computer — echoes the request's choice on a response that carries
 	// a token: the client keeps a public-computer token in session storage only.
 	PublicComputer bool `protobuf:"varint,6,opt,name=public_computer,json=publicComputer,proto3" json:"public_computer,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// expires_at — when the issued session ends (session_token_ttl_seconds, or
+	// public_session_ttl_seconds for a public computer), on a response that
+	// carries a token; unset otherwise. A web session's cookie lives exactly
+	// this long: the gateway takes its Max-Age from it.
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SignInResp) Reset() {
@@ -470,6 +475,13 @@ func (x *SignInResp) GetPublicComputer() bool {
 		return x.PublicComputer
 	}
 	return false
+}
+
+func (x *SignInResp) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
 }
 
 // SignUpReq / SignUpResp — canonical register-and-issue-token
@@ -572,8 +584,11 @@ type SignUpResp struct {
 	Token  string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
 	// Echoes the request's public_computer when a session was issued.
 	PublicComputer bool `protobuf:"varint,5,opt,name=public_computer,json=publicComputer,proto3" json:"public_computer,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// When the issued session ends (as SignInResp.expires_at); unset when no
+	// session was issued (sign_up_confirmation).
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SignUpResp) Reset() {
@@ -625,6 +640,13 @@ func (x *SignUpResp) GetPublicComputer() bool {
 		return x.PublicComputer
 	}
 	return false
+}
+
+func (x *SignUpResp) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
 }
 
 // WhoAmIReq / WhoAmIResp — current-principal probe. The FE calls
@@ -915,23 +937,27 @@ const file_business_auth_service_proto_rawDesc = "" +
 	"\tSignInReq\x12\x1f\n" +
 	"\x05email\x18\x01 \x01(\tB\t\xca\xf3\x18\x05\b\x04@\xc0\x02R\x05email\x12\"\n" +
 	"\bpassword\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02\bBR\bpassword\x12'\n" +
-	"\x0fpublic_computer\x18\x03 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_in_turnkey\"\xa6\x01\n" +
+	"\x0fpublic_computer\x18\x03 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_in_turnkey\"\xe9\x01\n" +
 	"\n" +
 	"SignInResp\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId\x12\x1f\n" +
 	"\x05token\x18\x02 \x01(\tB\t\xca\xf3\x18\x050\x01\x98\x01\x01R\x05token\x12'\n" +
-	"\x0fpublic_computer\x18\x06 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_in_turnkeyJ\x04\b\x05\x10\x06R\x12device_trust_token\"\xc7\x01\n" +
+	"\x0fpublic_computer\x18\x06 \x01(\bR\x0epublicComputer\x12A\n" +
+	"\n" +
+	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x06\xca\xf3\x18\x02\b\x16R\texpiresAt:\x13\xfa\xf4\x18\x0fsign_in_turnkeyJ\x04\b\x05\x10\x06R\x12device_trust_token\"\xc7\x01\n" +
 	"\tSignUpReq\x12\x1f\n" +
 	"\x05email\x18\x01 \x01(\tB\t\xca\xf3\x18\x05\b\x04@\xc0\x02R\x05email\x12\"\n" +
 	"\bpassword\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02\bBR\bpassword\x121\n" +
 	"\finvite_token\x18\x04 \x01(\tB\x0e\xca\xf3\x18\n" +
 	"\b\x01 \x01@\x80\x01\x98\x01\x01R\vinviteToken\x12'\n" +
-	"\x0fpublic_computer\x18\x05 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_up_turnkeyJ\x04\b\x03\x10\x04\"\x8c\x01\n" +
+	"\x0fpublic_computer\x18\x05 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_up_turnkeyJ\x04\b\x03\x10\x04\"\xcf\x01\n" +
 	"\n" +
 	"SignUpResp\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId\x12\x1f\n" +
 	"\x05token\x18\x02 \x01(\tB\t\xca\xf3\x18\x050\x01\x98\x01\x01R\x05token\x12'\n" +
-	"\x0fpublic_computer\x18\x05 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_up_turnkey\"%\n" +
+	"\x0fpublic_computer\x18\x05 \x01(\bR\x0epublicComputer\x12A\n" +
+	"\n" +
+	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xca\xf3\x18\x02\b\x16R\texpiresAt:\x13\xfa\xf4\x18\x0fsign_up_turnkey\"%\n" +
 	"\tWhoAmIReq:\x18\xfa\xf4\x18\x14authenticate_turnkey\"G\n" +
 	"\n" +
 	"WhoAmIResp\x12\x1f\n" +
@@ -984,35 +1010,38 @@ var file_business_auth_service_proto_goTypes = []any{
 	nil,                            // 14: w17.contrib.auth.ResolveUserReq.HeadersEntry
 	nil,                            // 15: w17.contrib.auth.AuthResp.ScopesEntry
 	nil,                            // 16: w17.contrib.auth.AuthResp.LabelsEntry
-	(*SignInEvent)(nil),            // 17: w17.contrib.auth.SignInEvent
+	(*timestamppb.Timestamp)(nil),  // 17: google.protobuf.Timestamp
+	(*SignInEvent)(nil),            // 18: w17.contrib.auth.SignInEvent
 }
 var file_business_auth_service_proto_depIdxs = []int32{
 	13, // 0: w17.contrib.auth.AuthReq.headers:type_name -> w17.contrib.auth.AuthReq.HeadersEntry
 	14, // 1: w17.contrib.auth.ResolveUserReq.headers:type_name -> w17.contrib.auth.ResolveUserReq.HeadersEntry
 	15, // 2: w17.contrib.auth.AuthResp.scopes:type_name -> w17.contrib.auth.AuthResp.ScopesEntry
 	16, // 3: w17.contrib.auth.AuthResp.labels:type_name -> w17.contrib.auth.AuthResp.LabelsEntry
-	17, // 4: w17.contrib.auth.ListMySignInEventsResp.events:type_name -> w17.contrib.auth.SignInEvent
-	0,  // 5: w17.contrib.auth.AuthService.Authenticate:input_type -> w17.contrib.auth.AuthReq
-	0,  // 6: w17.contrib.auth.AuthService.AuthenticateAdmin:input_type -> w17.contrib.auth.AuthReq
-	1,  // 7: w17.contrib.auth.AuthService.ResolveUser:input_type -> w17.contrib.auth.ResolveUserReq
-	3,  // 8: w17.contrib.auth.AuthService.SignIn:input_type -> w17.contrib.auth.SignInReq
-	5,  // 9: w17.contrib.auth.AuthService.SignUp:input_type -> w17.contrib.auth.SignUpReq
-	7,  // 10: w17.contrib.auth.AuthService.WhoAmI:input_type -> w17.contrib.auth.WhoAmIReq
-	9,  // 11: w17.contrib.auth.AuthService.Logout:input_type -> w17.contrib.auth.LogoutReq
-	11, // 12: w17.contrib.auth.AuthService.ListMySignInEvents:input_type -> w17.contrib.auth.ListMySignInEventsReq
-	2,  // 13: w17.contrib.auth.AuthService.Authenticate:output_type -> w17.contrib.auth.AuthResp
-	2,  // 14: w17.contrib.auth.AuthService.AuthenticateAdmin:output_type -> w17.contrib.auth.AuthResp
-	2,  // 15: w17.contrib.auth.AuthService.ResolveUser:output_type -> w17.contrib.auth.AuthResp
-	4,  // 16: w17.contrib.auth.AuthService.SignIn:output_type -> w17.contrib.auth.SignInResp
-	6,  // 17: w17.contrib.auth.AuthService.SignUp:output_type -> w17.contrib.auth.SignUpResp
-	8,  // 18: w17.contrib.auth.AuthService.WhoAmI:output_type -> w17.contrib.auth.WhoAmIResp
-	10, // 19: w17.contrib.auth.AuthService.Logout:output_type -> w17.contrib.auth.LogoutResp
-	12, // 20: w17.contrib.auth.AuthService.ListMySignInEvents:output_type -> w17.contrib.auth.ListMySignInEventsResp
-	13, // [13:21] is the sub-list for method output_type
-	5,  // [5:13] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	17, // 4: w17.contrib.auth.SignInResp.expires_at:type_name -> google.protobuf.Timestamp
+	17, // 5: w17.contrib.auth.SignUpResp.expires_at:type_name -> google.protobuf.Timestamp
+	18, // 6: w17.contrib.auth.ListMySignInEventsResp.events:type_name -> w17.contrib.auth.SignInEvent
+	0,  // 7: w17.contrib.auth.AuthService.Authenticate:input_type -> w17.contrib.auth.AuthReq
+	0,  // 8: w17.contrib.auth.AuthService.AuthenticateAdmin:input_type -> w17.contrib.auth.AuthReq
+	1,  // 9: w17.contrib.auth.AuthService.ResolveUser:input_type -> w17.contrib.auth.ResolveUserReq
+	3,  // 10: w17.contrib.auth.AuthService.SignIn:input_type -> w17.contrib.auth.SignInReq
+	5,  // 11: w17.contrib.auth.AuthService.SignUp:input_type -> w17.contrib.auth.SignUpReq
+	7,  // 12: w17.contrib.auth.AuthService.WhoAmI:input_type -> w17.contrib.auth.WhoAmIReq
+	9,  // 13: w17.contrib.auth.AuthService.Logout:input_type -> w17.contrib.auth.LogoutReq
+	11, // 14: w17.contrib.auth.AuthService.ListMySignInEvents:input_type -> w17.contrib.auth.ListMySignInEventsReq
+	2,  // 15: w17.contrib.auth.AuthService.Authenticate:output_type -> w17.contrib.auth.AuthResp
+	2,  // 16: w17.contrib.auth.AuthService.AuthenticateAdmin:output_type -> w17.contrib.auth.AuthResp
+	2,  // 17: w17.contrib.auth.AuthService.ResolveUser:output_type -> w17.contrib.auth.AuthResp
+	4,  // 18: w17.contrib.auth.AuthService.SignIn:output_type -> w17.contrib.auth.SignInResp
+	6,  // 19: w17.contrib.auth.AuthService.SignUp:output_type -> w17.contrib.auth.SignUpResp
+	8,  // 20: w17.contrib.auth.AuthService.WhoAmI:output_type -> w17.contrib.auth.WhoAmIResp
+	10, // 21: w17.contrib.auth.AuthService.Logout:output_type -> w17.contrib.auth.LogoutResp
+	12, // 22: w17.contrib.auth.AuthService.ListMySignInEvents:output_type -> w17.contrib.auth.ListMySignInEventsResp
+	15, // [15:23] is the sub-list for method output_type
+	7,  // [7:15] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_business_auth_service_proto_init() }
@@ -1041,4 +1070,4 @@ func file_business_auth_service_proto_init() {
 	file_business_auth_service_proto_depIdxs = nil
 }
 
-// emit-sha256: 7c949159e7d2d99bd6483f8ed8350096accbc1bac53a967eff247e6f201681ef
+// emit-sha256: 5bb304ef9b622973400fa69fd968909e1634afc184f5df4f71acefcb674fe20d
