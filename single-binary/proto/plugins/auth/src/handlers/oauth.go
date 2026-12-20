@@ -16,11 +16,11 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb "github.com/wandering-compiler/plugins/auth/gen/pb"
-	"github.com/wandering-compiler/sdk/go/lib/reqmeta"
 	distxpb "github.com/wandering-compiler/sdk/go/pb/common/distx"
 	"github.com/wandering-compiler/sdk/go/service/tx/distx"
 )
@@ -80,9 +80,6 @@ var (
 	// first" — and collapsing them would tell the wrong half of the story
 	// to whichever caller hit the other one.
 	errOAuthLocalUnverified = errors.New("the existing account for this address has not verified it; verify the address before linking an identity provider to it")
-	// The realm creates no account through a provider (oauth_create_accounts
-	// is false): an identity with no account is refused, not registered.
-	errOAuthNoAccount = errors.New("no account holds this identity and oauth_create_accounts is false: the realm creates no account through a provider")
 	// The state CSRF token is HMAC'd with the provider's
 	// client_secret; an empty secret = an empty (public) HMAC key, so an
 	// attacker can forge any state. A confidential server-side client
@@ -330,11 +327,11 @@ func (h *AuthServiceHandler) OAuthExchange(ctx context.Context, req *pb.OAuthExc
 	// Bound to the device, never trusting it: this sign-in skipped the
 	// plugin's second factor, and a trusted device skips it later for a
 	// password sign-in too.
-	token, expiresAt, err := issueSession(ctx, h, attempt, userID, dev, nil)
+	token, err := issueSession(ctx, h, attempt, userID, dev, nil)
 	if err != nil {
 		return nil, oauthRefusal(err)
 	}
-	return &pb.OAuthExchangeResp{UserId: userID, Token: token, PublicComputer: attempt.publicComputer, ExpiresAt: expiresAt}, nil
+	return &pb.OAuthExchangeResp{UserId: userID, Token: token, PublicComputer: attempt.publicComputer}, nil
 }
 
 // providerOf reassembles the provider from GetProviderByName: the row's
@@ -403,12 +400,8 @@ func (h *AuthServiceHandler) loadEnabledProvider(ctx context.Context, name strin
 
 // oauthRedirectURI builds the callback URL the IdP returns to. Uses the
 // configured public base when set, else derives scheme+host from the
-// forwarded request metadata (best-effort), then the REST surface's prefix
-// the gateway serves the callback under (x-w17-rest-prefix, e.g. /api/v1),
-// so the URL is the route the gateway actually has. A base that already
-// ends with that prefix (written that way for a gateway that does not send
-// it) does not get it twice. Must be identical at authorize + callback time
-// (the IdP matches it).
+// forwarded request metadata (best-effort). Must be identical at authorize
+// + callback time (the IdP matches it).
 func (h *AuthServiceHandler) oauthRedirectURI(ctx context.Context, provider string) string {
 	base := strings.TrimRight(h.OAuthRedirectBase, "/")
 	if base == "" {
@@ -416,84 +409,20 @@ func (h *AuthServiceHandler) oauthRedirectURI(ctx context.Context, provider stri
 			base = "https://" + host
 		}
 	}
-	if prefix := restPrefixFromMeta(ctx); prefix != "" && !strings.HasSuffix(base, prefix) {
-		base += prefix
-	}
 	return base + "/auth/oauth/" + provider + "/callback"
 }
 
-// restPrefixFromMeta is the URL prefix of the REST surface the request came
-// in on, as a 0.3 gateway stamps it (x-w17-rest-prefix: the edge strips a
-// client's copy). Only a plain path is taken — `/segment[/segment…]` of
-// letters, digits, `-`, `_`, `.`, `~`, no trailing slash; anything else is
-// no prefix. Empty when absent.
-func restPrefixFromMeta(ctx context.Context) string {
-	v := reqmeta.From(ctx).RestPrefix()
-	if v == "" {
-		return ""
-	}
-	p := strings.TrimRight(strings.TrimSpace(v), "/")
-	if !validPathPrefix(p) {
-		return ""
-	}
-	return p
-}
-
-func validPathPrefix(p string) bool {
-	if len(p) < 2 || len(p) > 200 || p[0] != '/' {
-		return false
-	}
-	for _, seg := range strings.Split(p[1:], "/") {
-		if seg == "" || seg == "." || seg == ".." {
-			return false
-		}
-		for _, c := range seg {
-			switch {
-			case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9', c == '-', c == '_', c == '.', c == '~':
-			default:
-				return false
-			}
-		}
-	}
-	return true
-}
-
-// hostFromMeta is the host the request arrived on, as the gateway forwards
-// it: x-w17-host first (the gateway's own stamp — the Host header, or
-// X-Forwarded-Host from a trusted proxy; the edge strips a client's copy),
-// else x-forwarded-host (a REST surface that propagates Host forwards it
-// under that name: gRPC owns `host`, the backend's own address, which is why
-// reading `host` never saw the browser's). Only a plain host[:port] is
-// taken; anything else is no host. Empty when absent.
+// hostFromMeta reads the gateway-forwarded Host header (lowercased into
+// metadata). Empty when absent.
 func hostFromMeta(ctx context.Context) string {
-	in := reqmeta.From(ctx)
-	for _, v := range []string{in.Host(), firstOf(in.Header("x-forwarded-host"))} {
-		if v == "" {
-			continue
-		}
-		// X-Forwarded-Host may list every hop: the first is the client's.
-		h := strings.ToLower(strings.TrimSpace(strings.Split(v, ",")[0]))
-		if validHost(h) {
-			return h
-		}
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return ""
+	}
+	if v := md.Get("host"); len(v) > 0 {
+		return v[0]
 	}
 	return ""
-}
-
-// validHost reports whether h is a host name or address with an optional
-// port, and nothing else a URL could be bent with.
-func validHost(h string) bool {
-	if h == "" || len(h) > 253 {
-		return false
-	}
-	for _, c := range h {
-		switch {
-		case c >= 'a' && c <= 'z', c >= '0' && c <= '9', c == '.', c == '-', c == ':', c == '[', c == ']':
-		default:
-			return false
-		}
-	}
-	return true
 }
 
 // exchangeCode POSTs the authorization code to the provider's token
@@ -716,12 +645,8 @@ func (h *AuthServiceHandler) findOAuthAccount(ctx context.Context, providerID, s
 	}
 	// Canonicalise so the IdP-asserted email matches a password-signup
 	// account (and a later password signin) regardless of case.
-	//
-	// By the address or its mailbox (email_aliases): a provider asserting
-	// jane+x@gmail.com, verified, is the owner of jane@gmail.com's inbox, so
-	// it links to that account rather than creating a second one for it.
 	email = normalizeEmail(email)
-	u, err := h.Query.GetUserByEmail(ctx, h.userByEmailReq(email))
+	u, err := h.Query.GetUserByEmail(ctx, &pb.GetUserByEmailReq{Email: email})
 	if err := notFoundOK(err); err != nil {
 		return "", err
 	}
@@ -763,9 +688,6 @@ func (h *AuthServiceHandler) findOAuthAccount(ctx context.Context, providerID, s
 // this registration. The user, its roles, the verified address, the spent
 // invitation and the identity link commit together.
 func (h *AuthServiceHandler) createOAuthAccount(ctx context.Context, providerID, subject, email string, emailVerified bool, inviteToken, bodyHost string) (string, error) {
-	if h.OAuthLinkOnly {
-		return "", errOAuthNoAccount
-	}
 	email = normalizeEmail(email)
 	// A provider may assert any address, the erased-account domain included.
 	if err := refuseReservedEmail(ctx, email); err != nil {
@@ -832,7 +754,7 @@ func (h *AuthServiceHandler) createOAuthAccount(ctx context.Context, providerID,
 }
 
 func (h *AuthServiceHandler) createOAuthUserTx(txCtx context.Context, email, hash string, roles signupRoles, emailVerified bool) (string, error) {
-	created, err := h.Mutation.CreateUser(txCtx, &pb.CreateUserReq{Email: email, EmailKey: h.emailKeyFor(email), PasswordHash: hash})
+	created, err := h.Mutation.CreateUser(txCtx, &pb.CreateUserReq{Email: email, PasswordHash: hash})
 	if err != nil {
 		return "", err
 	}
@@ -1019,8 +941,6 @@ func oauthRefusal(cause error) error {
 	switch {
 	case errors.Is(cause, errOAuthLocalUnverified):
 		return &authnError{cause: cause, userCode: CodeOAuthAccountUnverified, userMsg: MsgOAuthAccountUnverified}
-	case errors.Is(cause, errOAuthNoAccount):
-		return &authnError{cause: cause, userCode: CodeOAuthNoAccount, userMsg: MsgOAuthNoAccount}
 	case errors.Is(cause, errOAuthEmailUnverified):
 		return &authnError{cause: cause, userCode: CodeOAuthEmailUnverified, userMsg: MsgOAuthEmailUnverified}
 	case errors.Is(cause, errAuthnUserDisabled):

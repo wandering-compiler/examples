@@ -84,9 +84,7 @@ func (h *AuthServiceHandler) UpdateAccount(ctx context.Context, req *pb.UpdateAc
 		}
 		return nil, err
 	}
-	// The new address's mailbox with it: an edit onto another account's alias
-	// is refused by the key's unique index (email_aliases).
-	resp, err := h.Mutation.UpdateUser(txCtx, &pb.UpdateUserReq{UserId: userID, Email: email, EmailKey: h.emailKeyFor(email)})
+	resp, err := h.Mutation.UpdateUser(txCtx, &pb.UpdateUserReq{UserId: userID, Email: email})
 	if err != nil {
 		return fail(err)
 	}
@@ -114,11 +112,6 @@ func (h *AuthServiceHandler) UpdateAccount(ctx context.Context, req *pb.UpdateAc
 var errEmptySelection = status.Error(codes.InvalidArgument,
 	"select the rows to act on: an empty selection would apply to every row, which this action does not do")
 
-// emptySelection is errEmptySelection with the person's sentence.
-func emptySelection(ctx context.Context) error {
-	return refuseAs(ctx, codes.InvalidArgument, errEmptySelection, CodeEmptySelection, "", MsgEmptySelection, nil)
-}
-
 // EraseUsers erases each selected account (GDPR) without deleting anything —
 // the bulk form of EraseAccount, for project code. Account by account: with a
 // transaction coordinator each account is one transaction, so one that fails
@@ -132,7 +125,7 @@ func (h *AuthServiceHandler) EraseUsers(ctx context.Context, req *pb.EraseUsersR
 		return nil, Unauthenticated(err)
 	}
 	if len(req.GetIds()) == 0 {
-		return nil, emptySelection(ctx)
+		return nil, errEmptySelection
 	}
 	if err := refuseOwnAccount(ctx, operator, req.GetIds()); err != nil {
 		return nil, err
@@ -240,7 +233,7 @@ func (h *AuthServiceHandler) eraseUser(ctx context.Context, userID, operator str
 		return err
 	}
 	if user.GetErasedAt() == nil {
-		if _, err := h.Mutation.EraseUser(txCtx, &pb.EraseUserReq{UserId: userID, Email: placeholder, EmailKey: h.emailKeyFor(placeholder)}); notFoundOK(err) != nil {
+		if _, err := h.Mutation.EraseUser(txCtx, &pb.EraseUserReq{UserId: userID, Email: placeholder}); notFoundOK(err) != nil {
 			rollback()
 			return err
 		}
@@ -272,7 +265,7 @@ func (h *AuthServiceHandler) RevokeDevices(ctx context.Context, req *pb.RevokeDe
 		return nil, Unauthenticated(err)
 	}
 	if len(req.GetIds()) == 0 {
-		return nil, emptySelection(ctx)
+		return nil, errEmptySelection
 	}
 	for _, id := range req.GetIds() {
 		dev, err := h.Query.GetDevice(ctx, &pb.GetDeviceReq{Id: id})
@@ -330,7 +323,7 @@ func (h *AuthServiceHandler) RevokeSessions(ctx context.Context, req *pb.RevokeS
 		return nil, Unauthenticated(err)
 	}
 	if len(req.GetIds()) == 0 {
-		return nil, emptySelection(ctx)
+		return nil, errEmptySelection
 	}
 	for _, id := range req.GetIds() {
 		if _, err := h.Mutation.RevokeUserToken(ctx, &pb.RevokeUserTokenReq{Id: id, RevokedBy: operator, Thumbprint: requestThumbprint(ctx)}); notFoundOK(err) != nil {

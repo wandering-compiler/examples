@@ -21,11 +21,7 @@ import (
 // var so a test can stand in for the storage write.
 var signupCreateUser = func(ctx context.Context, h *AuthServiceHandler, _ *pb.SignUpReq, email, passwordHash string) (string, error) {
 	resp, err := h.Mutation.CreateUser(ctx, &pb.CreateUserReq{
-		Email: email,
-		// One account per mailbox (email_aliases): the key's unique index
-		// refuses jane+1@gmail.com while jane@gmail.com has an account, as
-		// the address's refuses jane@gmail.com.
-		EmailKey:     h.emailKeyFor(email),
+		Email:        email,
 		PasswordHash: passwordHash,
 	})
 	if err != nil {
@@ -185,8 +181,7 @@ func (h *AuthServiceHandler) signUpTx(txCtx context.Context, req *pb.SignUpReq, 
 		return nil, err
 	}
 	public := attempt.publicComputer
-	expiresAt := h.sessionExpiry(public)
-	token, err := h.issueBoundToken(txCtx, userID, dev, expiresAt, sessionGrant{public: public})
+	token, err := h.issueBoundToken(txCtx, userID, dev, h.sessionExpiry(public), sessionGrant{public: public})
 	if err != nil {
 		return nil, err
 	}
@@ -197,6 +192,5 @@ func (h *AuthServiceHandler) signUpTx(txCtx context.Context, req *pb.SignUpReq, 
 		UserId:         userID,
 		Token:          token,
 		PublicComputer: public,
-		ExpiresAt:      expiresAt,
 	}, nil
 }

@@ -160,7 +160,6 @@ func resolvePrincipalRealmAware(ctx context.Context, h *AuthServiceHandler, toke
 		grants:      realm.GetGrants(),
 		usedTokenID: tok.GetTokenId(),
 		lastUsedAt:  tok.GetLastUsedAt(),
-		steppedUpAt: tok.GetSteppedUpAt(),
 
 		deviceThumbprint: tok.GetDeviceThumbprint(),
 		deviceRevokedAt:  tok.GetDeviceRevokedAt(),
