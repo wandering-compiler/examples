@@ -30,21 +30,9 @@ services:
       # reads back (livetest/marketing_test.go).
       APP_MARKETING_BREVO_BASE_URL: http://brevostub:8080/v3
       APP_MARKETING_BREVO_API_KEY: stub-key
-      # The domain's request consumers keep an audit trail and a usage log
-      # in Redis (the app domain's requestaudit package), which the live
-      # suite reads. On codegen 0.3 they run here, beside the domain's one
-      # system-events subscriber.
-      APP_REQUEST_AUDIT_REDIS_ADDR: app-redis:6379
-      # The storage binary's `gc` (the hourly file GC job, and the e2e
-      # tests/schedule/ run) deletes released uploads from the same bucket
-      # the gateway writes them to: one store, one value for every process
-      # that opens it.
-      W17_STORE_APP_UPLOADS_DSN: s3://minioadmin:minioadmin@app-uploads?endpoint=http://minio:9000&region=us-east-1&path_style=true
     depends_on:
       app-seed: { condition: service_completed_successfully }
       brevostub: { condition: service_started }
-      app-redis: { condition: service_healthy }
-      minio: { condition: service_healthy }
 
   app-business:
     build: { context: ., dockerfile: business/Dockerfile, args: [GOPROXY, GOSUMDB, GODEBUG] }
@@ -63,6 +51,15 @@ services:
     depends_on:
       app-storage: { condition: service_started }
 
+  # The domain's subscriber keeps an audit trail and a usage log of the
+  # request event stream in Redis (the app domain's requestaudit package),
+  # which the live suite reads.
+  app-eventbus:
+    environment:
+      APP_REQUEST_AUDIT_REDIS_ADDR: app-redis:6379
+    depends_on:
+      app-redis: { condition: service_healthy }
+
   # The gateway sends storage methods to app-storage and the facade
   # methods to the business server. (The admin's defaults already name
   # app-business:50051.)
@@ -74,12 +71,12 @@ services:
       APP_GATEWAY_CORS_ORIGINS: http://localhost:${WEB_HOST_PORT:-3000}
       APP_GATEWAY_STORAGE_BACKEND_ADDR: app-storage:50051
       APP_GATEWAY_BUSINESS_BACKEND_ADDR: app-business:50051
-      # The `app-uploads` store (proto/project.proto) is a bucket here, not a
-      # directory: its DSN is an s3:// URL, and the binary picks the driver
-      # from it (file:// is the generated default). The gateway creates the
-      # bucket at boot, as it creates a directory. The live suite (livetest/)
+      # The `app-uploads` store is a bucket here, not a directory: the root is
+      # an s3:// URL, and the binary picks the driver from it (a path is a
+      # directory, the generated default). The gateway creates the bucket at
+      # boot, as it creates a directory root. The live suite (livetest/)
       # reads the bucket back to prove the image variants landed in it.
-      W17_STORE_APP_UPLOADS_DSN: s3://minioadmin:minioadmin@app-uploads?endpoint=http://minio:9000&region=us-east-1&path_style=true
+      APP_GATEWAY_UPLOAD_APP_UPLOADS_ROOT: s3://minioadmin:minioadmin@app-uploads?endpoint=http://minio:9000&region=us-east-1&path_style=true
     depends_on:
       app-business: { condition: service_started }
       minio: { condition: service_healthy }

@@ -12,11 +12,11 @@ import (
 	"unicode/utf8"
 
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
 	pb "github.com/wandering-compiler/plugins/auth/gen/pb"
 	"github.com/wandering-compiler/sdk/go/lib/principal"
-	"github.com/wandering-compiler/sdk/go/lib/reqmeta"
 )
 
 // This file implements the `org_membership` feature — GitHub-style
@@ -51,7 +51,6 @@ var errOrgNotMember = errors.New("active org: caller is not a member of the requ
 // once during server bring-up.
 func init() {
 	orgMembershipStaged = true // see feature_marks.go
-	realmAdminInsideOrg = refuseRealmAdminInsideOrg
 
 	// WhoAmI answers "who am I and where am I", not just "who".
 	//
@@ -723,7 +722,14 @@ func orgSlugFromHeaders(headers map[string]string) string {
 // orgSlugFromContext reads the gateway-forwarded active-org slug from the
 // incoming gRPC metadata. Empty when absent.
 func orgSlugFromContext(ctx context.Context) string {
-	return reqmeta.From(ctx).OrgSelector()
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return ""
+	}
+	if v := md.Get(orgScopeMetadataKey); len(v) > 0 {
+		return v[0]
+	}
+	return ""
 }
 
 // ListMyOrgs returns the organizations the bearer-authenticated caller is a
@@ -763,7 +769,7 @@ var errNoActiveOrg = status.Error(codes.FailedPrecondition,
 func activeOrgID(ctx context.Context) (string, error) {
 	orgID, ok := principal.Scope(ctx, "org_id")
 	if !ok || orgID == "" {
-		return "", refuseAs(ctx, codes.FailedPrecondition, errNoActiveOrg, CodeOrganizationRequired, "", MsgOrganizationRequired, nil)
+		return "", errNoActiveOrg
 	}
 	return orgID, nil
 }
@@ -878,15 +884,4 @@ func (h *AuthServiceHandler) heldRealmWide(ctx context.Context, method string) b
 		}
 	}
 	return false
-}
-
-// refuseRealmAdminInsideOrg: realm-wide admin methods, so from inside an
-// organization only for a caller who holds the method realm-wide
-// (heldRealmWide), as the backoffice's invitation.
-func refuseRealmAdminInsideOrg(ctx context.Context, h *AuthServiceHandler, feature, method string) error {
-	if orgID := scopeOrg(ctx); orgID != "" && !h.heldRealmWide(ctx, method) {
-		return status.Error(codes.PermissionDenied,
-			feature+": "+method+" is the admin's and acts realm-wide, not from inside an organization")
-	}
-	return nil
 }

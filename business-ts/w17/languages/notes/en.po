@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: w17\n"
-"POT-Creation-Date: 2026-12-18 03:11+0000\n"
+"POT-Creation-Date: 2026-11-28 13:24+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -37,9 +37,6 @@ msgstr ""
 msgid "The item you asked for does not exist."
 msgstr ""
 
-msgid "The note in batch {batch} was written and rolled back, as its title asked."
-msgstr "The note in batch {batch} was written and rolled back, as its title asked."
-
 msgid "The request could not be accepted as sent."
 msgstr ""
 
@@ -54,9 +51,6 @@ msgstr ""
 
 msgid "This cannot be done in the current state."
 msgstr ""
-
-msgid "This header must be sent only once."
-msgstr "This header must be sent only once."
 
 msgid "This is not available."
 msgstr ""

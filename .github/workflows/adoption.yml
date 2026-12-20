@@ -595,7 +595,7 @@ jobs:
           # Narrowed only where something is left out — an example with no
           # such transport runs every one it has, as before.
           skip="${{ inputs.skip_transports }}"
-          # No suite at all is no transport; ls exits 2 then, and
+          # No suite at all (rpc-cli) is no transport; ls exits 2 then, and
           # the step's bash -e -o pipefail would stop on it.
           present=$( { ls -d w17/e2e/*/tests/*/ 2>/dev/null || true; } | xargs -rn1 basename | sort -u | tr '\n' ' ')
           # A suite directory is not a transport the runner can drive: a
@@ -606,11 +606,6 @@ jobs:
           # does.
           if ! { find w17 -path '*/e2erunner/rpc_gen_test.go' 2>/dev/null || true; } | grep -q .; then
             present=$(echo " $present " | sed 's/ rpc / /; s/^ *//; s/ *$//')
-          fi
-          # The same for the CLI transports (cli, schedule): a runner from an
-          # engine before them carries no cli_gen_test.go.
-          if ! { find w17 -path '*/e2erunner/cli_gen_test.go' 2>/dev/null || true; } | grep -q .; then
-            present=$(echo " $present " | sed 's/ cli / /; s/ schedule / /; s/^ *//; s/ *$//')
           fi
           keep=""
           for t in $present; do

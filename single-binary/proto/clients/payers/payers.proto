@@ -11,14 +11,13 @@ import "w17/egress.proto";
 import "w17/lock.proto";
 import "google/protobuf/timestamp.proto";
 
-option (w17.lock_checksum) = "sha256:09e4927192b1728045e26eff95988f25d1ea64730896a423f209e40cb3d55216";
-option (w17.lock_signature) = "ed25519/v1:e0c035e54de28fb7d98b9b2489cb520bab5a8424ce774d4d4c542435f60e38da75c034d6858b83adf6b02bc6a79746cd55d381ab46a3d6ee5b76f5c480140c0d";
+option (w17.lock_checksum) = "sha256:039d231f83c5e823164414f2d16fa8f212484048465e17ca254848e3c3087e8c";
+option (w17.lock_signature) = "ed25519/v1:c09fa683242c41d98a1763e883a9f9dc5a858c6b72ca181bac9d4d8a873558f41f248983cc71708a3bc1237b451410c8edb80550fd557589319ff79971344b03";
 option (w17.egress_client) = {
   name: "payers"
   title: "PayerRegistry"
   server_url: "http://quotestub:8080/registry"
   soap_version: "1.1"
-  kind: EGRESS_KIND_SOAP
 };
 
 // PayerRegistry

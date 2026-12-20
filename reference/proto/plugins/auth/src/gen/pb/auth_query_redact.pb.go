@@ -14,11 +14,6 @@ func init() {
 	redact.Register(map[string]redact.Plan{
 		"w17.contrib.auth.GetUserByEmailReq":                 {},
 		"w17.contrib.auth.GetUserByEmailResp":                {},
-		"w17.contrib.auth.ListUsersWithoutEmailKeyReq":       {},
-		"w17.contrib.auth.UserWithoutEmailKey":               {},
-		"w17.contrib.auth.ListUsersWithoutEmailKeyResp":      {},
-		"w17.contrib.auth.GetUserByEmailKeyReq":              {},
-		"w17.contrib.auth.GetUserByEmailKeyResp":             {},
 		"w17.contrib.auth.GetUserByTokenReq":                 {},
 		"w17.contrib.auth.GetUserByTokenResp":                {},
 		"w17.contrib.auth.GetExpiredTokenReq":                {},
@@ -92,7 +87,6 @@ func init() {
 		"w17.contrib.auth.ListOrgMembershipsReq":             {},
 		"w17.contrib.auth.OrgMembershipAdminRow":             {},
 		"w17.contrib.auth.ListOrgMembershipsResp":            {},
-		"w17.contrib.auth.GetOrganizationBySlugReq":          {},
 		"w17.contrib.auth.GetOrgMembershipReq":               {},
 		"w17.contrib.auth.ListUserSignInEventsReq":           {},
 		"w17.contrib.auth.ListUserSignInEventsResp":          {},
@@ -135,4 +129,4 @@ func init() {
 	})
 }
 
-// emit-sha256: 85ae7409f39896fb73f2f59d4a02515454f6db64f7daaa30938aaaee9372cc4b
+// emit-sha256: d945069a02e16e7df718ac8aba0b994558ed1f5f8ac4a93213844ebacd6f6283

@@ -23,11 +23,13 @@ import (
 	"io"
 
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 
 	taskspb "github.com/wandering-compiler/examples/reference/gen/pb/domains/app/workspace/tasks"
 	billingpb "github.com/wandering-compiler/examples/reference/gen/pb/domains/billing/core"
 
 	"github.com/wandering-compiler/sdk/go/core/grpcerr"
+	"github.com/wandering-compiler/sdk/go/service/tx/txregistry"
 
 	"github.com/wandering-compiler/examples/reference/domains/app/appdeps"
 )
@@ -58,6 +60,20 @@ func NewTasks(deps appdeps.Deps) *TasksServer { return &TasksServer{deps: deps} 
 // (the per-domain in-binary deploy convention).
 func NewTasksBusiness(deps appdeps.Deps) *TasksBusinessServer {
 	return &TasksBusinessServer{deps: deps}
+}
+
+// withTxID returns a copy of ctx carrying the given tx_id as
+// OUTGOING gRPC metadata. Storage runs in its own process and
+// reads the tx_id via `metadata.FromIncomingContext`; the facade
+// dials storage over gRPC, so it stamps the tx_id on the OUTGOING
+// side — the transport moves it to the storage handler's incoming
+// metadata (per `lib/txregistry.AdoptTx`).
+func withTxID(ctx context.Context, txID string) context.Context {
+	md := metadata.New(map[string]string{txregistry.HeaderName: txID})
+	if existing, ok := metadata.FromOutgoingContext(ctx); ok {
+		md = metadata.Join(existing, md)
+	}
+	return metadata.NewOutgoingContext(ctx, md)
 }
 
 // GetTask reads the relational Task row via TaskQuery's
@@ -394,8 +410,8 @@ func (s *TasksServer) UpdateTaskAndInvalidate(ctx context.Context, req *taskspb.
 // auto-stamped from the scope, never sent by the client.
 func (s *TasksServer) CreateOrgNoteViaService(ctx context.Context, req *taskspb.CreateOrgNoteReq) (*taskspb.CreateOrgNoteResp, error) {
 	storageResp, err := s.deps.TaskMutation.CreateOrgNote(ctx, &taskspb.CreateOrgNoteReq{
-		Title: req.GetTitle(),
-		Body:  req.GetBody(),
+		Title:    req.GetTitle(),
+		Body:     req.GetBody(),
 		OrgId: req.GetOrgId(),
 	})
 	if err != nil {

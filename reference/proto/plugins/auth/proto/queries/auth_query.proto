@@ -25,40 +25,8 @@ import "w17/paging.proto";
 
 option go_package = "@project;@pkg";
 
-// email is the address as typed (normalised: lower-cased, trimmed);
-// email_key its mailbox (User.email_key), empty under `email_aliases: allow`
-// — an empty key matches no row, so the lookup is then the exact address
-// alone. The exact address wins when both match (an account whose key lost a
-// collision still signs in with its own address).
-message GetUserByEmailReq  { string email = 1; string email_key = 2; }
+message GetUserByEmailReq  { string email = 1; }
 message GetUserByEmailResp { User user = 1; }
-
-// ListUsersWithoutEmailKey — one batch of the boot backfill
-// (backfillEmailKeys): accounts with no email_key, oldest first, after the
-// keyset (after_created_at, after_id) of the previous batch. Oldest first
-// because the oldest account of a mailbox is the one that gets its key.
-message ListUsersWithoutEmailKeyReq {
-  google.protobuf.Timestamp after_created_at = 1 [(w17.field) = { type: DATETIME }];
-  // The nil UUID on the first batch, with after_created_at at the epoch.
-  string after_id = 2 [(w17.field) = { type: UUID }];
-  int32 limit = 3 [(w17.field) = { type: NUMBER, gte: 1, lte: 1000 }];
-}
-message UserWithoutEmailKey {
-  string id = 1;
-  string email = 2;
-  google.protobuf.Timestamp created_at = 3;
-}
-message ListUsersWithoutEmailKeyResp {
-  repeated UserWithoutEmailKey users = 1;
-}
-
-// GetUserByEmailKey — the account holding a mailbox's key, if any (the
-// backfill's collision check).
-message GetUserByEmailKeyReq { string email_key = 1 [(w17.field) = { type: CHAR, max_len: 320 }]; }
-message GetUserByEmailKeyResp {
-  string id = 1;
-  google.protobuf.Timestamp created_at = 2;
-}
 
 // token_hash is sha256(token) in hex, the form a token is stored in.
 // legacy_token is the token itself, which only finds a legacy row that
@@ -192,9 +160,6 @@ message GetUserByTokenWithPermissionsResp {
   google.protobuf.Timestamp device_revoked_at = 8 [(w17.field) = { type: DATETIME, null: true }];
   // UserToken.mcp_only: accepted without a proof on the MCP surface only.
   bool mcp_only = 9;
-  // UserToken.stepped_up_at: when the session last re-confirmed the person
-  // (step_up); NULL when it never did, and always without the feature.
-  google.protobuf.Timestamp stepped_up_at = 10 [(w17.field) = { type: DATETIME, null: true }];
 
   // The role grants are NOT here: they come from GetUserRoleGrants.
   //
@@ -573,13 +538,6 @@ message GetRoleReq {
   option (w17.contrib.plugin_feature) = "rbac";
   string id = 1;
 }
-// GetRoleByNameReq — the live role of that name (admin_realm_roles): the
-// catalogue is paged, and an organization's own roles (org_roles) share it, so
-// the first page of ListRoles is not where a name is looked up.
-message GetRoleByNameReq {
-  option (w17.contrib.plugin_feature) = "admin_realm_roles";
-  string name = 1 [(w17.field) = { type: SLUG, max_len: 100 }];
-}
 
 // --- api_token feature: realm-aware + subset-narrowed auth lookup ---
 // These three back the gated realm-aware Authenticate path (handlers/
@@ -627,9 +585,6 @@ message GetTokenWithTypeResp {
   string oauth_resource = 13;
   string oauth_org_id = 14 [(w17.field) = { type: UUID, null: true }];
   string oauth_grant_id = 15 [(w17.field) = { type: UUID, null: true }];
-  // UserToken.stepped_up_at: when the session last re-confirmed the person
-  // (step_up); NULL when it never did, and always without the feature.
-  google.protobuf.Timestamp stepped_up_at = 16 [(w17.field) = { type: DATETIME, null: true }];
 }
 
 // GetExpiredTokenWithType — the lookup Authenticate runs only after
@@ -1282,7 +1237,7 @@ message ListOrgMembershipsResp {
 // in it: the backoffice names the organization it invites into, and its
 // operator is a member of none (GetUserOrgBySlug answers only a member).
 message GetOrganizationBySlugReq {
-  option (w17.contrib.plugin_feature) = "org_membership";
+  option (w17.contrib.plugin_feature) = "backoffice_invites";
   string slug = 1 [(w17.field) = { type: SLUG, max_len: 64 }];
 }
 
@@ -1687,8 +1642,6 @@ message GetPendingOrgInviteForEmailReq {
   option (w17.contrib.plugin_feature) = "invite_accept_from_list";
   string invite_id = 1 [(w17.field) = { type: UUID }];
   string email     = 2 [(w17.field) = { type: EMAIL, max_len: 320 }];
-  // The address's mailbox (OrgInvite.email_key); empty = the address alone.
-  string email_key = 3 [(w17.field) = { type: CHAR, max_len: 320, blank: true }];
 }
 message GetPendingOrgInviteForEmailResp {
   option (w17.contrib.plugin_feature) = "invite_accept_from_list";
@@ -1723,8 +1676,6 @@ message ListOrgInvitesByOrgResp {
 message ListPendingInvitesForEmailReq {
   option (w17.contrib.plugin_feature) = "org_invite";
   string email = 1 [(w17.field) = { type: EMAIL, max_len: 320 }];
-  // The address's mailbox (OrgInvite.email_key); empty = the address alone.
-  string email_key = 2 [(w17.field) = { type: CHAR, max_len: 320, blank: true }];
 }
 // Carries the ORG NAME, not just its id. This backs the "you have been
 // invited to X" list a person sees in their own account, and an
@@ -2084,10 +2035,6 @@ message ProductRoleGrantRow {
   string granted_by = 6 [(w17.field) = { null: true }];
   google.protobuf.Timestamp granted_at = 7;
 }
-message GetProductRoleGrantReq {
-  option (w17.contrib.plugin_feature) = "product_roles";
-  string id = 1 [(w17.field) = { type: UUID }];
-}
 message ListOrgProductRoleGrantRowsReq {
   option (w17.contrib.plugin_feature) = "product_roles";
   string org_id = 1 [(w17.field) = { type: UUID }];
@@ -2304,32 +2251,6 @@ message CountTeamRoleGrantsResp {
 }
 
 service AuthQuery {
-  rpc ListUsersWithoutEmailKey(ListUsersWithoutEmailKeyReq) returns (ListUsersWithoutEmailKeyResp) {
-    option (w17.db.method) = {
-      ops: {
-        name: "main"
-        // Keyset over (created_at, id): an account whose key collided stays
-        // NULL, and an OFFSET would page over it again and again.
-        dql:
-          "SELECT u.id AS id, u.email AS email, u.created_at AS created_at "
-          "FROM @module.User u "
-          "WHERE u.email_key IS NULL "
-          "AND (u.created_at > :after_created_at OR (u.created_at = :after_created_at AND u.id > :after_id)) "
-          "ORDER BY u.created_at ASC, u.id ASC "
-          "LIMIT :limit"
-      }
-    };
-  }
-
-  rpc GetUserByEmailKey(GetUserByEmailKeyReq) returns (GetUserByEmailKeyResp) {
-    option (w17.db.method) = {
-      ops: {
-        name: "main"
-        dql: "SELECT u.id AS id, u.created_at AS created_at FROM @module.User u WHERE u.email_key = :email_key"
-      }
-    };
-  }
-
   rpc GetUserByEmail(GetUserByEmailReq) returns (GetUserByEmailResp) {
     option (w17.db.method) = {
       ops: {
@@ -2349,7 +2270,6 @@ service AuthQuery {
         dql:
           "SELECT u.id AS user.id, "
           "       u.email AS user.email, "
-          "       u.email_key AS user.email_key, "
           "       u.password_hash AS user.password_hash, "
           "       u.created_at AS user.created_at, "
           "       ?feature(service_account) u.kind AS user.kind, "
@@ -2371,13 +2291,7 @@ service AuthQuery {
           "       ?feature(bot_token_guard) u.allowed_cidrs AS user.allowed_cidrs, "
           "       u.sign_in_failures AS user.sign_in_failures, "
           "       u.sign_in_window_at AS user.sign_in_window_at "
-          // The typed address OR its mailbox's key, the exact address first:
-          // two rows can match only when the key's holder is another account
-          // than the one whose address this is (a collision the backfill left
-          // with a NULL key), and that one is who the address names.
-          "FROM @module.User u WHERE u.email = :email OR u.email_key = :email_key "
-          "ORDER BY CASE WHEN u.email = :email THEN 0 ELSE 1 END ASC "
-          "LIMIT 1"
+          "FROM @module.User u WHERE u.email = :email"
       }
     };
   }
@@ -2389,7 +2303,6 @@ service AuthQuery {
         dql:
           "SELECT u.id AS user.id, "
           "       u.email AS user.email, "
-          "       u.email_key AS user.email_key, "
           "       u.password_hash AS user.password_hash, "
           "       ?feature(service_account) u.kind AS user.kind, "
           "       u.created_at AS user.created_at, "
@@ -2470,7 +2383,6 @@ service AuthQuery {
         dql:
           "SELECT u.id AS user.id, "
           "       u.email AS user.email, "
-          "       u.email_key AS user.email_key, "
           "       u.password_hash AS user.password_hash, "
           "       ?feature(service_account) u.kind AS user.kind, "
           "       ?feature(user_admin) u.disabled_at AS user.disabled_at, "
@@ -2481,8 +2393,6 @@ service AuthQuery {
           "       COALESCE(d.thumbprint, '') AS device_thumbprint, "
           "       d.revoked_at AS device_revoked_at, "
           "       t.mcp_only AS mcp_only, "
-          "       ?feature(step_up) t.stepped_up_at AS stepped_up_at, "
-          "       ?unless(step_up) NULL AS stepped_up_at, "
           "       ?feature(email_verification) u.email_verified_at AS user.email_verified_at, "
           "       ?feature(email_verification) u.email_proof AS user.email_proof, "
           "       u.device_trust_revoked_at AS user.device_trust_revoked_at, "
@@ -2603,7 +2513,7 @@ service AuthQuery {
       ops: {
         name: "main"
         dql:
-          "SELECT u.id AS id, u.email AS email, u.email_key AS email_key, "
+          "SELECT u.id AS id, u.email AS email, "
           "       ?feature(service_account) u.kind AS kind, "
           "       ?feature(user_admin) u.disabled_at AS disabled_at, "
           "       u.created_at AS created_at, "
@@ -2675,7 +2585,7 @@ service AuthQuery {
       ops: {
         name: "main"
         dql:
-          "SELECT u.id AS id, u.email AS email, u.email_key AS email_key, "
+          "SELECT u.id AS id, u.email AS email, "
           "       u.kind AS kind, "
           "       u.disabled_at AS disabled_at, "
           "       u.created_at AS created_at, "
@@ -3049,33 +2959,6 @@ service AuthQuery {
     option (w17.contrib.plugin_feature_rpc) = "rbac";
   }
 
-  // GetRoleByName — the live role named name (Role.name is unique among live
-  // roles), for the admin's realm-wide grant (AssignRealmRole /
-  // RevokeRealmRole). NotFound for none.
-  rpc GetRoleByName(GetRoleByNameReq) returns (Role) {
-    option (w17.db.method) = {
-      ops: {
-        name: "main"
-        dql:
-          "SELECT r.id AS id, r.name AS name, "
-          "       r.description AS description, "
-          "       r.display_name AS display_name, "
-          "       r.all_permissions AS all_permissions, "
-          "       r.assign_first_user AS assign_first_user, "
-          "       r.assign_default AS assign_default, "
-          "       r.preset_key AS preset_key, "
-          "       r.created_at AS created_at, "
-          "       ?feature(api_token) r.token_type AS token_type, "
-          "       ?feature(org_membership) r.org_scoped AS org_scoped, "
-          "       r.deleted_at AS deleted_at, "
-          "       r.ended_key AS ended_key, "
-          "       ?feature(org_roles) r.org_id AS org_id "
-          "FROM @module.Role r WHERE r.name = :name AND r.deleted_at IS NULL"
-      }
-    };
-    option (w17.contrib.plugin_feature_rpc) = "admin_realm_roles";
-  }
-
   // GetTokenWithType — resolve a token string into its owner + id +
   // kind (SESSION/API). The api_token Authenticate path calls this
   // first to branch on the credential class. Gated api_token.
@@ -3110,10 +2993,7 @@ service AuthQuery {
           "       ?feature(oauth_server) t.oauth_grant_id AS oauth_grant_id, "
           "       ?unless(oauth_server) NULL AS oauth_grant_id, "
           "       t.mcp_only AS mcp_only, "
-          "       ?feature(step_up) t.stepped_up_at AS stepped_up_at, "
-          "       ?unless(step_up) NULL AS stepped_up_at, "
           "       u.email AS user.email, "
-          "       u.email_key AS user.email_key, "
           "       u.password_hash AS user.password_hash, "
           "       u.created_at AS user.created_at, "
           "       ?feature(email_verification) u.email_verified_at AS user.email_verified_at, "
@@ -3515,7 +3395,6 @@ service AuthQuery {
         dql:
           "SELECT u.id AS user.id, "
           "       u.email AS user.email, "
-          "       u.email_key AS user.email_key, "
           "       u.password_hash AS user.password_hash, "
           "       ?feature(service_account) u.kind AS user.kind, "
           // email_verified_at (`email_verification`): without it
@@ -3936,11 +3815,9 @@ service AuthQuery {
   }
 
   // GetOrganizationBySlug — one live organization by its slug, for the
-  // backoffice acting in it (its invitations and members, the admin's
-  // accounts). Gated org_membership, whose table it reads: every caller is
-  // staged with organizations, and not only with backoffice_invites.
+  // backoffice inviting into it. Gated org_invite.
   rpc GetOrganizationBySlug(GetOrganizationBySlugReq) returns (Organization) {
-    option (w17.contrib.plugin_feature_rpc) = "org_membership";
+    option (w17.contrib.plugin_feature_rpc) = "backoffice_invites";
     option (w17.db.method) = {
       ops: {
         name: "main"
@@ -4351,7 +4228,7 @@ service AuthQuery {
           "       i.token_hash AS token_hash "
           "FROM @module.OrgInvite i "
           "JOIN @module.Organization o ON o.id = i.org_id "
-          "WHERE i.id = :invite_id AND (i.email = :email OR i.email_key = :email_key) AND i.accepted_at IS NULL AND i.closed_at IS NULL AND i.expires_at > NOW() AND o.deleted_at IS NULL "
+          "WHERE i.id = :invite_id AND i.email = :email AND i.accepted_at IS NULL AND i.closed_at IS NULL AND i.expires_at > NOW() AND o.deleted_at IS NULL "
           "LIMIT 1"
       }
     };
@@ -4366,7 +4243,6 @@ service AuthQuery {
           "SELECT i.id AS id, "
           "       i.org_id AS org_id, "
           "       i.email AS email, "
-          "       i.email_key AS email_key, "
           "       i.role AS role, "
           "       i.invited_by AS invited_by, "
           "       i.expires_at AS expires_at, "
@@ -4411,7 +4287,7 @@ service AuthQuery {
           "       ?feature(product_roles) i.product_roles AS product_roles "
           "FROM @module.OrgInvite i "
           "JOIN @module.Organization o ON o.id = i.org_id "
-          "WHERE (i.email = :email OR i.email_key = :email_key) AND i.accepted_at IS NULL AND i.closed_at IS NULL AND i.expires_at > NOW() AND o.deleted_at IS NULL "
+          "WHERE i.email = :email AND i.accepted_at IS NULL AND i.closed_at IS NULL AND i.expires_at > NOW() AND o.deleted_at IS NULL "
           "ORDER BY i.created_at DESC"
       }
     };
@@ -4755,19 +4631,6 @@ service AuthQuery {
       }
     };
   }
-  // GetProductRoleGrant — one live grant, by its row id.
-  rpc GetProductRoleGrant(GetProductRoleGrantReq) returns (ProductRoleGrantRow) {
-    option (w17.contrib.plugin_feature_rpc) = "product_roles";
-    option (w17.db.method) = {
-      ops: {
-        name: "main"
-        dql:
-          "SELECT g.id AS id, g.user_id AS user_id, g.org_id AS org_id, g.product AS product, g.role_key AS role_key, g.granted_by AS granted_by, g.granted_at AS granted_at "
-          "FROM @module.ProductRoleGrant g "
-          "WHERE g.id = :id AND g.ended_at IS NULL"
-      }
-    };
-  }
   rpc ListRealmProductRoleGrantRows(ListRealmProductRoleGrantRowsReq) returns (ProductRoleGrantRowsResp) {
     option (w17.contrib.plugin_feature_rpc) = "product_roles";
     option (w17.db.method) = {
@@ -4996,7 +4859,6 @@ service AuthQuery {
         dql:
           "SELECT u.id AS user.id, "
           "       u.email AS user.email, "
-          "       u.email_key AS user.email_key, "
           "       ?feature(service_account) u.kind AS user.kind, "
           "       u.created_at AS user.created_at, "
           "       u.password_hash AS user.password_hash, "

@@ -40,6 +40,10 @@ import (
 	"github.com/wandering-compiler/sdk/go/core/grpcx"
 	"github.com/wandering-compiler/sdk/go/lib/i18n"
 	distxpb "github.com/wandering-compiler/sdk/go/pb/common/distx"
+	// OpenTelemetry for this hand-written main: runtime.Serve links none (a
+	// codegen 0.3 binary reports through system events); this project is on
+	// codegen 0.2, whose bundles keep their spans and metrics.
+	_ "github.com/wandering-compiler/sdk/go/core/observx"
 	w17runtime "github.com/wandering-compiler/sdk/go/service/runtime"
 	"github.com/wandering-compiler/sdk/go/service/tx/txregistry"
 )
@@ -107,8 +111,8 @@ func main() {
 	defer func() { _ = pool.Close() }()
 
 	tls := os.Getenv("W17_CLIENT_TLS") == "true"
-	appStore := appstorage.New(appstorage.Config{Addr: appstorage.AddrFromEnv(), TLS: tls}, pool)
-	plat := platform.New(platform.Config{Addr: platform.AddrFromEnv(), TLS: tls}, pool)
+	appStore := appstorage.New(appstorage.AddrFromEnv(), pool, tls)
+	plat := platform.New(platform.AddrFromEnv(), pool, tls)
 
 	// Facade Deps — app storage-tier clients + the distx coordinator
 	// (cross-call atomicity, routed to the `app` domain's OWN storage
@@ -130,7 +134,7 @@ func main() {
 	// W17_PRIVATE_TLS_*); APP_BILLING=disabled opts out (the facade
 	// short-circuits to the unlimited tier on nil clients).
 	if os.Getenv(envBilling) != "disabled" {
-		billing, err := billingprivate.New(billingprivate.Config{Addr: billingprivate.AddrFromEnv(), Lookup: os.Getenv})
+		billing, err := billingprivate.New(billingprivate.AddrFromEnv(), os.Getenv)
 		if err != nil {
 			log.Fatalf("%s: billing's private surface: %v", serviceName, err)
 		}

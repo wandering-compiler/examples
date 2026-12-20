@@ -17,12 +17,6 @@ option (w17.rest_api) = {
   description:     "REST surface of the business-rs example.",
   unauthenticated: true,
 
-  // The language a request that names none is answered in. Declaring it
-  // also installs the Accept-Language → w17-language rename: that is how the
-  // caller's language reaches the business tier, which translates its own
-  // sentences (0023 asks in Czech).
-  default_language: "en",
-
   groups: [
     {
       prefix:      "/notes",

@@ -1,8 +1,0 @@
-# Run after tests/rpc/0020_cancel_job.yaml, over the scenario's own
-# transport (JobRead/GetJob on the public surface).
-method: jobs.JobQuery.GetJob
-input:
-    job_id: ${rpc_job_id}
-expect:
-    id: "${rpc_job_id}"
-    status: 4

@@ -90,9 +90,9 @@ func (s *TasksServer) StreamPublicNoteUpdates(req *taskspb.StreamPublicNoteUpdat
 	}
 	for _, n := range notes.GetNotes() {
 		if err := stream.Send(&taskspb.PublicNoteUpdate{
-			Id:    n.GetId(),
+			Id:       n.GetId(),
 			OrgId: n.GetOrgId(),
-			Title: n.GetTitle(),
+			Title:    n.GetTitle(),
 		}); err != nil {
 			return err
 		}

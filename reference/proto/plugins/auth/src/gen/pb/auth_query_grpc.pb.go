@@ -30,8 +30,6 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AuthQuery_ListUsersWithoutEmailKey_FullMethodName      = "/w17.contrib.auth.AuthQuery/ListUsersWithoutEmailKey"
-	AuthQuery_GetUserByEmailKey_FullMethodName             = "/w17.contrib.auth.AuthQuery/GetUserByEmailKey"
 	AuthQuery_GetUserByEmail_FullMethodName                = "/w17.contrib.auth.AuthQuery/GetUserByEmail"
 	AuthQuery_GetUserByToken_FullMethodName                = "/w17.contrib.auth.AuthQuery/GetUserByToken"
 	AuthQuery_GetUserPermissions_FullMethodName            = "/w17.contrib.auth.AuthQuery/GetUserPermissions"
@@ -67,7 +65,6 @@ const (
 	AuthQuery_ListOrganizations_FullMethodName             = "/w17.contrib.auth.AuthQuery/ListOrganizations"
 	AuthQuery_GetOrganization_FullMethodName               = "/w17.contrib.auth.AuthQuery/GetOrganization"
 	AuthQuery_ListOrgMemberships_FullMethodName            = "/w17.contrib.auth.AuthQuery/ListOrgMemberships"
-	AuthQuery_GetOrganizationBySlug_FullMethodName         = "/w17.contrib.auth.AuthQuery/GetOrganizationBySlug"
 	AuthQuery_GetOrgMembership_FullMethodName              = "/w17.contrib.auth.AuthQuery/GetOrgMembership"
 	AuthQuery_ListUserSignInEvents_FullMethodName          = "/w17.contrib.auth.AuthQuery/ListUserSignInEvents"
 	AuthQuery_ListOrgMembersByOrg_FullMethodName           = "/w17.contrib.auth.AuthQuery/ListOrgMembersByOrg"
@@ -92,8 +89,6 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AuthQueryClient interface {
-	ListUsersWithoutEmailKey(ctx context.Context, in *ListUsersWithoutEmailKeyReq, opts ...grpc.CallOption) (*ListUsersWithoutEmailKeyResp, error)
-	GetUserByEmailKey(ctx context.Context, in *GetUserByEmailKeyReq, opts ...grpc.CallOption) (*GetUserByEmailKeyResp, error)
 	GetUserByEmail(ctx context.Context, in *GetUserByEmailReq, opts ...grpc.CallOption) (*GetUserByEmailResp, error)
 	GetUserByToken(ctx context.Context, in *GetUserByTokenReq, opts ...grpc.CallOption) (*GetUserByTokenResp, error)
 	// GetUserPermissions — flattens UserRole → RolePermission for
@@ -317,11 +312,6 @@ type AuthQueryClient interface {
 	// is a scan error). The foreign keys make that impossible for new rows; the
 	// COALESCE stays as the page's own guarantee. Gated org_membership.
 	ListOrgMemberships(ctx context.Context, in *ListOrgMembershipsReq, opts ...grpc.CallOption) (*ListOrgMembershipsResp, error)
-	// GetOrganizationBySlug — one live organization by its slug, for the
-	// backoffice acting in it (its invitations and members, the admin's
-	// accounts). Gated org_membership, whose table it reads: every caller is
-	// staged with organizations, and not only with backoffice_invites.
-	GetOrganizationBySlug(ctx context.Context, in *GetOrganizationBySlugReq, opts ...grpc.CallOption) (*Organization, error)
 	// GetOrgMembership — one membership for the admin detail view. Returns
 	// the OrgMembership model DIRECTLY. Gated org_membership.
 	GetOrgMembership(ctx context.Context, in *GetOrgMembershipReq, opts ...grpc.CallOption) (*OrgMembership, error)
@@ -373,26 +363,6 @@ type authQueryClient struct {
 
 func NewAuthQueryClient(cc grpc.ClientConnInterface) AuthQueryClient {
 	return &authQueryClient{cc}
-}
-
-func (c *authQueryClient) ListUsersWithoutEmailKey(ctx context.Context, in *ListUsersWithoutEmailKeyReq, opts ...grpc.CallOption) (*ListUsersWithoutEmailKeyResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListUsersWithoutEmailKeyResp)
-	err := c.cc.Invoke(ctx, AuthQuery_ListUsersWithoutEmailKey_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *authQueryClient) GetUserByEmailKey(ctx context.Context, in *GetUserByEmailKeyReq, opts ...grpc.CallOption) (*GetUserByEmailKeyResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetUserByEmailKeyResp)
-	err := c.cc.Invoke(ctx, AuthQuery_GetUserByEmailKey_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func (c *authQueryClient) GetUserByEmail(ctx context.Context, in *GetUserByEmailReq, opts ...grpc.CallOption) (*GetUserByEmailResp, error) {
@@ -745,16 +715,6 @@ func (c *authQueryClient) ListOrgMemberships(ctx context.Context, in *ListOrgMem
 	return out, nil
 }
 
-func (c *authQueryClient) GetOrganizationBySlug(ctx context.Context, in *GetOrganizationBySlugReq, opts ...grpc.CallOption) (*Organization, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Organization)
-	err := c.cc.Invoke(ctx, AuthQuery_GetOrganizationBySlug_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *authQueryClient) GetOrgMembership(ctx context.Context, in *GetOrgMembershipReq, opts ...grpc.CallOption) (*OrgMembership, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(OrgMembership)
@@ -939,8 +899,6 @@ func (c *authQueryClient) ListOrgSignUpPolicyRows(ctx context.Context, in *ListO
 // All implementations should embed UnimplementedAuthQueryServer
 // for forward compatibility.
 type AuthQueryServer interface {
-	ListUsersWithoutEmailKey(context.Context, *ListUsersWithoutEmailKeyReq) (*ListUsersWithoutEmailKeyResp, error)
-	GetUserByEmailKey(context.Context, *GetUserByEmailKeyReq) (*GetUserByEmailKeyResp, error)
 	GetUserByEmail(context.Context, *GetUserByEmailReq) (*GetUserByEmailResp, error)
 	GetUserByToken(context.Context, *GetUserByTokenReq) (*GetUserByTokenResp, error)
 	// GetUserPermissions — flattens UserRole → RolePermission for
@@ -1164,11 +1122,6 @@ type AuthQueryServer interface {
 	// is a scan error). The foreign keys make that impossible for new rows; the
 	// COALESCE stays as the page's own guarantee. Gated org_membership.
 	ListOrgMemberships(context.Context, *ListOrgMembershipsReq) (*ListOrgMembershipsResp, error)
-	// GetOrganizationBySlug — one live organization by its slug, for the
-	// backoffice acting in it (its invitations and members, the admin's
-	// accounts). Gated org_membership, whose table it reads: every caller is
-	// staged with organizations, and not only with backoffice_invites.
-	GetOrganizationBySlug(context.Context, *GetOrganizationBySlugReq) (*Organization, error)
 	// GetOrgMembership — one membership for the admin detail view. Returns
 	// the OrgMembership model DIRECTLY. Gated org_membership.
 	GetOrgMembership(context.Context, *GetOrgMembershipReq) (*OrgMembership, error)
@@ -1221,12 +1174,6 @@ type AuthQueryServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAuthQueryServer struct{}
 
-func (UnimplementedAuthQueryServer) ListUsersWithoutEmailKey(context.Context, *ListUsersWithoutEmailKeyReq) (*ListUsersWithoutEmailKeyResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListUsersWithoutEmailKey not implemented")
-}
-func (UnimplementedAuthQueryServer) GetUserByEmailKey(context.Context, *GetUserByEmailKeyReq) (*GetUserByEmailKeyResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetUserByEmailKey not implemented")
-}
 func (UnimplementedAuthQueryServer) GetUserByEmail(context.Context, *GetUserByEmailReq) (*GetUserByEmailResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetUserByEmail not implemented")
 }
@@ -1332,9 +1279,6 @@ func (UnimplementedAuthQueryServer) GetOrganization(context.Context, *GetOrganiz
 func (UnimplementedAuthQueryServer) ListOrgMemberships(context.Context, *ListOrgMembershipsReq) (*ListOrgMembershipsResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListOrgMemberships not implemented")
 }
-func (UnimplementedAuthQueryServer) GetOrganizationBySlug(context.Context, *GetOrganizationBySlugReq) (*Organization, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetOrganizationBySlug not implemented")
-}
 func (UnimplementedAuthQueryServer) GetOrgMembership(context.Context, *GetOrgMembershipReq) (*OrgMembership, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetOrgMembership not implemented")
 }
@@ -1407,42 +1351,6 @@ func RegisterAuthQueryServer(s grpc.ServiceRegistrar, srv AuthQueryServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&AuthQuery_ServiceDesc, srv)
-}
-
-func _AuthQuery_ListUsersWithoutEmailKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListUsersWithoutEmailKeyReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AuthQueryServer).ListUsersWithoutEmailKey(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AuthQuery_ListUsersWithoutEmailKey_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthQueryServer).ListUsersWithoutEmailKey(ctx, req.(*ListUsersWithoutEmailKeyReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AuthQuery_GetUserByEmailKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetUserByEmailKeyReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AuthQueryServer).GetUserByEmailKey(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AuthQuery_GetUserByEmailKey_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthQueryServer).GetUserByEmailKey(ctx, req.(*GetUserByEmailKeyReq))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _AuthQuery_GetUserByEmail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -2075,24 +1983,6 @@ func _AuthQuery_ListOrgMemberships_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AuthQuery_GetOrganizationBySlug_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetOrganizationBySlugReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AuthQueryServer).GetOrganizationBySlug(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AuthQuery_GetOrganizationBySlug_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthQueryServer).GetOrganizationBySlug(ctx, req.(*GetOrganizationBySlugReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _AuthQuery_GetOrgMembership_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetOrgMembershipReq)
 	if err := dec(in); err != nil {
@@ -2425,14 +2315,6 @@ var AuthQuery_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*AuthQueryServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "ListUsersWithoutEmailKey",
-			Handler:    _AuthQuery_ListUsersWithoutEmailKey_Handler,
-		},
-		{
-			MethodName: "GetUserByEmailKey",
-			Handler:    _AuthQuery_GetUserByEmailKey_Handler,
-		},
-		{
 			MethodName: "GetUserByEmail",
 			Handler:    _AuthQuery_GetUserByEmail_Handler,
 		},
@@ -2573,10 +2455,6 @@ var AuthQuery_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AuthQuery_ListOrgMemberships_Handler,
 		},
 		{
-			MethodName: "GetOrganizationBySlug",
-			Handler:    _AuthQuery_GetOrganizationBySlug_Handler,
-		},
-		{
 			MethodName: "GetOrgMembership",
 			Handler:    _AuthQuery_GetOrgMembership_Handler,
 		},
@@ -2653,4 +2531,4 @@ var AuthQuery_ServiceDesc = grpc.ServiceDesc{
 	Metadata: "queries/auth_query.proto",
 }
 
-// emit-sha256: 74d0e864767c0567dc02bfc5ec59568567514187b8a2b4ef2d6c267a6f01c27e
+// emit-sha256: cb5cb68ba132776fd79725294ca93a9e44a4db5d3229902a86ddebc25c89d8f2

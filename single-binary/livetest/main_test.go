@@ -245,14 +245,13 @@ func TestComposed_BusinessTierReadsAnUploadedFile(t *testing.T) {
 }
 
 // TestComposed_BusinessTierStoresAFileItMade: the facade renders a file,
-// puts it on its own store (`app-exports`, `upload.writer: WRITER_BUSINESS`)
+// puts it on its own connection (`app-exports`, `upload.writer: BUSINESS`)
 // and records the handle; the answer carries the download URL, and the
-// GATEWAY serves the bytes from that store with its download headers.
+// GATEWAY serves the bytes from that connection with its download headers.
 //
-// The facade writes through the handle its tier built from the store's
-// variable (W17_STORE_APP_EXPORTS_DSN), the gateway reads through the one it
-// built from the same variable — one process, two resolutions — so a
-// mismatch is a 404 here.
+// The facade writes through the store its bundle built from the bucket-root
+// variable, the gateway reads through the driver it built from the same
+// variable — one process, two resolutions — so a mismatch is a 404 here.
 func TestComposed_BusinessTierStoresAFileItMade(t *testing.T) {
 	id := createNote(t, "export proof")
 	code, body, _ := post(t, fmt.Sprintf("%s/api/v1/notes/%d/export", *restTarget, id), map[string]any{})
@@ -265,7 +264,7 @@ func TestComposed_BusinessTierStoresAFileItMade(t *testing.T) {
 	}
 	file, _ := row["file"].(string)
 	if !strings.HasPrefix(file, "/api/v1/notes/attachments/note-exports/") {
-		t.Fatalf("file = %q, want a download URL under the business field's path", file)
+		t.Fatalf("file = %q, want a download URL under the business connection's bucket path", file)
 	}
 	resp := fetch(t, *restTarget+file, nil)
 	want := "export proof\n\nb\n"

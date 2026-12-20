@@ -604,12 +604,12 @@ const file_queries_marketing_query_proto_rawDesc = "" +
 	"\n" +
 	"ContactRow\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1c\n" +
-	"\x05email\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02 \x01R\x05email\x12\x18\n" +
+	"\x05email\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02(\x01R\x05email\x12\x18\n" +
 	"\aconsent\x18\x03 \x01(\bR\aconsent\x12C\n" +
 	"\n" +
-	"consent_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\tconsentAt\x12M\n" +
-	"\x0funsubscribed_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\x0eunsubscribedAt\x12A\n" +
-	"\terased_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\berasedAt\x12)\n" +
+	"consent_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\tconsentAt\x12M\n" +
+	"\x0funsubscribed_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\x0eunsubscribedAt\x12A\n" +
+	"\terased_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\berasedAt\x12)\n" +
 	"\x10sent_blacklisted\x18\a \x01(\bR\x0fsentBlacklisted:\t\xfa\xf4\x18\x05brevo\"7\n" +
 	"\x0fListContactsReq\x12\x19\n" +
 	"\buser_ids\x18\x01 \x03(\tR\auserIds:\t\xfa\xf4\x18\x05brevo\"\\\n" +
@@ -623,7 +623,7 @@ const file_queries_marketing_query_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x129\n" +
 	"\n" +
 	"claimed_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tclaimedAt\x12E\n" +
-	"\vfinished_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\n" +
+	"\vfinished_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\n" +
 	"finishedAt:\t\xfa\xf4\x18\x05brevo\"\x97\x01\n" +
 	"\vActivityRow\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1c\n" +
@@ -634,20 +634,15 @@ const file_queries_marketing_query_proto_rawDesc = "" +
 	"\x10ListActivityResp\x126\n" +
 	"\x04rows\x18\x01 \x03(\v2\".w17.contrib.marketing.ActivityRowR\x04rows:\x14\xfa\xf4\x18\x10brevo_attributes2\xa1\f\n" +
 	"\x0eMarketingQuery\x12\xcd\x01\n" +
-	"\x0eListSentEvents\x12(.w17.contrib.marketing.ListSentEventsReq\x1a).w17.contrib.marketing.ListSentEventsResp\"f\xf2\xf3\x18Y\n" +
-	"W\n" +
+	"\x0eListSentEvents\x12(.w17.contrib.marketing.ListSentEventsReq\x1a).w17.contrib.marketing.ListSentEventsResp\"f\xf2\xf3\x18YBW\n" +
 	"\x04main\x12OSELECT ROWS_TO_ARRAY(s.id) AS ids FROM @module.SentEvent s WHERE s.id IN (:ids)\x8a\xf5\x18\x05brevo\x12\x87\x03\n" +
-	"\fListContacts\x12&.w17.contrib.marketing.ListContactsReq\x1a'.w17.contrib.marketing.ListContactsResp\"\xa5\x02\xf2\xf3\x18\x97\x02\n" +
-	"\x94\x02\n" +
+	"\fListContacts\x12&.w17.contrib.marketing.ListContactsReq\x1a'.w17.contrib.marketing.ListContactsResp\"\xa5\x02\xf2\xf3\x18\x97\x02B\x94\x02\n" +
 	"\x04main\x12\x8b\x02SELECT c.user_id AS user_id, c.email AS email, c.consent AS consent,        c.consent_at AS consent_at, c.unsubscribed_at AS unsubscribed_at, c.erased_at AS erased_at,        c.sent_blacklisted AS sent_blacklisted FROM @module.Contact c WHERE c.user_id IN (:user_ids)\x8a\xf5\x18\x05brevo\x12\x8d\x03\n" +
-	"\x13ListContactsByEmail\x12-.w17.contrib.marketing.ListContactsByEmailReq\x1a'.w17.contrib.marketing.ListContactsResp\"\x9d\x02\xf2\xf3\x18\x8f\x02\n" +
-	"\x8c\x02\n" +
+	"\x13ListContactsByEmail\x12-.w17.contrib.marketing.ListContactsByEmailReq\x1a'.w17.contrib.marketing.ListContactsResp\"\x9d\x02\xf2\xf3\x18\x8f\x02B\x8c\x02\n" +
 	"\x04main\x12\x83\x02SELECT c.user_id AS user_id, c.email AS email, c.consent AS consent,        c.consent_at AS consent_at, c.unsubscribed_at AS unsubscribed_at, c.erased_at AS erased_at,        c.sent_blacklisted AS sent_blacklisted FROM @module.Contact c WHERE c.email = :email\x8a\xf5\x18\x05brevo\x12\x8d\x02\n" +
-	"\x11GetReconciliation\x12+.w17.contrib.marketing.GetReconciliationReq\x1a,.w17.contrib.marketing.GetReconciliationResp\"\x9c\x01\xf2\xf3\x18\x8e\x01\n" +
-	"\x8b\x01\n" +
+	"\x11GetReconciliation\x12+.w17.contrib.marketing.GetReconciliationReq\x1a,.w17.contrib.marketing.GetReconciliationResp\"\x9c\x01\xf2\xf3\x18\x8e\x01B\x8b\x01\n" +
 	"\x04main\x12\x82\x01SELECT r.name AS name, r.claimed_at AS claimed_at, r.finished_at AS finished_at FROM @module.Reconciliation r WHERE r.name = :name\x8a\xf5\x18\x05brevo\x12\x89\x02\n" +
-	"\fListActivity\x12&.w17.contrib.marketing.ListActivityReq\x1a'.w17.contrib.marketing.ListActivityResp\"\xa7\x01\xf2\xf3\x18\x8e\x01\n" +
-	"\x8b\x01\n" +
+	"\fListActivity\x12&.w17.contrib.marketing.ListActivityReq\x1a'.w17.contrib.marketing.ListActivityResp\"\xa7\x01\xf2\xf3\x18\x8e\x01B\x8b\x01\n" +
 	"\x04main\x12\x82\x01SELECT a.user_id AS user_id, a.attribute AS attribute, a.last_at AS last_at FROM @module.Activity a WHERE a.user_id IN (:user_ids)\x8a\xf5\x18\x10brevo_attributes\x1a\t\x82\xf5\x18\x05brevoB\xde\x01\n" +
 	"\x19com.w17.contrib.marketingB\x13MarketingQueryProtoP\x01Z6github.com/wandering-compiler/plugins/marketing/gen/pb\xa2\x02\x03WCM\xaa\x02\x15W17.Contrib.Marketing\xca\x02\x15W17\\Contrib\\Marketing\xe2\x02!W17\\Contrib\\Marketing\\GPBMetadata\xea\x02\x17W17::Contrib::Marketingb\x06proto3"
 
@@ -729,4 +724,4 @@ func file_queries_marketing_query_proto_init() {
 	file_queries_marketing_query_proto_depIdxs = nil
 }
 
-// emit-sha256: 37d0d76803d1ac6f8483df73f97b55e574997a8cf7639ec3d6dfd32c6ad90d6a
+// emit-sha256: 9620753af056b31e64a445c927fbef30aa4c5a0013fc02c108751916e257c4bf
