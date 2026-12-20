@@ -37,14 +37,6 @@ to TypeScript: the same protos, the same suite.
     starting with `rollback:` makes it fail after the write: the transaction
     rolls back, the note is gone and no event is published. On commit, an
     `onCommit` hook records a `committed` mark.
-  - The rollback refusal is a translatable sentence: `userError` with a msgid (the
-    English source, a constant) and the batch as a placeholder value
-    (`{ params: { batch } }`). The SDK translates it into the caller's language
-    (`w17-language`, which the surface's `default_language` fills from
-    `Accept-Language`) from the domain's catalogs, which the tier's image
-    bakes. `w17ctl codegen` runs the SDK's extractor (`w17-business extract`) on this
-    machine, in a container, and adds the sentence to
-    `w17/languages/notes/*.po`; `cs.po` translates it.
   - `ListNotes` serves a paged REST endpoint: it calls the storage query with
     `paging.forward(ctx)` and copies the query's `w17.Paging`. It knows
     nothing of how storage sorts the page: storage reports where the page
@@ -105,7 +97,6 @@ to TypeScript: the same protos, the same suite.
 | `0010` | a note written by the TypeScript tier; `note.created` and the subscriber's `note.delivered` both arrive on `/w17-events` |
 | `0020`, `0042`, `0052`, `0054` | the committed write in a transaction exists, `onCommit` ran once after the commit, and the event held for the commit was delivered |
 | `0022`, `0024` | the rolled-back write is refused, no `note.created` arrives, and the batch it wrote into is empty |
-| `0023` | the same refusal asked in Czech (`Accept-Language: cs`): the sentence comes back translated, its `{batch}` filled |
 | `0030` → `0032` → `0034` | page 1, page 2 and back to page 1 of `ListNotes`, through the TypeScript tier |
 | `0040`, `0050`, `0060` | the note is stored, the subscriber marked it exactly once, the storage query pages the same |
 | `0070` → `0072` | `ExportNote` stores a file through the companion; downloaded through the gateway, it holds the bytes the TypeScript tier rendered |

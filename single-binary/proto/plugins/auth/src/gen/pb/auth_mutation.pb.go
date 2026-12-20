@@ -33,208 +33,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type SetUserEmailKeyReq struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	EmailKey      string                 `protobuf:"bytes,2,opt,name=email_key,json=emailKey,proto3" json:"email_key,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetUserEmailKeyReq) Reset() {
-	*x = SetUserEmailKeyReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetUserEmailKeyReq) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetUserEmailKeyReq) ProtoMessage() {}
-
-func (x *SetUserEmailKeyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetUserEmailKeyReq.ProtoReflect.Descriptor instead.
-func (*SetUserEmailKeyReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *SetUserEmailKeyReq) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-func (x *SetUserEmailKeyReq) GetEmailKey() string {
-	if x != nil {
-		return x.EmailKey
-	}
-	return ""
-}
-
-type SetUserEmailKeyResp struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetUserEmailKeyResp) Reset() {
-	*x = SetUserEmailKeyResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetUserEmailKeyResp) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetUserEmailKeyResp) ProtoMessage() {}
-
-func (x *SetUserEmailKeyResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetUserEmailKeyResp.ProtoReflect.Descriptor instead.
-func (*SetUserEmailKeyResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *SetUserEmailKeyResp) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-type MoveUserEmailKeyReq struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// The older account, which takes the key.
-	UserId string `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	// The newer account holding it now, which gives it up.
-	HolderId      string `protobuf:"bytes,2,opt,name=holder_id,json=holderId,proto3" json:"holder_id,omitempty"`
-	EmailKey      string `protobuf:"bytes,3,opt,name=email_key,json=emailKey,proto3" json:"email_key,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MoveUserEmailKeyReq) Reset() {
-	*x = MoveUserEmailKeyReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MoveUserEmailKeyReq) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MoveUserEmailKeyReq) ProtoMessage() {}
-
-func (x *MoveUserEmailKeyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MoveUserEmailKeyReq.ProtoReflect.Descriptor instead.
-func (*MoveUserEmailKeyReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *MoveUserEmailKeyReq) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-func (x *MoveUserEmailKeyReq) GetHolderId() string {
-	if x != nil {
-		return x.HolderId
-	}
-	return ""
-}
-
-func (x *MoveUserEmailKeyReq) GetEmailKey() string {
-	if x != nil {
-		return x.EmailKey
-	}
-	return ""
-}
-
-type MoveUserEmailKeyResp struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MoveUserEmailKeyResp) Reset() {
-	*x = MoveUserEmailKeyResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MoveUserEmailKeyResp) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MoveUserEmailKeyResp) ProtoMessage() {}
-
-func (x *MoveUserEmailKeyResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MoveUserEmailKeyResp.ProtoReflect.Descriptor instead.
-func (*MoveUserEmailKeyResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *MoveUserEmailKeyResp) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
 type CreateUserReq struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Email string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
@@ -244,17 +42,14 @@ type CreateUserReq struct {
 	// verbatim into User.password_hash. PASSWORD type marker is
 	// kept for migrator semantics (TEXT column emit, refuses
 	// PK + unique).
-	PasswordHash string `protobuf:"bytes,2,opt,name=password_hash,json=passwordHash,proto3" json:"password_hash,omitempty"`
-	// The address's mailbox (User.email_key, handlers/email_key.go); empty is
-	// written NULL (email_aliases: allow).
-	EmailKey      string `protobuf:"bytes,4,opt,name=email_key,json=emailKey,proto3" json:"email_key,omitempty"`
+	PasswordHash  string `protobuf:"bytes,2,opt,name=password_hash,json=passwordHash,proto3" json:"password_hash,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateUserReq) Reset() {
 	*x = CreateUserReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[4]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -266,7 +61,7 @@ func (x *CreateUserReq) String() string {
 func (*CreateUserReq) ProtoMessage() {}
 
 func (x *CreateUserReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[4]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -279,7 +74,7 @@ func (x *CreateUserReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserReq.ProtoReflect.Descriptor instead.
 func (*CreateUserReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{4}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *CreateUserReq) GetEmail() string {
@@ -296,13 +91,6 @@ func (x *CreateUserReq) GetPasswordHash() string {
 	return ""
 }
 
-func (x *CreateUserReq) GetEmailKey() string {
-	if x != nil {
-		return x.EmailKey
-	}
-	return ""
-}
-
 type CreateUserResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
@@ -312,7 +100,7 @@ type CreateUserResp struct {
 
 func (x *CreateUserResp) Reset() {
 	*x = CreateUserResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[5]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -324,7 +112,7 @@ func (x *CreateUserResp) String() string {
 func (*CreateUserResp) ProtoMessage() {}
 
 func (x *CreateUserResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[5]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -337,7 +125,7 @@ func (x *CreateUserResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserResp.ProtoReflect.Descriptor instead.
 func (*CreateUserResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{5}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *CreateUserResp) GetUser() *User {
@@ -378,7 +166,7 @@ type IssueTokenReq struct {
 
 func (x *IssueTokenReq) Reset() {
 	*x = IssueTokenReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[6]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -390,7 +178,7 @@ func (x *IssueTokenReq) String() string {
 func (*IssueTokenReq) ProtoMessage() {}
 
 func (x *IssueTokenReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[6]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -403,7 +191,7 @@ func (x *IssueTokenReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueTokenReq.ProtoReflect.Descriptor instead.
 func (*IssueTokenReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{6}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *IssueTokenReq) GetUserId() string {
@@ -464,7 +252,7 @@ type IssueTokenResp struct {
 
 func (x *IssueTokenResp) Reset() {
 	*x = IssueTokenResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[7]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -476,7 +264,7 @@ func (x *IssueTokenResp) String() string {
 func (*IssueTokenResp) ProtoMessage() {}
 
 func (x *IssueTokenResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[7]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -489,7 +277,7 @@ func (x *IssueTokenResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueTokenResp.ProtoReflect.Descriptor instead.
 func (*IssueTokenResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{7}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *IssueTokenResp) GetToken() *UserToken {
@@ -511,7 +299,7 @@ type RevokeTokenReq struct {
 
 func (x *RevokeTokenReq) Reset() {
 	*x = RevokeTokenReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[8]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -523,7 +311,7 @@ func (x *RevokeTokenReq) String() string {
 func (*RevokeTokenReq) ProtoMessage() {}
 
 func (x *RevokeTokenReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[8]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -536,7 +324,7 @@ func (x *RevokeTokenReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeTokenReq.ProtoReflect.Descriptor instead.
 func (*RevokeTokenReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{8}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *RevokeTokenReq) GetLegacyToken() string {
@@ -566,7 +354,7 @@ type UpgradeTokenHashReq struct {
 
 func (x *UpgradeTokenHashReq) Reset() {
 	*x = UpgradeTokenHashReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[9]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -578,7 +366,7 @@ func (x *UpgradeTokenHashReq) String() string {
 func (*UpgradeTokenHashReq) ProtoMessage() {}
 
 func (x *UpgradeTokenHashReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[9]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -591,7 +379,7 @@ func (x *UpgradeTokenHashReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpgradeTokenHashReq.ProtoReflect.Descriptor instead.
 func (*UpgradeTokenHashReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{9}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *UpgradeTokenHashReq) GetLegacyToken() string {
@@ -616,7 +404,7 @@ type UpgradeTokenHashResp struct {
 
 func (x *UpgradeTokenHashResp) Reset() {
 	*x = UpgradeTokenHashResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[10]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -628,7 +416,7 @@ func (x *UpgradeTokenHashResp) String() string {
 func (*UpgradeTokenHashResp) ProtoMessage() {}
 
 func (x *UpgradeTokenHashResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[10]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -641,7 +429,7 @@ func (x *UpgradeTokenHashResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpgradeTokenHashResp.ProtoReflect.Descriptor instead.
 func (*UpgradeTokenHashResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{10}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{6}
 }
 
 // RevokeToken returns the revoked row's identifiers for the
@@ -658,7 +446,7 @@ type RevokeTokenResp struct {
 
 func (x *RevokeTokenResp) Reset() {
 	*x = RevokeTokenResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[11]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -670,7 +458,7 @@ func (x *RevokeTokenResp) String() string {
 func (*RevokeTokenResp) ProtoMessage() {}
 
 func (x *RevokeTokenResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[11]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -683,7 +471,7 @@ func (x *RevokeTokenResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeTokenResp.ProtoReflect.Descriptor instead.
 func (*RevokeTokenResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{11}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *RevokeTokenResp) GetTokenId() string {
@@ -722,7 +510,7 @@ type RevokeSessionTokenReq struct {
 
 func (x *RevokeSessionTokenReq) Reset() {
 	*x = RevokeSessionTokenReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[12]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -734,7 +522,7 @@ func (x *RevokeSessionTokenReq) String() string {
 func (*RevokeSessionTokenReq) ProtoMessage() {}
 
 func (x *RevokeSessionTokenReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[12]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -747,7 +535,7 @@ func (x *RevokeSessionTokenReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeSessionTokenReq.ProtoReflect.Descriptor instead.
 func (*RevokeSessionTokenReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{12}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RevokeSessionTokenReq) GetTokenId() string {
@@ -788,7 +576,7 @@ type RevokeSessionTokenResp struct {
 
 func (x *RevokeSessionTokenResp) Reset() {
 	*x = RevokeSessionTokenResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[13]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -800,7 +588,7 @@ func (x *RevokeSessionTokenResp) String() string {
 func (*RevokeSessionTokenResp) ProtoMessage() {}
 
 func (x *RevokeSessionTokenResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[13]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -813,7 +601,7 @@ func (x *RevokeSessionTokenResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeSessionTokenResp.ProtoReflect.Descriptor instead.
 func (*RevokeSessionTokenResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{13}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RevokeSessionTokenResp) GetTokenId() string {
@@ -848,7 +636,7 @@ type UpdateUserPasswordReq struct {
 
 func (x *UpdateUserPasswordReq) Reset() {
 	*x = UpdateUserPasswordReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[14]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -860,7 +648,7 @@ func (x *UpdateUserPasswordReq) String() string {
 func (*UpdateUserPasswordReq) ProtoMessage() {}
 
 func (x *UpdateUserPasswordReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[14]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -873,7 +661,7 @@ func (x *UpdateUserPasswordReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserPasswordReq.ProtoReflect.Descriptor instead.
 func (*UpdateUserPasswordReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{14}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UpdateUserPasswordReq) GetUserId() string {
@@ -899,7 +687,7 @@ type UpdateUserPasswordResp struct {
 
 func (x *UpdateUserPasswordResp) Reset() {
 	*x = UpdateUserPasswordResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[15]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -911,7 +699,7 @@ func (x *UpdateUserPasswordResp) String() string {
 func (*UpdateUserPasswordResp) ProtoMessage() {}
 
 func (x *UpdateUserPasswordResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[15]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -924,7 +712,7 @@ func (x *UpdateUserPasswordResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserPasswordResp.ProtoReflect.Descriptor instead.
 func (*UpdateUserPasswordResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{15}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *UpdateUserPasswordResp) GetUserId() string {
@@ -950,7 +738,7 @@ type RehashUserPasswordReq struct {
 
 func (x *RehashUserPasswordReq) Reset() {
 	*x = RehashUserPasswordReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[16]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -962,7 +750,7 @@ func (x *RehashUserPasswordReq) String() string {
 func (*RehashUserPasswordReq) ProtoMessage() {}
 
 func (x *RehashUserPasswordReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[16]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -975,7 +763,7 @@ func (x *RehashUserPasswordReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RehashUserPasswordReq.ProtoReflect.Descriptor instead.
 func (*RehashUserPasswordReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{16}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *RehashUserPasswordReq) GetUserId() string {
@@ -1008,7 +796,7 @@ type RehashUserPasswordResp struct {
 
 func (x *RehashUserPasswordResp) Reset() {
 	*x = RehashUserPasswordResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[17]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1020,7 +808,7 @@ func (x *RehashUserPasswordResp) String() string {
 func (*RehashUserPasswordResp) ProtoMessage() {}
 
 func (x *RehashUserPasswordResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[17]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1033,7 +821,7 @@ func (x *RehashUserPasswordResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RehashUserPasswordResp.ProtoReflect.Descriptor instead.
 func (*RehashUserPasswordResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{17}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RehashUserPasswordResp) GetUserId() string {
@@ -1058,7 +846,7 @@ type RegisterDeviceReq struct {
 
 func (x *RegisterDeviceReq) Reset() {
 	*x = RegisterDeviceReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[18]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1070,7 +858,7 @@ func (x *RegisterDeviceReq) String() string {
 func (*RegisterDeviceReq) ProtoMessage() {}
 
 func (x *RegisterDeviceReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[18]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1083,7 +871,7 @@ func (x *RegisterDeviceReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterDeviceReq.ProtoReflect.Descriptor instead.
 func (*RegisterDeviceReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{18}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RegisterDeviceReq) GetUserId() string {
@@ -1130,7 +918,7 @@ type RegisterDeviceResp struct {
 
 func (x *RegisterDeviceResp) Reset() {
 	*x = RegisterDeviceResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[19]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1142,7 +930,7 @@ func (x *RegisterDeviceResp) String() string {
 func (*RegisterDeviceResp) ProtoMessage() {}
 
 func (x *RegisterDeviceResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[19]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1155,7 +943,7 @@ func (x *RegisterDeviceResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterDeviceResp.ProtoReflect.Descriptor instead.
 func (*RegisterDeviceResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{19}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RegisterDeviceResp) GetDevice() *Device {
@@ -1176,7 +964,7 @@ type CountSignInAttemptReq struct {
 
 func (x *CountSignInAttemptReq) Reset() {
 	*x = CountSignInAttemptReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[20]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1188,7 +976,7 @@ func (x *CountSignInAttemptReq) String() string {
 func (*CountSignInAttemptReq) ProtoMessage() {}
 
 func (x *CountSignInAttemptReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[20]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1201,7 +989,7 @@ func (x *CountSignInAttemptReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountSignInAttemptReq.ProtoReflect.Descriptor instead.
 func (*CountSignInAttemptReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{20}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CountSignInAttemptReq) GetUserId() string {
@@ -1234,7 +1022,7 @@ type CountSignInAttemptResp struct {
 
 func (x *CountSignInAttemptResp) Reset() {
 	*x = CountSignInAttemptResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[21]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1246,7 +1034,7 @@ func (x *CountSignInAttemptResp) String() string {
 func (*CountSignInAttemptResp) ProtoMessage() {}
 
 func (x *CountSignInAttemptResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[21]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1259,7 +1047,7 @@ func (x *CountSignInAttemptResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountSignInAttemptResp.ProtoReflect.Descriptor instead.
 func (*CountSignInAttemptResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{21}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CountSignInAttemptResp) GetAttempts() int64 {
@@ -1281,7 +1069,7 @@ type CountDeviceSignInAttemptReq struct {
 
 func (x *CountDeviceSignInAttemptReq) Reset() {
 	*x = CountDeviceSignInAttemptReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[22]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1293,7 +1081,7 @@ func (x *CountDeviceSignInAttemptReq) String() string {
 func (*CountDeviceSignInAttemptReq) ProtoMessage() {}
 
 func (x *CountDeviceSignInAttemptReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[22]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1306,7 +1094,7 @@ func (x *CountDeviceSignInAttemptReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountDeviceSignInAttemptReq.ProtoReflect.Descriptor instead.
 func (*CountDeviceSignInAttemptReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{22}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CountDeviceSignInAttemptReq) GetUserId() string {
@@ -1346,7 +1134,7 @@ type CountDeviceSignInAttemptResp struct {
 
 func (x *CountDeviceSignInAttemptResp) Reset() {
 	*x = CountDeviceSignInAttemptResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[23]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1358,7 +1146,7 @@ func (x *CountDeviceSignInAttemptResp) String() string {
 func (*CountDeviceSignInAttemptResp) ProtoMessage() {}
 
 func (x *CountDeviceSignInAttemptResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[23]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1371,7 +1159,7 @@ func (x *CountDeviceSignInAttemptResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountDeviceSignInAttemptResp.ProtoReflect.Descriptor instead.
 func (*CountDeviceSignInAttemptResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{23}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CountDeviceSignInAttemptResp) GetAttempts() int64 {
@@ -1391,7 +1179,7 @@ type ResetSignInAttemptsReq struct {
 
 func (x *ResetSignInAttemptsReq) Reset() {
 	*x = ResetSignInAttemptsReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[24]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1403,7 +1191,7 @@ func (x *ResetSignInAttemptsReq) String() string {
 func (*ResetSignInAttemptsReq) ProtoMessage() {}
 
 func (x *ResetSignInAttemptsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[24]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1416,7 +1204,7 @@ func (x *ResetSignInAttemptsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetSignInAttemptsReq.ProtoReflect.Descriptor instead.
 func (*ResetSignInAttemptsReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{24}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ResetSignInAttemptsReq) GetUserId() string {
@@ -1441,7 +1229,7 @@ type ResetSignInAttemptsResp struct {
 
 func (x *ResetSignInAttemptsResp) Reset() {
 	*x = ResetSignInAttemptsResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[25]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1453,7 +1241,7 @@ func (x *ResetSignInAttemptsResp) String() string {
 func (*ResetSignInAttemptsResp) ProtoMessage() {}
 
 func (x *ResetSignInAttemptsResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[25]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1466,7 +1254,7 @@ func (x *ResetSignInAttemptsResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetSignInAttemptsResp.ProtoReflect.Descriptor instead.
 func (*ResetSignInAttemptsResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{25}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{21}
 }
 
 // RecordSignInEventReq — one SignInEvent row. Every field is what the mint
@@ -1494,7 +1282,7 @@ type RecordSignInEventReq struct {
 
 func (x *RecordSignInEventReq) Reset() {
 	*x = RecordSignInEventReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[26]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1506,7 +1294,7 @@ func (x *RecordSignInEventReq) String() string {
 func (*RecordSignInEventReq) ProtoMessage() {}
 
 func (x *RecordSignInEventReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[26]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1519,7 +1307,7 @@ func (x *RecordSignInEventReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordSignInEventReq.ProtoReflect.Descriptor instead.
 func (*RecordSignInEventReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{26}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *RecordSignInEventReq) GetUserId() string {
@@ -1594,7 +1382,7 @@ type RecordSignInEventResp struct {
 
 func (x *RecordSignInEventResp) Reset() {
 	*x = RecordSignInEventResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[27]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1606,7 +1394,7 @@ func (x *RecordSignInEventResp) String() string {
 func (*RecordSignInEventResp) ProtoMessage() {}
 
 func (x *RecordSignInEventResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[27]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1619,7 +1407,7 @@ func (x *RecordSignInEventResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordSignInEventResp.ProtoReflect.Descriptor instead.
 func (*RecordSignInEventResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{27}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *RecordSignInEventResp) GetId() string {
@@ -1649,7 +1437,7 @@ type TrustDeviceReq struct {
 
 func (x *TrustDeviceReq) Reset() {
 	*x = TrustDeviceReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[28]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1661,7 +1449,7 @@ func (x *TrustDeviceReq) String() string {
 func (*TrustDeviceReq) ProtoMessage() {}
 
 func (x *TrustDeviceReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[28]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1674,7 +1462,7 @@ func (x *TrustDeviceReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrustDeviceReq.ProtoReflect.Descriptor instead.
 func (*TrustDeviceReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{28}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *TrustDeviceReq) GetUserId() string {
@@ -1707,7 +1495,7 @@ type TrustDeviceResp struct {
 
 func (x *TrustDeviceResp) Reset() {
 	*x = TrustDeviceResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[29]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1719,7 +1507,7 @@ func (x *TrustDeviceResp) String() string {
 func (*TrustDeviceResp) ProtoMessage() {}
 
 func (x *TrustDeviceResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[29]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1732,7 +1520,7 @@ func (x *TrustDeviceResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrustDeviceResp.ProtoReflect.Descriptor instead.
 func (*TrustDeviceResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{29}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *TrustDeviceResp) GetDeviceId() string {
@@ -1763,7 +1551,7 @@ type RevokeDeviceTokensReq struct {
 
 func (x *RevokeDeviceTokensReq) Reset() {
 	*x = RevokeDeviceTokensReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[30]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1775,7 +1563,7 @@ func (x *RevokeDeviceTokensReq) String() string {
 func (*RevokeDeviceTokensReq) ProtoMessage() {}
 
 func (x *RevokeDeviceTokensReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[30]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1788,7 +1576,7 @@ func (x *RevokeDeviceTokensReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeDeviceTokensReq.ProtoReflect.Descriptor instead.
 func (*RevokeDeviceTokensReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{30}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *RevokeDeviceTokensReq) GetUserId() string {
@@ -1827,7 +1615,7 @@ type RevokeDeviceTokensResp struct {
 
 func (x *RevokeDeviceTokensResp) Reset() {
 	*x = RevokeDeviceTokensResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[31]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1839,7 +1627,7 @@ func (x *RevokeDeviceTokensResp) String() string {
 func (*RevokeDeviceTokensResp) ProtoMessage() {}
 
 func (x *RevokeDeviceTokensResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[31]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1852,7 +1640,7 @@ func (x *RevokeDeviceTokensResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeDeviceTokensResp.ProtoReflect.Descriptor instead.
 func (*RevokeDeviceTokensResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{31}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{27}
 }
 
 type MarkDeviceRevokedReq struct {
@@ -1865,7 +1653,7 @@ type MarkDeviceRevokedReq struct {
 
 func (x *MarkDeviceRevokedReq) Reset() {
 	*x = MarkDeviceRevokedReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[32]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1877,7 +1665,7 @@ func (x *MarkDeviceRevokedReq) String() string {
 func (*MarkDeviceRevokedReq) ProtoMessage() {}
 
 func (x *MarkDeviceRevokedReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[32]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1890,7 +1678,7 @@ func (x *MarkDeviceRevokedReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkDeviceRevokedReq.ProtoReflect.Descriptor instead.
 func (*MarkDeviceRevokedReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{32}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *MarkDeviceRevokedReq) GetUserId() string {
@@ -1916,7 +1704,7 @@ type MarkDeviceRevokedResp struct {
 
 func (x *MarkDeviceRevokedResp) Reset() {
 	*x = MarkDeviceRevokedResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[33]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1928,7 +1716,7 @@ func (x *MarkDeviceRevokedResp) String() string {
 func (*MarkDeviceRevokedResp) ProtoMessage() {}
 
 func (x *MarkDeviceRevokedResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[33]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1941,7 +1729,7 @@ func (x *MarkDeviceRevokedResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkDeviceRevokedResp.ProtoReflect.Descriptor instead.
 func (*MarkDeviceRevokedResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{33}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *MarkDeviceRevokedResp) GetDeviceId() string {
@@ -1961,7 +1749,7 @@ type CreateRoleReq struct {
 
 func (x *CreateRoleReq) Reset() {
 	*x = CreateRoleReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[34]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1973,7 +1761,7 @@ func (x *CreateRoleReq) String() string {
 func (*CreateRoleReq) ProtoMessage() {}
 
 func (x *CreateRoleReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[34]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1986,7 +1774,7 @@ func (x *CreateRoleReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRoleReq.ProtoReflect.Descriptor instead.
 func (*CreateRoleReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{34}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *CreateRoleReq) GetName() string {
@@ -2012,7 +1800,7 @@ type CreateRoleResp struct {
 
 func (x *CreateRoleResp) Reset() {
 	*x = CreateRoleResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[35]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2024,7 +1812,7 @@ func (x *CreateRoleResp) String() string {
 func (*CreateRoleResp) ProtoMessage() {}
 
 func (x *CreateRoleResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[35]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2037,7 +1825,7 @@ func (x *CreateRoleResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRoleResp.ProtoReflect.Descriptor instead.
 func (*CreateRoleResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{35}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CreateRoleResp) GetRole() *Role {
@@ -2056,7 +1844,7 @@ type DeleteRoleReq struct {
 
 func (x *DeleteRoleReq) Reset() {
 	*x = DeleteRoleReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[36]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2068,7 +1856,7 @@ func (x *DeleteRoleReq) String() string {
 func (*DeleteRoleReq) ProtoMessage() {}
 
 func (x *DeleteRoleReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[36]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2081,7 +1869,7 @@ func (x *DeleteRoleReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRoleReq.ProtoReflect.Descriptor instead.
 func (*DeleteRoleReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{36}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *DeleteRoleReq) GetRoleId() string {
@@ -2100,7 +1888,7 @@ type DeleteRoleResp struct {
 
 func (x *DeleteRoleResp) Reset() {
 	*x = DeleteRoleResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[37]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2112,7 +1900,7 @@ func (x *DeleteRoleResp) String() string {
 func (*DeleteRoleResp) ProtoMessage() {}
 
 func (x *DeleteRoleResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[37]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2125,7 +1913,7 @@ func (x *DeleteRoleResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRoleResp.ProtoReflect.Descriptor instead.
 func (*DeleteRoleResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{37}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *DeleteRoleResp) GetRoleId() string {
@@ -2152,7 +1940,7 @@ type UpdateRoleReq struct {
 
 func (x *UpdateRoleReq) Reset() {
 	*x = UpdateRoleReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[38]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2164,7 +1952,7 @@ func (x *UpdateRoleReq) String() string {
 func (*UpdateRoleReq) ProtoMessage() {}
 
 func (x *UpdateRoleReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[38]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2177,7 +1965,7 @@ func (x *UpdateRoleReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRoleReq.ProtoReflect.Descriptor instead.
 func (*UpdateRoleReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{38}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *UpdateRoleReq) GetRoleId() string {
@@ -2210,7 +1998,7 @@ type UpdateRoleResp struct {
 
 func (x *UpdateRoleResp) Reset() {
 	*x = UpdateRoleResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[39]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2222,7 +2010,7 @@ func (x *UpdateRoleResp) String() string {
 func (*UpdateRoleResp) ProtoMessage() {}
 
 func (x *UpdateRoleResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[39]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2235,7 +2023,7 @@ func (x *UpdateRoleResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRoleResp.ProtoReflect.Descriptor instead.
 func (*UpdateRoleResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{39}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *UpdateRoleResp) GetRoleId() string {
@@ -2255,7 +2043,7 @@ type AssignRoleToUserReq struct {
 
 func (x *AssignRoleToUserReq) Reset() {
 	*x = AssignRoleToUserReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[40]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2267,7 +2055,7 @@ func (x *AssignRoleToUserReq) String() string {
 func (*AssignRoleToUserReq) ProtoMessage() {}
 
 func (x *AssignRoleToUserReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[40]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2280,7 +2068,7 @@ func (x *AssignRoleToUserReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignRoleToUserReq.ProtoReflect.Descriptor instead.
 func (*AssignRoleToUserReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{40}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *AssignRoleToUserReq) GetUserId() string {
@@ -2306,7 +2094,7 @@ type AssignRoleToUserResp struct {
 
 func (x *AssignRoleToUserResp) Reset() {
 	*x = AssignRoleToUserResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[41]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2318,7 +2106,7 @@ func (x *AssignRoleToUserResp) String() string {
 func (*AssignRoleToUserResp) ProtoMessage() {}
 
 func (x *AssignRoleToUserResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[41]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2331,7 +2119,7 @@ func (x *AssignRoleToUserResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignRoleToUserResp.ProtoReflect.Descriptor instead.
 func (*AssignRoleToUserResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{41}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *AssignRoleToUserResp) GetUserRole() *UserRole {
@@ -2354,7 +2142,7 @@ type RevokeRoleFromUserReq struct {
 
 func (x *RevokeRoleFromUserReq) Reset() {
 	*x = RevokeRoleFromUserReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[42]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2366,7 +2154,7 @@ func (x *RevokeRoleFromUserReq) String() string {
 func (*RevokeRoleFromUserReq) ProtoMessage() {}
 
 func (x *RevokeRoleFromUserReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[42]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2379,7 +2167,7 @@ func (x *RevokeRoleFromUserReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeRoleFromUserReq.ProtoReflect.Descriptor instead.
 func (*RevokeRoleFromUserReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{42}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *RevokeRoleFromUserReq) GetUserId() string {
@@ -2413,7 +2201,7 @@ type RevokeRoleFromUserResp struct {
 
 func (x *RevokeRoleFromUserResp) Reset() {
 	*x = RevokeRoleFromUserResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[43]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2425,7 +2213,7 @@ func (x *RevokeRoleFromUserResp) String() string {
 func (*RevokeRoleFromUserResp) ProtoMessage() {}
 
 func (x *RevokeRoleFromUserResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[43]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2438,7 +2226,7 @@ func (x *RevokeRoleFromUserResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeRoleFromUserResp.ProtoReflect.Descriptor instead.
 func (*RevokeRoleFromUserResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{43}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *RevokeRoleFromUserResp) GetUserId() string {
@@ -2473,7 +2261,7 @@ type AddPermissionToRoleReq struct {
 
 func (x *AddPermissionToRoleReq) Reset() {
 	*x = AddPermissionToRoleReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[44]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2485,7 +2273,7 @@ func (x *AddPermissionToRoleReq) String() string {
 func (*AddPermissionToRoleReq) ProtoMessage() {}
 
 func (x *AddPermissionToRoleReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[44]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2498,7 +2286,7 @@ func (x *AddPermissionToRoleReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddPermissionToRoleReq.ProtoReflect.Descriptor instead.
 func (*AddPermissionToRoleReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{44}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *AddPermissionToRoleReq) GetRoleId() string {
@@ -2531,7 +2319,7 @@ type AddPermissionToRoleResp struct {
 
 func (x *AddPermissionToRoleResp) Reset() {
 	*x = AddPermissionToRoleResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[45]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2543,7 +2331,7 @@ func (x *AddPermissionToRoleResp) String() string {
 func (*AddPermissionToRoleResp) ProtoMessage() {}
 
 func (x *AddPermissionToRoleResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[45]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2556,7 +2344,7 @@ func (x *AddPermissionToRoleResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddPermissionToRoleResp.ProtoReflect.Descriptor instead.
 func (*AddPermissionToRoleResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{45}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *AddPermissionToRoleResp) GetRolePermission() *RolePermission {
@@ -2579,7 +2367,7 @@ type RemovePermissionFromRoleReq struct {
 
 func (x *RemovePermissionFromRoleReq) Reset() {
 	*x = RemovePermissionFromRoleReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[46]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2591,7 +2379,7 @@ func (x *RemovePermissionFromRoleReq) String() string {
 func (*RemovePermissionFromRoleReq) ProtoMessage() {}
 
 func (x *RemovePermissionFromRoleReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[46]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2604,7 +2392,7 @@ func (x *RemovePermissionFromRoleReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemovePermissionFromRoleReq.ProtoReflect.Descriptor instead.
 func (*RemovePermissionFromRoleReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{46}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *RemovePermissionFromRoleReq) GetRoleId() string {
@@ -2638,7 +2426,7 @@ type RemovePermissionFromRoleResp struct {
 
 func (x *RemovePermissionFromRoleResp) Reset() {
 	*x = RemovePermissionFromRoleResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[47]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2650,7 +2438,7 @@ func (x *RemovePermissionFromRoleResp) String() string {
 func (*RemovePermissionFromRoleResp) ProtoMessage() {}
 
 func (x *RemovePermissionFromRoleResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[47]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2663,7 +2451,7 @@ func (x *RemovePermissionFromRoleResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemovePermissionFromRoleResp.ProtoReflect.Descriptor instead.
 func (*RemovePermissionFromRoleResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{47}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *RemovePermissionFromRoleResp) GetRoleId() string {
@@ -2690,7 +2478,7 @@ type ClaimBootstrapAdminReq struct {
 
 func (x *ClaimBootstrapAdminReq) Reset() {
 	*x = ClaimBootstrapAdminReq{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[48]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2702,7 +2490,7 @@ func (x *ClaimBootstrapAdminReq) String() string {
 func (*ClaimBootstrapAdminReq) ProtoMessage() {}
 
 func (x *ClaimBootstrapAdminReq) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[48]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2715,7 +2503,7 @@ func (x *ClaimBootstrapAdminReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimBootstrapAdminReq.ProtoReflect.Descriptor instead.
 func (*ClaimBootstrapAdminReq) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{48}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ClaimBootstrapAdminReq) GetSlot() string {
@@ -2743,7 +2531,7 @@ type ClaimBootstrapAdminResp struct {
 
 func (x *ClaimBootstrapAdminResp) Reset() {
 	*x = ClaimBootstrapAdminResp{}
-	mi := &file_mutations_auth_mutation_proto_msgTypes[49]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2755,7 +2543,7 @@ func (x *ClaimBootstrapAdminResp) String() string {
 func (*ClaimBootstrapAdminResp) ProtoMessage() {}
 
 func (x *ClaimBootstrapAdminResp) ProtoReflect() protoreflect.Message {
-	mi := &file_mutations_auth_mutation_proto_msgTypes[49]
+	mi := &file_mutations_auth_mutation_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2768,7 +2556,7 @@ func (x *ClaimBootstrapAdminResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimBootstrapAdminResp.ProtoReflect.Descriptor instead.
 func (*ClaimBootstrapAdminResp) Descriptor() ([]byte, []int) {
-	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{49}
+	return file_mutations_auth_mutation_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ClaimBootstrapAdminResp) GetWritten() int32 {
@@ -2782,22 +2570,10 @@ var File_mutations_auth_mutation_proto protoreflect.FileDescriptor
 
 const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\n" +
-	"\x1dmutations/auth_mutation.proto\x12\x10w17.contrib.auth\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12types/models.proto\x1a\x18events/auth_events.proto\x1a\x11w17/contrib.proto\x1a\fw17/db.proto\x1a\x0fw17/event.proto\x1a\x0fw17/field.proto\"]\n" +
-	"\x12SetUserEmailKeyReq\x12\x1f\n" +
-	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId\x12&\n" +
-	"\temail_key\x18\x02 \x01(\tB\t\xca\xf3\x18\x05\b\x01@\xc0\x02R\bemailKey\".\n" +
-	"\x13SetUserEmailKeyResp\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x83\x01\n" +
-	"\x13MoveUserEmailKeyReq\x12\x1f\n" +
-	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId\x12#\n" +
-	"\tholder_id\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\bholderId\x12&\n" +
-	"\temail_key\x18\x03 \x01(\tB\t\xca\xf3\x18\x05\b\x01@\xc0\x02R\bemailKey\"/\n" +
-	"\x14MoveUserEmailKeyResp\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"\x8d\x01\n" +
+	"\x1dmutations/auth_mutation.proto\x12\x10w17.contrib.auth\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12types/models.proto\x1a\x18events/auth_events.proto\x1a\x11w17/contrib.proto\x1a\fw17/db.proto\x1a\x0fw17/event.proto\x1a\x0fw17/field.proto\"c\n" +
 	"\rCreateUserReq\x12\x1f\n" +
 	"\x05email\x18\x01 \x01(\tB\t\xca\xf3\x18\x05\b\x04@\xc0\x02R\x05email\x12+\n" +
-	"\rpassword_hash\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02\bBR\fpasswordHash\x12(\n" +
-	"\temail_key\x18\x04 \x01(\tB\v\xca\xf3\x18\a\b\x01 \x01@\xc0\x02R\bemailKeyJ\x04\b\x03\x10\x04\"<\n" +
+	"\rpassword_hash\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02\bBR\fpasswordHashJ\x04\b\x03\x10\x04\"<\n" +
 	"\x0eCreateUserResp\x12*\n" +
 	"\x04user\x18\x01 \x01(\v2\x16.w17.contrib.auth.UserR\x04user\"\xb7\x02\n" +
 	"\rIssueTokenReq\x12\x17\n" +
@@ -2811,7 +2587,7 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"thumbprint\x18\x05 \x01(\tR\n" +
 	"thumbprint\x12'\n" +
 	"\x0fpublic_computer\x18\x06 \x01(\bR\x0epublicComputer\x12;\n" +
-	"\x15approved_by_device_id\x18\a \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\x12approvedByDeviceId\"C\n" +
+	"\x15approved_by_device_id\x18\a \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\x12approvedByDeviceId\"C\n" +
 	"\x0eIssueTokenResp\x121\n" +
 	"\x05token\x18\x01 \x01(\v2\x1b.w17.contrib.auth.UserTokenR\x05token\"R\n" +
 	"\x0eRevokeTokenReq\x12!\n" +
@@ -2819,7 +2595,7 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\n" +
 	"token_hash\x18\x02 \x01(\tR\ttokenHash\"l\n" +
 	"\x13UpgradeTokenHashReq\x12,\n" +
-	"\flegacy_token\x18\x01 \x01(\tB\t\xca\xf3\x18\x050\x01\x98\x01\x01R\vlegacyToken\x12'\n" +
+	"\flegacy_token\x18\x01 \x01(\tB\t\xca\xf3\x18\x050\x01\xa0\x02\x01R\vlegacyToken\x12'\n" +
 	"\n" +
 	"token_hash\x18\x02 \x01(\tB\b\xca\xf3\x18\x04\b\x01@@R\ttokenHash\"\x16\n" +
 	"\x14UpgradeTokenHashResp\"E\n" +
@@ -2881,12 +2657,12 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"thumbprint\"\x19\n" +
 	"\x17ResetSignInAttemptsResp\"\xa7\x03\n" +
 	"\x14RecordSignInEventReq\x12!\n" +
-	"\auser_id\x18\x01 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\x06userId\x12%\n" +
+	"\auser_id\x18\x01 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\x06userId\x12%\n" +
 	"\aaddress\x18\x02 \x01(\tB\v\xca\xf3\x18\a\b\x010\x01@\xc0\x02R\aaddress\x12%\n" +
-	"\tdevice_id\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\bdeviceId\x12*\n" +
+	"\tdevice_id\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\bdeviceId\x12*\n" +
 	"\n" +
 	"thumbprint\x18\x04 \x01(\tB\n" +
-	"\xca\xf3\x18\x06\b\x01 \x01@+R\n" +
+	"\xca\xf3\x18\x06\b\x01(\x01@+R\n" +
 	"thumbprint\x12\x1a\n" +
 	"\x02ip\x18\x05 \x01(\tB\n" +
 	"\xca\xf3\x18\x06\b\x010\x01@-R\x02ip\x12*\n" +
@@ -2939,21 +2715,21 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
 	"\arole_id\x18\x02 \x01(\tR\x06roleId\x12'\n" +
 	"\n" +
-	"revoked_by\x18\x04 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\trevokedBy:\b\xfa\xf4\x18\x04rbac\"T\n" +
+	"revoked_by\x18\x04 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\trevokedBy:\b\xfa\xf4\x18\x04rbac\"T\n" +
 	"\x16RevokeRoleFromUserResp\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
 	"\arole_id\x18\x02 \x01(\tR\x06roleId:\b\xfa\xf4\x18\x04rbac\"\x85\x01\n" +
 	"\x16AddPermissionToRoleReq\x12\x17\n" +
 	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12#\n" +
 	"\rpermission_id\x18\x02 \x01(\x05R\fpermissionId\x12#\n" +
-	"\badded_by\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\aaddedBy:\b\xfa\xf4\x18\x04rbac\"n\n" +
+	"\badded_by\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\aaddedBy:\b\xfa\xf4\x18\x04rbac\"n\n" +
 	"\x17AddPermissionToRoleResp\x12I\n" +
 	"\x0frole_permission\x18\x01 \x01(\v2 .w17.contrib.auth.RolePermissionR\x0erolePermission:\b\xfa\xf4\x18\x04rbac\"\x8e\x01\n" +
 	"\x1bRemovePermissionFromRoleReq\x12\x17\n" +
 	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12#\n" +
 	"\rpermission_id\x18\x02 \x01(\x05R\fpermissionId\x12'\n" +
 	"\n" +
-	"removed_by\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03 \x01R\tremovedBy:\b\xfa\xf4\x18\x04rbac\"f\n" +
+	"removed_by\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\b\x03(\x01R\tremovedBy:\b\xfa\xf4\x18\x04rbac\"f\n" +
 	"\x1cRemovePermissionFromRoleResp\x12\x17\n" +
 	"\arole_id\x18\x01 \x01(\tR\x06roleId\x12#\n" +
 	"\rpermission_id\x18\x02 \x01(\x05R\fpermissionId:\b\xfa\xf4\x18\x04rbac\"a\n" +
@@ -2963,10 +2739,10 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\x17ClaimBootstrapAdminResp\x12\x1d\n" +
 	"\awritten\x18\x01 \x01(\x05H\x00R\awritten\x88\x01\x01:\b\xfa\xf4\x18\x04rbacB\n" +
 	"\n" +
-	"\b_written2\x96t\n" +
-	"\fAuthMutation\x12\xe8\t\n" +
+	"\b_written2\xaao\n" +
+	"\fAuthMutation\x12\xa9\t\n" +
 	"\n" +
-	"CreateUser\x12\x1f.w17.contrib.auth.CreateUserReq\x1a .w17.contrib.auth.CreateUserResp\"\x96\t\x9a\xbd\x18u\n" +
+	"CreateUser\x12\x1f.w17.contrib.auth.CreateUserReq\x1a .w17.contrib.auth.CreateUserResp\"\xd7\b\x9a\xbd\x18u\n" +
 	"\vUserCreated\x12f\n" +
 	"\x1c\n" +
 	"\auser_id\x12\x11$response.user.id\n" +
@@ -2974,17 +2750,8 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\x05email\x12\x14$response.user.email\n" +
 	"'\n" +
 	"\n" +
-	"created_at\x12\x19$response.user.created_at\xf2\xf3\x18\x98\b\n" +
-	"\x95\b\n" +
-	"\x04main\x12\x8c\bINSERT INTO @module.User SET email = :email, email_key = :email_key, password_hash = :password_hash RETURNING id AS user.id,           email AS user.email,           email_key AS user.email_key,           password_hash AS user.password_hash,           created_at AS user.created_at,           ?feature(email_verification) email_verified_at AS user.email_verified_at,           ?feature(email_verification) email_proof AS user.email_proof,           ?feature(user_admin) disabled_at AS user.disabled_at,           ?feature(service_account) kind AS user.kind,           device_trust_revoked_at AS user.device_trust_revoked_at,           ?feature(user_admin) erased_at AS user.erased_at,           ?feature(marketing_consent) marketing_consent AS user.marketing_consent,           ?feature(marketing_consent) marketing_consent_at AS user.marketing_consent_at,           ?feature(bot_token_guard) allowed_cidrs AS user.allowed_cidrs,           sign_in_failures AS user.sign_in_failures,           sign_in_window_at AS user.sign_in_window_at\x12\xde\x01\n" +
-	"\x0fSetUserEmailKey\x12$.w17.contrib.auth.SetUserEmailKeyReq\x1a%.w17.contrib.auth.SetUserEmailKeyResp\"~\xf2\xf3\x18z\n" +
-	"x\n" +
-	"\x04main\x12pUPDATE @module.User SET email_key = :email_key WHERE id = :user_id AND email_key IS NULL RETURNING id AS user_id\x12\xc9\x02\n" +
-	"\x10MoveUserEmailKey\x12%.w17.contrib.auth.MoveUserEmailKeyReq\x1a&.w17.contrib.auth.MoveUserEmailKeyResp\"\xe5\x01\xf2\xf3\x18\xe0\x01\n" +
-	"d\n" +
-	"\arelease\x12YUPDATE @module.User SET email_key = NULL WHERE id = :holder_id AND email_key = :email_key\n" +
-	"x\n" +
-	"\x04main\x12pUPDATE @module.User SET email_key = :email_key WHERE id = :user_id AND email_key IS NULL RETURNING id AS user_id\x12\xb3\x0e\n" +
+	"created_at\x12\x19$response.user.created_at\xf2\xf3\x18\xd9\aB\xd6\a\n" +
+	"\x04main\x12\xcd\aINSERT INTO @module.User SET email = :email, password_hash = :password_hash RETURNING id AS user.id,           email AS user.email,           password_hash AS user.password_hash,           created_at AS user.created_at,           ?feature(email_verification) email_verified_at AS user.email_verified_at,           ?feature(email_verification) email_proof AS user.email_proof,           ?feature(user_admin) disabled_at AS user.disabled_at,           ?feature(service_account) kind AS user.kind,           device_trust_revoked_at AS user.device_trust_revoked_at,           ?feature(user_admin) erased_at AS user.erased_at,           ?feature(marketing_consent) marketing_consent AS user.marketing_consent,           ?feature(marketing_consent) marketing_consent_at AS user.marketing_consent_at,           ?feature(bot_token_guard) allowed_cidrs AS user.allowed_cidrs,           sign_in_failures AS user.sign_in_failures,           sign_in_window_at AS user.sign_in_window_at\x12\xb3\x0e\n" +
 	"\n" +
 	"IssueToken\x12\x1f.w17.contrib.auth.IssueTokenReq\x1a .w17.contrib.auth.IssueTokenResp\"\xe1\r\x9a\xbd\x18\x9f\x01\n" +
 	"\vTokenIssued\x12\x8f\x01\n" +
@@ -2995,14 +2762,11 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"'\n" +
 	"\tissued_at\x12\x1a$response.token.created_at\n" +
 	" \n" +
-	"\tdevice_id\x12\x13$request.thumbprint\xf2\xf3\x18\xb8\f\n" +
-	"\xb5\f\n" +
+	"\tdevice_id\x12\x13$request.thumbprint\xf2\xf3\x18\xb8\fB\xb5\f\n" +
 	"\x04main\x12\xac\fINSERT INTO @module.UserToken SET user_id = :user_id, token_hash = :token_hash, expires_at = :expires_at, device_id = :device_id, public_computer = :public_computer, approved_by_device_id = :approved_by_device_id RETURNING id AS token.id,           user_id AS token.user_id,           device_id AS token.device_id,           public_computer AS token.public_computer,           approved_by_device_id AS token.approved_by_device_id,           created_at AS token.created_at,           token AS token.token,           expires_at AS token.expires_at,           ?feature(api_token) token_type AS token.token_type,           ?feature(api_token) name AS token.name,           ?feature(api_token) last_used_at AS token.last_used_at,           mcp_only AS token.mcp_only,           token_hash AS token.token_hash,           revoked_at AS token.revoked_at,           revoked_by AS token.revoked_by,           revoke_reason AS token.revoke_reason,           ?feature(service_account) bearer AS token.bearer,           ?feature(step_up) stepped_up_at AS token.stepped_up_at,           ?feature(step_up) step_up_attempts AS token.step_up_attempts,           ?feature(step_up) step_up_locked_until AS token.step_up_locked_until,           ?feature(oauth_server) oauth_grant_id AS token.oauth_grant_id,           ?feature(oauth_server) resource AS token.resource,           ?feature(oauth_server) oauth_org_id AS token.oauth_org_id,           ?feature(step_up_code) step_up_code_hash AS token.step_up_code_hash,           ?feature(step_up_code) step_up_code_sent_at AS token.step_up_code_sent_at\x12\x9c\x02\n" +
-	"\vRevokeToken\x12 .w17.contrib.auth.RevokeTokenReq\x1a!.w17.contrib.auth.RevokeTokenResp\"\xc7\x01\xf2\xf3\x18\xc2\x01\n" +
-	"\xbf\x01\n" +
+	"\vRevokeToken\x12 .w17.contrib.auth.RevokeTokenReq\x1a!.w17.contrib.auth.RevokeTokenResp\"\xc7\x01\xf2\xf3\x18\xc2\x01B\xbf\x01\n" +
 	"\x04main\x12\xb6\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoke_reason = 10 WHERE (token_hash = :token_hash OR token = :legacy_token) AND revoked_at IS NULL RETURNING id AS token_id, user_id\x12\xe9\x01\n" +
-	"\x10UpgradeTokenHash\x12%.w17.contrib.auth.UpgradeTokenHashReq\x1a&.w17.contrib.auth.UpgradeTokenHashResp\"\x85\x01\xf2\xf3\x18\x80\x01\n" +
-	"~\n" +
+	"\x10UpgradeTokenHash\x12%.w17.contrib.auth.UpgradeTokenHashReq\x1a&.w17.contrib.auth.UpgradeTokenHashResp\"\x85\x01\xf2\xf3\x18\x80\x01B~\n" +
 	"\x04main\x12vUPDATE @module.UserToken SET token_hash = :token_hash, token = NULL WHERE token = :legacy_token AND token_hash IS NULL\x12\xc5\x03\n" +
 	"\x12RevokeSessionToken\x12'.w17.contrib.auth.RevokeSessionTokenReq\x1a(.w17.contrib.auth.RevokeSessionTokenResp\"\xdb\x02\x9a\xbd\x18p\n" +
 	"\fTokenRevoked\x12`\n" +
@@ -3011,36 +2775,25 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\x1c\n" +
 	"\auser_id\x12\x11$response.user_id\n" +
 	" \n" +
-	"\tdevice_id\x12\x13$request.thumbprint\xf2\xf3\x18\xca\x01\n" +
-	"\xc7\x01\n" +
+	"\tdevice_id\x12\x13$request.thumbprint\xf2\xf3\x18\xca\x01B\xc7\x01\n" +
 	"\x04main\x12\xbe\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoked_by = :user_id, revoke_reason = 1 WHERE id = :token_id AND user_id = :user_id AND revoked_at IS NULL RETURNING id AS token_id, user_id\x8a\xf5\x18\x14authenticate_turnkey\x12\xc5\x03\n" +
-	"\x12CountSignInAttempt\x12'.w17.contrib.auth.CountSignInAttemptReq\x1a(.w17.contrib.auth.CountSignInAttemptResp\"\xdb\x02\xf2\xf3\x18\xd6\x02\n" +
-	"\xd3\x02\n" +
+	"\x12CountSignInAttempt\x12'.w17.contrib.auth.CountSignInAttemptReq\x1a(.w17.contrib.auth.CountSignInAttemptResp\"\xdb\x02\xf2\xf3\x18\xd6\x02B\xd3\x02\n" +
 	"\x04main\x12\xca\x02UPDATE @module.User SET sign_in_failures = CASE WHEN sign_in_window_at IS NULL OR sign_in_window_at < :cutoff THEN 1 ELSE sign_in_failures + 1 END, sign_in_window_at = CASE WHEN sign_in_window_at IS NULL OR sign_in_window_at < :cutoff THEN :now ELSE sign_in_window_at END WHERE id = :user_id RETURNING sign_in_failures AS attempts\x12\xa6\x04\n" +
-	"\x18CountDeviceSignInAttempt\x12-.w17.contrib.auth.CountDeviceSignInAttemptReq\x1a..w17.contrib.auth.CountDeviceSignInAttemptResp\"\xaa\x03\xf2\xf3\x18\xa5\x03\n" +
-	"\xa2\x03\n" +
+	"\x18CountDeviceSignInAttempt\x12-.w17.contrib.auth.CountDeviceSignInAttemptReq\x1a..w17.contrib.auth.CountDeviceSignInAttemptResp\"\xaa\x03\xf2\xf3\x18\xa5\x03B\xa2\x03\n" +
 	"\x04main\x12\x99\x03UPDATE @module.Device SET sign_in_failures = CASE WHEN sign_in_window_at IS NULL OR sign_in_window_at < :cutoff THEN 1 ELSE sign_in_failures + 1 END, sign_in_window_at = CASE WHEN sign_in_window_at IS NULL OR sign_in_window_at < :cutoff THEN :now ELSE sign_in_window_at END WHERE user_id = :user_id AND thumbprint = :thumbprint AND revoked_at IS NULL AND api_key = FALSE RETURNING sign_in_failures AS attempts\x12\xe2\x02\n" +
-	"\x13ResetSignInAttempts\x12(.w17.contrib.auth.ResetSignInAttemptsReq\x1a).w17.contrib.auth.ResetSignInAttemptsResp\"\xf5\x01\xf2\xf3\x18\xf0\x01\n" +
-	"e\n" +
-	"\aaccount\x12ZUPDATE @module.User SET sign_in_failures = 0, sign_in_window_at = NULL WHERE id = :user_id\n" +
-	"\x86\x01\n" +
+	"\x13ResetSignInAttempts\x12(.w17.contrib.auth.ResetSignInAttemptsReq\x1a).w17.contrib.auth.ResetSignInAttemptsResp\"\xf5\x01\xf2\xf3\x18\xf0\x01Be\n" +
+	"\aaccount\x12ZUPDATE @module.User SET sign_in_failures = 0, sign_in_window_at = NULL WHERE id = :user_idB\x86\x01\n" +
 	"\x04main\x12~UPDATE @module.Device SET sign_in_failures = 0, sign_in_window_at = NULL WHERE user_id = :user_id AND thumbprint = :thumbprint\x12\xb2\x06\n" +
-	"\x0eRegisterDevice\x12#.w17.contrib.auth.RegisterDeviceReq\x1a$.w17.contrib.auth.RegisterDeviceResp\"\xd4\x05\xf2\xf3\x18\xcf\x05\n" +
-	"\xcc\x05\n" +
+	"\x0eRegisterDevice\x12#.w17.contrib.auth.RegisterDeviceReq\x1a$.w17.contrib.auth.RegisterDeviceResp\"\xd4\x05\xf2\xf3\x18\xcf\x05B\xcc\x05\n" +
 	"\x04main\x12\xc3\x05UPSERT INTO @module.Device SET user_id = :user_id, thumbprint = :thumbprint, label = :label, ip = :ip, api_key = :api_key ON CONFLICT (user_id, thumbprint) DO UPDATE SET last_seen_at = NOW(), label = :label, ip = :ip RETURNING id AS device.id,           user_id AS device.user_id,           thumbprint AS device.thumbprint,           label AS device.label,           ip AS device.ip,           trusted_at AS device.trusted_at,           last_seen_at AS device.last_seen_at,           created_at AS device.created_at,           revoked_at AS device.revoked_at,           api_key AS device.api_key,           sign_in_failures AS device.sign_in_failures,           sign_in_window_at AS device.sign_in_window_at\x12\xf5\x02\n" +
-	"\x11RecordSignInEvent\x12&.w17.contrib.auth.RecordSignInEventReq\x1a'.w17.contrib.auth.RecordSignInEventResp\"\x8e\x02\xf2\xf3\x18\x89\x02\n" +
-	"\x86\x02\n" +
+	"\x11RecordSignInEvent\x12&.w17.contrib.auth.RecordSignInEventReq\x1a'.w17.contrib.auth.RecordSignInEventResp\"\x8e\x02\xf2\xf3\x18\x89\x02B\x86\x02\n" +
 	"\x04main\x12\xfd\x01INSERT INTO @module.SignInEvent SET user_id = :user_id, address = :address, device_id = :device_id, thumbprint = :thumbprint, ip = :ip, user_agent = :user_agent, method = :method, outcome = :outcome, public_computer = :public_computer RETURNING id AS id\x12\x80\x03\n" +
-	"\vTrustDevice\x12 .w17.contrib.auth.TrustDeviceReq\x1a!.w17.contrib.auth.TrustDeviceResp\"\xab\x02\xf2\xf3\x18\xa6\x02\n" +
-	"\xa3\x02\n" +
+	"\vTrustDevice\x12 .w17.contrib.auth.TrustDeviceReq\x1a!.w17.contrib.auth.TrustDeviceResp\"\xab\x02\xf2\xf3\x18\xa6\x02B\xa3\x02\n" +
 	"\x04main\x12\x9a\x02UPDATE @module.Device SET trusted_at = NOW(), last_seen_at = NOW() WHERE id = :device_id AND user_id = :user_id AND revoked_at IS NULL AND NOT EXISTS (SELECT u.id FROM @module.User u WHERE u.id = :user_id AND u.device_trust_revoked_at > :not_revoked_after) RETURNING id AS device_id\x12\xab\x04\n" +
-	"\x12RevokeDeviceTokens\x12'.w17.contrib.auth.RevokeDeviceTokensReq\x1a(.w17.contrib.auth.RevokeDeviceTokensResp\"\xc1\x03\xf2\xf3\x18\xbc\x03\n" +
-	"\x86\x02\n" +
-	"\bapproved\x12\xf9\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoked_by = :revoked_by, revoke_reason = 5 WHERE user_id = :user_id AND approved_by_device_id = :device_id AND id <> :keep_token_id AND revoked_at IS NULL AND ?feature(api_token) token_type IN (1, 3)\n" +
-	"\xb0\x01\n" +
+	"\x12RevokeDeviceTokens\x12'.w17.contrib.auth.RevokeDeviceTokensReq\x1a(.w17.contrib.auth.RevokeDeviceTokensResp\"\xc1\x03\xf2\xf3\x18\xbc\x03B\x86\x02\n" +
+	"\bapproved\x12\xf9\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoked_by = :revoked_by, revoke_reason = 5 WHERE user_id = :user_id AND approved_by_device_id = :device_id AND id <> :keep_token_id AND revoked_at IS NULL AND ?feature(api_token) token_type IN (1, 3)B\xb0\x01\n" +
 	"\x04main\x12\xa7\x01UPDATE @module.UserToken SET revoked_at = NOW(), revoked_by = :revoked_by, revoke_reason = 5 WHERE user_id = :user_id AND device_id = :device_id AND revoked_at IS NULL\x12\x82\x02\n" +
-	"\x11MarkDeviceRevoked\x12&.w17.contrib.auth.MarkDeviceRevokedReq\x1a'.w17.contrib.auth.MarkDeviceRevokedResp\"\x9b\x01\xf2\xf3\x18\x96\x01\n" +
-	"\x93\x01\n" +
+	"\x11MarkDeviceRevoked\x12&.w17.contrib.auth.MarkDeviceRevokedReq\x1a'.w17.contrib.auth.MarkDeviceRevokedResp\"\x9b\x01\xf2\xf3\x18\x96\x01B\x93\x01\n" +
 	"\x04main\x12\x8a\x01UPDATE @module.Device SET revoked_at = NOW() WHERE id = :device_id AND user_id = :user_id AND revoked_at IS NULL RETURNING id AS device_id\x12\xa5\a\n" +
 	"\n" +
 	"CreateRole\x12\x1f.w17.contrib.auth.CreateRoleReq\x1a .w17.contrib.auth.CreateRoleResp\"\xd3\x06\x9a\xbd\x18s\n" +
@@ -3051,29 +2804,23 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"\x04name\x12\x13$response.role.name\n" +
 	"'\n" +
 	"\n" +
-	"created_at\x12\x19$response.role.created_at\xf2\xf3\x18\xcf\x05\n" +
-	"\xcc\x05\n" +
+	"created_at\x12\x19$response.role.created_at\xf2\xf3\x18\xcf\x05B\xcc\x05\n" +
 	"\x04main\x12\xc3\x05INSERT INTO @module.Role SET name = :name, description = :description RETURNING id AS role.id,           name AS role.name,           description AS role.description,           created_at AS role.created_at,           ?feature(api_token) token_type AS role.token_type,           all_permissions AS role.all_permissions,           assign_first_user AS role.assign_first_user,           assign_default AS role.assign_default,           preset_key AS role.preset_key,           display_name AS role.display_name,           ?feature(org_membership) org_scoped AS role.org_scoped,           deleted_at AS role.deleted_at,           ended_key AS role.ended_key,           ?feature(org_roles) org_id AS role.org_id\x8a\xf5\x18\x04rbac\x12\x9f\x02\n" +
 	"\n" +
 	"UpdateRole\x12\x1f.w17.contrib.auth.UpdateRoleReq\x1a .w17.contrib.auth.UpdateRoleResp\"\xcd\x01\x9a\xbd\x18-\n" +
 	"\vRoleUpdated\x12\x1e\n" +
 	"\x1c\n" +
-	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\x8f\x01\n" +
-	"\x8c\x01\n" +
+	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\x8f\x01B\x8c\x01\n" +
 	"\x04main\x12\x83\x01UPDATE @module.Role SET name = :name, description = :description WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS role_id\x8a\xf5\x18\x04rbac\x12\xaf\b\n" +
 	"\n" +
 	"DeleteRole\x12\x1f.w17.contrib.auth.DeleteRoleReq\x1a .w17.contrib.auth.DeleteRoleResp\"\xdd\a\x9a\xbd\x18-\n" +
 	"\vRoleDeleted\x12\x1e\n" +
 	"\x1c\n" +
-	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\x9f\a\n" +
-	"[\n" +
-	"\x04lock\x12SUPDATE @module.Role SET id = id WHERE all_permissions = TRUE AND deleted_at IS NULL\n" +
-	"\xbd\x04\n" +
+	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\x9f\aB[\n" +
+	"\x04lock\x12SUPDATE @module.Role SET id = id WHERE all_permissions = TRUE AND deleted_at IS NULLB\xbd\x04\n" +
 	"\n" +
-	"last_admin\x12\xa5\x03SELECT h.id AS id FROM @module.UserRole h JOIN @module.Role r ON r.id = h.role_id WHERE h.role_id = :role_id AND h.revoked_at IS NULL AND r.all_permissions = TRUE AND r.deleted_at IS NULL AND NOT EXISTS (SELECT o.id FROM @module.UserRole o JOIN @module.Role w ON w.id = o.role_id WHERE o.user_id = h.user_id AND o.role_id <> :role_id AND o.revoked_at IS NULL AND w.all_permissions = TRUE AND w.deleted_at IS NULL) LIMIT 1\"\x86\x01\b\x01\x12\x0fLAST_ADMIN_ROLE\x1aqSomeone holds no other administrator role than this one. Give them another administrator role before retiring it.\n" +
-	"x\n" +
-	"\x06grants\x12nUPDATE @module.UserRole SET revoked_at = NOW(), ended_key = id WHERE role_id = :role_id AND revoked_at IS NULL\n" +
-	"\x85\x01\n" +
+	"last_admin\x12\xa5\x03SELECT h.id AS id FROM @module.UserRole h JOIN @module.Role r ON r.id = h.role_id WHERE h.role_id = :role_id AND h.revoked_at IS NULL AND r.all_permissions = TRUE AND r.deleted_at IS NULL AND NOT EXISTS (SELECT o.id FROM @module.UserRole o JOIN @module.Role w ON w.id = o.role_id WHERE o.user_id = h.user_id AND o.role_id <> :role_id AND o.revoked_at IS NULL AND w.all_permissions = TRUE AND w.deleted_at IS NULL) LIMIT 1\"\x86\x01\b\x01\x12\x0fLAST_ADMIN_ROLE\x1aqSomeone holds no other administrator role than this one. Give them another administrator role before retiring it.Bx\n" +
+	"\x06grants\x12nUPDATE @module.UserRole SET revoked_at = NOW(), ended_key = id WHERE role_id = :role_id AND revoked_at IS NULLB\x85\x01\n" +
 	"\x04main\x12}UPDATE @module.Role SET deleted_at = NOW(), ended_key = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS role_id\x8a\xf5\x18\x04rbac\x12\xbc\a\n" +
 	"\x10AssignRoleToUser\x12%.w17.contrib.auth.AssignRoleToUserReq\x1a&.w17.contrib.auth.AssignRoleToUserResp\"\xd8\x06\x9a\xbd\x18\xbc\x01\n" +
 	"\x10UserRoleAssigned\x12\xa7\x01\n" +
@@ -3084,18 +2831,15 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"&\n" +
 	"\arole_id\x12\x1b$response.user_role.role_id\n" +
 	"-\n" +
-	"\vassigned_at\x12\x1e$response.user_role.created_at\xf2\xf3\x18\x8a\x05\n" +
-	"\xa7\x01\n" +
-	"\x04role\x12]UPDATE @module.Role SET id = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS id\x1a@\b\x01\x12\x0eROLE_NOT_FOUND\x1a,That role does not exist, or it was deleted.\n" +
-	"\xdd\x03\n" +
+	"\vassigned_at\x12\x1e$response.user_role.created_at\xf2\xf3\x18\x8a\x05B\xa7\x01\n" +
+	"\x04role\x12]UPDATE @module.Role SET id = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS id\x1a@\b\x01\x12\x0eROLE_NOT_FOUND\x1a,That role does not exist, or it was deleted.B\xdd\x03\n" +
 	"\x04main\x12\xd4\x03INSERT INTO @module.UserRole SET user_id = :user_id, role_id = :role.id, ?feature(org_membership) org_id = :org_id RETURNING id AS user_role.id,           user_id AS user_role.user_id,           role_id AS user_role.role_id,           ?feature(org_membership) org_id AS user_role.org_id,           created_at AS user_role.created_at,           revoked_at AS user_role.revoked_at,           revoked_by AS user_role.revoked_by,           ended_key AS user_role.ended_key\x8a\xf5\x18\x04rbac\x12\xf2\x03\n" +
 	"\x12RevokeRoleFromUser\x12'.w17.contrib.auth.RevokeRoleFromUserReq\x1a(.w17.contrib.auth.RevokeRoleFromUserResp\"\x88\x03\x9a\xbd\x18O\n" +
 	"\x0fUserRoleRevoked\x12<\n" +
 	"\x1c\n" +
 	"\auser_id\x12\x11$response.user_id\n" +
 	"\x1c\n" +
-	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\xa8\x02\n" +
-	"\xa5\x02\n" +
+	"\arole_id\x12\x11$response.role_id\xf2\xf3\x18\xa8\x02B\xa5\x02\n" +
 	"\x04main\x12\x9c\x02UPDATE @module.UserRole SET revoked_at = NOW(), revoked_by = :revoked_by, ended_key = id WHERE user_id = :user_id AND role_id = :role_id AND ?feature(org_membership) org_id IS NOT DISTINCT FROM :org_id AND revoked_at IS NULL RETURNING user_id, role_id, ?feature(org_membership) org_id\x8a\xf5\x18\x04rbac\x12\xe6\n" +
 	"\n" +
 	"\x13AddPermissionToRole\x12(.w17.contrib.auth.AddPermissionToRoleReq\x1a).w17.contrib.auth.AddPermissionToRoleResp\"\xf9\t\x9a\xbd\x18\xe6\x01\n" +
@@ -3107,33 +2851,24 @@ const file_mutations_auth_mutation_proto_rawDesc = "" +
 	"8\n" +
 	"\rpermission_id\x12'$response.role_permission.permission_id\n" +
 	"0\n" +
-	"\badded_at\x12$$response.role_permission.created_at\xf2\xf3\x18\x81\b\n" +
-	"\xa7\x01\n" +
-	"\x04role\x12]UPDATE @module.Role SET id = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS id\x1a@\b\x01\x12\x0eROLE_NOT_FOUND\x1a,That role does not exist, or it was deleted.\n" +
-	"\xe4\x01\n" +
-	"\agranted\x12\x8d\x01SELECT rp.id AS id FROM @module.RolePermission rp WHERE rp.role_id = :role.id AND rp.permission_id = :permission_id AND rp.removed_at IS NULL\"I\b\x02\x12\x1aPERMISSION_ALREADY_GRANTED\x1a)The role already carries that permission.\n" +
-	"\x89\x01\n" +
-	"\x03log\x12\x81\x01INSERT INTO @module.RolePermissionChange SET role_id = :role.id, permission_id = :permission_id, kind = 1, changed_by = :added_by\n" +
-	"\xe1\x03\n" +
+	"\badded_at\x12$$response.role_permission.created_at\xf2\xf3\x18\x81\bB\xa7\x01\n" +
+	"\x04role\x12]UPDATE @module.Role SET id = id WHERE id = :role_id AND deleted_at IS NULL RETURNING id AS id\x1a@\b\x01\x12\x0eROLE_NOT_FOUND\x1a,That role does not exist, or it was deleted.B\xe4\x01\n" +
+	"\agranted\x12\x8d\x01SELECT rp.id AS id FROM @module.RolePermission rp WHERE rp.role_id = :role.id AND rp.permission_id = :permission_id AND rp.removed_at IS NULL\"I\b\x02\x12\x1aPERMISSION_ALREADY_GRANTED\x1a)The role already carries that permission.B\x89\x01\n" +
+	"\x03log\x12\x81\x01INSERT INTO @module.RolePermissionChange SET role_id = :role.id, permission_id = :permission_id, kind = 1, changed_by = :added_byB\xe1\x03\n" +
 	"\x04main\x12\xd8\x03UPSERT INTO @module.RolePermission SET role_id = :role.id, permission_id = :permission_id ON CONFLICT (role_id, permission_id) DO UPDATE SET removed_at = NULL, removed_by = NULL RETURNING id AS role_permission.id,           role_id AS role_permission.role_id,           permission_id AS role_permission.permission_id,           created_at AS role_permission.created_at,           removed_at AS role_permission.removed_at,           removed_by AS role_permission.removed_by\x8a\xf5\x18\x04rbac\x12\xca\x04\n" +
 	"\x18RemovePermissionFromRole\x12-.w17.contrib.auth.RemovePermissionFromRoleReq\x1a..w17.contrib.auth.RemovePermissionFromRoleResp\"\xce\x03\x9a\xbd\x18a\n" +
 	"\x15RolePermissionRemoved\x12H\n" +
 	"\x1c\n" +
 	"\arole_id\x12\x11$response.role_id\n" +
 	"(\n" +
-	"\rpermission_id\x12\x17$response.permission_id\xf2\xf3\x18\xdc\x02\n" +
-	"\x8b\x01\n" +
-	"\x03log\x12\x83\x01INSERT INTO @module.RolePermissionChange SET role_id = :role_id, permission_id = :permission_id, kind = 2, changed_by = :removed_by\n" +
-	"\xcb\x01\n" +
+	"\rpermission_id\x12\x17$response.permission_id\xf2\xf3\x18\xdc\x02B\x8b\x01\n" +
+	"\x03log\x12\x83\x01INSERT INTO @module.RolePermissionChange SET role_id = :role_id, permission_id = :permission_id, kind = 2, changed_by = :removed_byB\xcb\x01\n" +
 	"\x04main\x12\xc2\x01UPDATE @module.RolePermission SET removed_at = NOW(), removed_by = :removed_by WHERE role_id = :role_id AND permission_id = :permission_id AND removed_at IS NULL RETURNING role_id, permission_id\x8a\xf5\x18\x04rbac\x12\xd9\x01\n" +
-	"\x12UpdateUserPassword\x12'.w17.contrib.auth.UpdateUserPasswordReq\x1a(.w17.contrib.auth.UpdateUserPasswordResp\"p\xf2\xf3\x18l\n" +
-	"j\n" +
+	"\x12UpdateUserPassword\x12'.w17.contrib.auth.UpdateUserPasswordReq\x1a(.w17.contrib.auth.UpdateUserPasswordResp\"p\xf2\xf3\x18lBj\n" +
 	"\x04main\x12bUPDATE @module.User SET password_hash = :password_hash WHERE id = :user_id RETURNING id AS user_id\x12\xff\x01\n" +
-	"\x12RehashUserPassword\x12'.w17.contrib.auth.RehashUserPasswordReq\x1a(.w17.contrib.auth.RehashUserPasswordResp\"\x95\x01\xf2\xf3\x18\x90\x01\n" +
-	"\x8d\x01\n" +
+	"\x12RehashUserPassword\x12'.w17.contrib.auth.RehashUserPasswordReq\x1a(.w17.contrib.auth.RehashUserPasswordResp\"\x95\x01\xf2\xf3\x18\x90\x01B\x8d\x01\n" +
 	"\x04main\x12\x84\x01UPDATE @module.User SET password_hash = :password_hash WHERE id = :user_id AND password_hash = :current_hash RETURNING id AS user_id\x12\xe7\x01\n" +
-	"\x13ClaimBootstrapAdmin\x12(.w17.contrib.auth.ClaimBootstrapAdminReq\x1a).w17.contrib.auth.ClaimBootstrapAdminResp\"{\xf2\xf3\x18o\n" +
-	"m\n" +
+	"\x13ClaimBootstrapAdmin\x12(.w17.contrib.auth.ClaimBootstrapAdminReq\x1a).w17.contrib.auth.ClaimBootstrapAdminResp\"{\xf2\xf3\x18oBm\n" +
 	"\x04main\x12eUPSERT INTO @module.BootstrapClaim SET slot = :slot, user_id = :user_id ON CONFLICT (slot) DO NOTHING\x8a\xf5\x18\x04rbacB\xbe\x01\n" +
 	"\x14com.w17.contrib.authB\x11AuthMutationProtoP\x01Z1github.com/wandering-compiler/plugins/auth/gen/pb\xa2\x02\x03WCA\xaa\x02\x10W17.Contrib.Auth\xca\x02\x10W17\\Contrib\\Auth\xe2\x02\x1cW17\\Contrib\\Auth\\GPBMetadata\xea\x02\x12W17::Contrib::Authb\x06proto3"
 
@@ -3149,137 +2884,129 @@ func file_mutations_auth_mutation_proto_rawDescGZIP() []byte {
 	return file_mutations_auth_mutation_proto_rawDescData
 }
 
-var file_mutations_auth_mutation_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
+var file_mutations_auth_mutation_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
 var file_mutations_auth_mutation_proto_goTypes = []any{
-	(*SetUserEmailKeyReq)(nil),           // 0: w17.contrib.auth.SetUserEmailKeyReq
-	(*SetUserEmailKeyResp)(nil),          // 1: w17.contrib.auth.SetUserEmailKeyResp
-	(*MoveUserEmailKeyReq)(nil),          // 2: w17.contrib.auth.MoveUserEmailKeyReq
-	(*MoveUserEmailKeyResp)(nil),         // 3: w17.contrib.auth.MoveUserEmailKeyResp
-	(*CreateUserReq)(nil),                // 4: w17.contrib.auth.CreateUserReq
-	(*CreateUserResp)(nil),               // 5: w17.contrib.auth.CreateUserResp
-	(*IssueTokenReq)(nil),                // 6: w17.contrib.auth.IssueTokenReq
-	(*IssueTokenResp)(nil),               // 7: w17.contrib.auth.IssueTokenResp
-	(*RevokeTokenReq)(nil),               // 8: w17.contrib.auth.RevokeTokenReq
-	(*UpgradeTokenHashReq)(nil),          // 9: w17.contrib.auth.UpgradeTokenHashReq
-	(*UpgradeTokenHashResp)(nil),         // 10: w17.contrib.auth.UpgradeTokenHashResp
-	(*RevokeTokenResp)(nil),              // 11: w17.contrib.auth.RevokeTokenResp
-	(*RevokeSessionTokenReq)(nil),        // 12: w17.contrib.auth.RevokeSessionTokenReq
-	(*RevokeSessionTokenResp)(nil),       // 13: w17.contrib.auth.RevokeSessionTokenResp
-	(*UpdateUserPasswordReq)(nil),        // 14: w17.contrib.auth.UpdateUserPasswordReq
-	(*UpdateUserPasswordResp)(nil),       // 15: w17.contrib.auth.UpdateUserPasswordResp
-	(*RehashUserPasswordReq)(nil),        // 16: w17.contrib.auth.RehashUserPasswordReq
-	(*RehashUserPasswordResp)(nil),       // 17: w17.contrib.auth.RehashUserPasswordResp
-	(*RegisterDeviceReq)(nil),            // 18: w17.contrib.auth.RegisterDeviceReq
-	(*RegisterDeviceResp)(nil),           // 19: w17.contrib.auth.RegisterDeviceResp
-	(*CountSignInAttemptReq)(nil),        // 20: w17.contrib.auth.CountSignInAttemptReq
-	(*CountSignInAttemptResp)(nil),       // 21: w17.contrib.auth.CountSignInAttemptResp
-	(*CountDeviceSignInAttemptReq)(nil),  // 22: w17.contrib.auth.CountDeviceSignInAttemptReq
-	(*CountDeviceSignInAttemptResp)(nil), // 23: w17.contrib.auth.CountDeviceSignInAttemptResp
-	(*ResetSignInAttemptsReq)(nil),       // 24: w17.contrib.auth.ResetSignInAttemptsReq
-	(*ResetSignInAttemptsResp)(nil),      // 25: w17.contrib.auth.ResetSignInAttemptsResp
-	(*RecordSignInEventReq)(nil),         // 26: w17.contrib.auth.RecordSignInEventReq
-	(*RecordSignInEventResp)(nil),        // 27: w17.contrib.auth.RecordSignInEventResp
-	(*TrustDeviceReq)(nil),               // 28: w17.contrib.auth.TrustDeviceReq
-	(*TrustDeviceResp)(nil),              // 29: w17.contrib.auth.TrustDeviceResp
-	(*RevokeDeviceTokensReq)(nil),        // 30: w17.contrib.auth.RevokeDeviceTokensReq
-	(*RevokeDeviceTokensResp)(nil),       // 31: w17.contrib.auth.RevokeDeviceTokensResp
-	(*MarkDeviceRevokedReq)(nil),         // 32: w17.contrib.auth.MarkDeviceRevokedReq
-	(*MarkDeviceRevokedResp)(nil),        // 33: w17.contrib.auth.MarkDeviceRevokedResp
-	(*CreateRoleReq)(nil),                // 34: w17.contrib.auth.CreateRoleReq
-	(*CreateRoleResp)(nil),               // 35: w17.contrib.auth.CreateRoleResp
-	(*DeleteRoleReq)(nil),                // 36: w17.contrib.auth.DeleteRoleReq
-	(*DeleteRoleResp)(nil),               // 37: w17.contrib.auth.DeleteRoleResp
-	(*UpdateRoleReq)(nil),                // 38: w17.contrib.auth.UpdateRoleReq
-	(*UpdateRoleResp)(nil),               // 39: w17.contrib.auth.UpdateRoleResp
-	(*AssignRoleToUserReq)(nil),          // 40: w17.contrib.auth.AssignRoleToUserReq
-	(*AssignRoleToUserResp)(nil),         // 41: w17.contrib.auth.AssignRoleToUserResp
-	(*RevokeRoleFromUserReq)(nil),        // 42: w17.contrib.auth.RevokeRoleFromUserReq
-	(*RevokeRoleFromUserResp)(nil),       // 43: w17.contrib.auth.RevokeRoleFromUserResp
-	(*AddPermissionToRoleReq)(nil),       // 44: w17.contrib.auth.AddPermissionToRoleReq
-	(*AddPermissionToRoleResp)(nil),      // 45: w17.contrib.auth.AddPermissionToRoleResp
-	(*RemovePermissionFromRoleReq)(nil),  // 46: w17.contrib.auth.RemovePermissionFromRoleReq
-	(*RemovePermissionFromRoleResp)(nil), // 47: w17.contrib.auth.RemovePermissionFromRoleResp
-	(*ClaimBootstrapAdminReq)(nil),       // 48: w17.contrib.auth.ClaimBootstrapAdminReq
-	(*ClaimBootstrapAdminResp)(nil),      // 49: w17.contrib.auth.ClaimBootstrapAdminResp
-	(*User)(nil),                         // 50: w17.contrib.auth.User
-	(*timestamppb.Timestamp)(nil),        // 51: google.protobuf.Timestamp
-	(*UserToken)(nil),                    // 52: w17.contrib.auth.UserToken
-	(TokenType)(0),                       // 53: w17.contrib.auth.TokenType
-	(*Device)(nil),                       // 54: w17.contrib.auth.Device
-	(SignInMethod)(0),                    // 55: w17.contrib.auth.SignInMethod
-	(SignInOutcome)(0),                   // 56: w17.contrib.auth.SignInOutcome
-	(*Role)(nil),                         // 57: w17.contrib.auth.Role
-	(*UserRole)(nil),                     // 58: w17.contrib.auth.UserRole
-	(*RolePermission)(nil),               // 59: w17.contrib.auth.RolePermission
+	(*CreateUserReq)(nil),                // 0: w17.contrib.auth.CreateUserReq
+	(*CreateUserResp)(nil),               // 1: w17.contrib.auth.CreateUserResp
+	(*IssueTokenReq)(nil),                // 2: w17.contrib.auth.IssueTokenReq
+	(*IssueTokenResp)(nil),               // 3: w17.contrib.auth.IssueTokenResp
+	(*RevokeTokenReq)(nil),               // 4: w17.contrib.auth.RevokeTokenReq
+	(*UpgradeTokenHashReq)(nil),          // 5: w17.contrib.auth.UpgradeTokenHashReq
+	(*UpgradeTokenHashResp)(nil),         // 6: w17.contrib.auth.UpgradeTokenHashResp
+	(*RevokeTokenResp)(nil),              // 7: w17.contrib.auth.RevokeTokenResp
+	(*RevokeSessionTokenReq)(nil),        // 8: w17.contrib.auth.RevokeSessionTokenReq
+	(*RevokeSessionTokenResp)(nil),       // 9: w17.contrib.auth.RevokeSessionTokenResp
+	(*UpdateUserPasswordReq)(nil),        // 10: w17.contrib.auth.UpdateUserPasswordReq
+	(*UpdateUserPasswordResp)(nil),       // 11: w17.contrib.auth.UpdateUserPasswordResp
+	(*RehashUserPasswordReq)(nil),        // 12: w17.contrib.auth.RehashUserPasswordReq
+	(*RehashUserPasswordResp)(nil),       // 13: w17.contrib.auth.RehashUserPasswordResp
+	(*RegisterDeviceReq)(nil),            // 14: w17.contrib.auth.RegisterDeviceReq
+	(*RegisterDeviceResp)(nil),           // 15: w17.contrib.auth.RegisterDeviceResp
+	(*CountSignInAttemptReq)(nil),        // 16: w17.contrib.auth.CountSignInAttemptReq
+	(*CountSignInAttemptResp)(nil),       // 17: w17.contrib.auth.CountSignInAttemptResp
+	(*CountDeviceSignInAttemptReq)(nil),  // 18: w17.contrib.auth.CountDeviceSignInAttemptReq
+	(*CountDeviceSignInAttemptResp)(nil), // 19: w17.contrib.auth.CountDeviceSignInAttemptResp
+	(*ResetSignInAttemptsReq)(nil),       // 20: w17.contrib.auth.ResetSignInAttemptsReq
+	(*ResetSignInAttemptsResp)(nil),      // 21: w17.contrib.auth.ResetSignInAttemptsResp
+	(*RecordSignInEventReq)(nil),         // 22: w17.contrib.auth.RecordSignInEventReq
+	(*RecordSignInEventResp)(nil),        // 23: w17.contrib.auth.RecordSignInEventResp
+	(*TrustDeviceReq)(nil),               // 24: w17.contrib.auth.TrustDeviceReq
+	(*TrustDeviceResp)(nil),              // 25: w17.contrib.auth.TrustDeviceResp
+	(*RevokeDeviceTokensReq)(nil),        // 26: w17.contrib.auth.RevokeDeviceTokensReq
+	(*RevokeDeviceTokensResp)(nil),       // 27: w17.contrib.auth.RevokeDeviceTokensResp
+	(*MarkDeviceRevokedReq)(nil),         // 28: w17.contrib.auth.MarkDeviceRevokedReq
+	(*MarkDeviceRevokedResp)(nil),        // 29: w17.contrib.auth.MarkDeviceRevokedResp
+	(*CreateRoleReq)(nil),                // 30: w17.contrib.auth.CreateRoleReq
+	(*CreateRoleResp)(nil),               // 31: w17.contrib.auth.CreateRoleResp
+	(*DeleteRoleReq)(nil),                // 32: w17.contrib.auth.DeleteRoleReq
+	(*DeleteRoleResp)(nil),               // 33: w17.contrib.auth.DeleteRoleResp
+	(*UpdateRoleReq)(nil),                // 34: w17.contrib.auth.UpdateRoleReq
+	(*UpdateRoleResp)(nil),               // 35: w17.contrib.auth.UpdateRoleResp
+	(*AssignRoleToUserReq)(nil),          // 36: w17.contrib.auth.AssignRoleToUserReq
+	(*AssignRoleToUserResp)(nil),         // 37: w17.contrib.auth.AssignRoleToUserResp
+	(*RevokeRoleFromUserReq)(nil),        // 38: w17.contrib.auth.RevokeRoleFromUserReq
+	(*RevokeRoleFromUserResp)(nil),       // 39: w17.contrib.auth.RevokeRoleFromUserResp
+	(*AddPermissionToRoleReq)(nil),       // 40: w17.contrib.auth.AddPermissionToRoleReq
+	(*AddPermissionToRoleResp)(nil),      // 41: w17.contrib.auth.AddPermissionToRoleResp
+	(*RemovePermissionFromRoleReq)(nil),  // 42: w17.contrib.auth.RemovePermissionFromRoleReq
+	(*RemovePermissionFromRoleResp)(nil), // 43: w17.contrib.auth.RemovePermissionFromRoleResp
+	(*ClaimBootstrapAdminReq)(nil),       // 44: w17.contrib.auth.ClaimBootstrapAdminReq
+	(*ClaimBootstrapAdminResp)(nil),      // 45: w17.contrib.auth.ClaimBootstrapAdminResp
+	(*User)(nil),                         // 46: w17.contrib.auth.User
+	(*timestamppb.Timestamp)(nil),        // 47: google.protobuf.Timestamp
+	(*UserToken)(nil),                    // 48: w17.contrib.auth.UserToken
+	(TokenType)(0),                       // 49: w17.contrib.auth.TokenType
+	(*Device)(nil),                       // 50: w17.contrib.auth.Device
+	(SignInMethod)(0),                    // 51: w17.contrib.auth.SignInMethod
+	(SignInOutcome)(0),                   // 52: w17.contrib.auth.SignInOutcome
+	(*Role)(nil),                         // 53: w17.contrib.auth.Role
+	(*UserRole)(nil),                     // 54: w17.contrib.auth.UserRole
+	(*RolePermission)(nil),               // 55: w17.contrib.auth.RolePermission
 }
 var file_mutations_auth_mutation_proto_depIdxs = []int32{
-	50, // 0: w17.contrib.auth.CreateUserResp.user:type_name -> w17.contrib.auth.User
-	51, // 1: w17.contrib.auth.IssueTokenReq.expires_at:type_name -> google.protobuf.Timestamp
-	52, // 2: w17.contrib.auth.IssueTokenResp.token:type_name -> w17.contrib.auth.UserToken
-	53, // 3: w17.contrib.auth.RevokeSessionTokenReq.token_type:type_name -> w17.contrib.auth.TokenType
-	54, // 4: w17.contrib.auth.RegisterDeviceResp.device:type_name -> w17.contrib.auth.Device
-	51, // 5: w17.contrib.auth.CountSignInAttemptReq.now:type_name -> google.protobuf.Timestamp
-	51, // 6: w17.contrib.auth.CountSignInAttemptReq.cutoff:type_name -> google.protobuf.Timestamp
-	51, // 7: w17.contrib.auth.CountDeviceSignInAttemptReq.now:type_name -> google.protobuf.Timestamp
-	51, // 8: w17.contrib.auth.CountDeviceSignInAttemptReq.cutoff:type_name -> google.protobuf.Timestamp
-	55, // 9: w17.contrib.auth.RecordSignInEventReq.method:type_name -> w17.contrib.auth.SignInMethod
-	56, // 10: w17.contrib.auth.RecordSignInEventReq.outcome:type_name -> w17.contrib.auth.SignInOutcome
-	51, // 11: w17.contrib.auth.TrustDeviceReq.not_revoked_after:type_name -> google.protobuf.Timestamp
-	57, // 12: w17.contrib.auth.CreateRoleResp.role:type_name -> w17.contrib.auth.Role
-	58, // 13: w17.contrib.auth.AssignRoleToUserResp.user_role:type_name -> w17.contrib.auth.UserRole
-	59, // 14: w17.contrib.auth.AddPermissionToRoleResp.role_permission:type_name -> w17.contrib.auth.RolePermission
-	4,  // 15: w17.contrib.auth.AuthMutation.CreateUser:input_type -> w17.contrib.auth.CreateUserReq
-	0,  // 16: w17.contrib.auth.AuthMutation.SetUserEmailKey:input_type -> w17.contrib.auth.SetUserEmailKeyReq
-	2,  // 17: w17.contrib.auth.AuthMutation.MoveUserEmailKey:input_type -> w17.contrib.auth.MoveUserEmailKeyReq
-	6,  // 18: w17.contrib.auth.AuthMutation.IssueToken:input_type -> w17.contrib.auth.IssueTokenReq
-	8,  // 19: w17.contrib.auth.AuthMutation.RevokeToken:input_type -> w17.contrib.auth.RevokeTokenReq
-	9,  // 20: w17.contrib.auth.AuthMutation.UpgradeTokenHash:input_type -> w17.contrib.auth.UpgradeTokenHashReq
-	12, // 21: w17.contrib.auth.AuthMutation.RevokeSessionToken:input_type -> w17.contrib.auth.RevokeSessionTokenReq
-	20, // 22: w17.contrib.auth.AuthMutation.CountSignInAttempt:input_type -> w17.contrib.auth.CountSignInAttemptReq
-	22, // 23: w17.contrib.auth.AuthMutation.CountDeviceSignInAttempt:input_type -> w17.contrib.auth.CountDeviceSignInAttemptReq
-	24, // 24: w17.contrib.auth.AuthMutation.ResetSignInAttempts:input_type -> w17.contrib.auth.ResetSignInAttemptsReq
-	18, // 25: w17.contrib.auth.AuthMutation.RegisterDevice:input_type -> w17.contrib.auth.RegisterDeviceReq
-	26, // 26: w17.contrib.auth.AuthMutation.RecordSignInEvent:input_type -> w17.contrib.auth.RecordSignInEventReq
-	28, // 27: w17.contrib.auth.AuthMutation.TrustDevice:input_type -> w17.contrib.auth.TrustDeviceReq
-	30, // 28: w17.contrib.auth.AuthMutation.RevokeDeviceTokens:input_type -> w17.contrib.auth.RevokeDeviceTokensReq
-	32, // 29: w17.contrib.auth.AuthMutation.MarkDeviceRevoked:input_type -> w17.contrib.auth.MarkDeviceRevokedReq
-	34, // 30: w17.contrib.auth.AuthMutation.CreateRole:input_type -> w17.contrib.auth.CreateRoleReq
-	38, // 31: w17.contrib.auth.AuthMutation.UpdateRole:input_type -> w17.contrib.auth.UpdateRoleReq
-	36, // 32: w17.contrib.auth.AuthMutation.DeleteRole:input_type -> w17.contrib.auth.DeleteRoleReq
-	40, // 33: w17.contrib.auth.AuthMutation.AssignRoleToUser:input_type -> w17.contrib.auth.AssignRoleToUserReq
-	42, // 34: w17.contrib.auth.AuthMutation.RevokeRoleFromUser:input_type -> w17.contrib.auth.RevokeRoleFromUserReq
-	44, // 35: w17.contrib.auth.AuthMutation.AddPermissionToRole:input_type -> w17.contrib.auth.AddPermissionToRoleReq
-	46, // 36: w17.contrib.auth.AuthMutation.RemovePermissionFromRole:input_type -> w17.contrib.auth.RemovePermissionFromRoleReq
-	14, // 37: w17.contrib.auth.AuthMutation.UpdateUserPassword:input_type -> w17.contrib.auth.UpdateUserPasswordReq
-	16, // 38: w17.contrib.auth.AuthMutation.RehashUserPassword:input_type -> w17.contrib.auth.RehashUserPasswordReq
-	48, // 39: w17.contrib.auth.AuthMutation.ClaimBootstrapAdmin:input_type -> w17.contrib.auth.ClaimBootstrapAdminReq
-	5,  // 40: w17.contrib.auth.AuthMutation.CreateUser:output_type -> w17.contrib.auth.CreateUserResp
-	1,  // 41: w17.contrib.auth.AuthMutation.SetUserEmailKey:output_type -> w17.contrib.auth.SetUserEmailKeyResp
-	3,  // 42: w17.contrib.auth.AuthMutation.MoveUserEmailKey:output_type -> w17.contrib.auth.MoveUserEmailKeyResp
-	7,  // 43: w17.contrib.auth.AuthMutation.IssueToken:output_type -> w17.contrib.auth.IssueTokenResp
-	11, // 44: w17.contrib.auth.AuthMutation.RevokeToken:output_type -> w17.contrib.auth.RevokeTokenResp
-	10, // 45: w17.contrib.auth.AuthMutation.UpgradeTokenHash:output_type -> w17.contrib.auth.UpgradeTokenHashResp
-	13, // 46: w17.contrib.auth.AuthMutation.RevokeSessionToken:output_type -> w17.contrib.auth.RevokeSessionTokenResp
-	21, // 47: w17.contrib.auth.AuthMutation.CountSignInAttempt:output_type -> w17.contrib.auth.CountSignInAttemptResp
-	23, // 48: w17.contrib.auth.AuthMutation.CountDeviceSignInAttempt:output_type -> w17.contrib.auth.CountDeviceSignInAttemptResp
-	25, // 49: w17.contrib.auth.AuthMutation.ResetSignInAttempts:output_type -> w17.contrib.auth.ResetSignInAttemptsResp
-	19, // 50: w17.contrib.auth.AuthMutation.RegisterDevice:output_type -> w17.contrib.auth.RegisterDeviceResp
-	27, // 51: w17.contrib.auth.AuthMutation.RecordSignInEvent:output_type -> w17.contrib.auth.RecordSignInEventResp
-	29, // 52: w17.contrib.auth.AuthMutation.TrustDevice:output_type -> w17.contrib.auth.TrustDeviceResp
-	31, // 53: w17.contrib.auth.AuthMutation.RevokeDeviceTokens:output_type -> w17.contrib.auth.RevokeDeviceTokensResp
-	33, // 54: w17.contrib.auth.AuthMutation.MarkDeviceRevoked:output_type -> w17.contrib.auth.MarkDeviceRevokedResp
-	35, // 55: w17.contrib.auth.AuthMutation.CreateRole:output_type -> w17.contrib.auth.CreateRoleResp
-	39, // 56: w17.contrib.auth.AuthMutation.UpdateRole:output_type -> w17.contrib.auth.UpdateRoleResp
-	37, // 57: w17.contrib.auth.AuthMutation.DeleteRole:output_type -> w17.contrib.auth.DeleteRoleResp
-	41, // 58: w17.contrib.auth.AuthMutation.AssignRoleToUser:output_type -> w17.contrib.auth.AssignRoleToUserResp
-	43, // 59: w17.contrib.auth.AuthMutation.RevokeRoleFromUser:output_type -> w17.contrib.auth.RevokeRoleFromUserResp
-	45, // 60: w17.contrib.auth.AuthMutation.AddPermissionToRole:output_type -> w17.contrib.auth.AddPermissionToRoleResp
-	47, // 61: w17.contrib.auth.AuthMutation.RemovePermissionFromRole:output_type -> w17.contrib.auth.RemovePermissionFromRoleResp
-	15, // 62: w17.contrib.auth.AuthMutation.UpdateUserPassword:output_type -> w17.contrib.auth.UpdateUserPasswordResp
-	17, // 63: w17.contrib.auth.AuthMutation.RehashUserPassword:output_type -> w17.contrib.auth.RehashUserPasswordResp
-	49, // 64: w17.contrib.auth.AuthMutation.ClaimBootstrapAdmin:output_type -> w17.contrib.auth.ClaimBootstrapAdminResp
-	40, // [40:65] is the sub-list for method output_type
-	15, // [15:40] is the sub-list for method input_type
+	46, // 0: w17.contrib.auth.CreateUserResp.user:type_name -> w17.contrib.auth.User
+	47, // 1: w17.contrib.auth.IssueTokenReq.expires_at:type_name -> google.protobuf.Timestamp
+	48, // 2: w17.contrib.auth.IssueTokenResp.token:type_name -> w17.contrib.auth.UserToken
+	49, // 3: w17.contrib.auth.RevokeSessionTokenReq.token_type:type_name -> w17.contrib.auth.TokenType
+	50, // 4: w17.contrib.auth.RegisterDeviceResp.device:type_name -> w17.contrib.auth.Device
+	47, // 5: w17.contrib.auth.CountSignInAttemptReq.now:type_name -> google.protobuf.Timestamp
+	47, // 6: w17.contrib.auth.CountSignInAttemptReq.cutoff:type_name -> google.protobuf.Timestamp
+	47, // 7: w17.contrib.auth.CountDeviceSignInAttemptReq.now:type_name -> google.protobuf.Timestamp
+	47, // 8: w17.contrib.auth.CountDeviceSignInAttemptReq.cutoff:type_name -> google.protobuf.Timestamp
+	51, // 9: w17.contrib.auth.RecordSignInEventReq.method:type_name -> w17.contrib.auth.SignInMethod
+	52, // 10: w17.contrib.auth.RecordSignInEventReq.outcome:type_name -> w17.contrib.auth.SignInOutcome
+	47, // 11: w17.contrib.auth.TrustDeviceReq.not_revoked_after:type_name -> google.protobuf.Timestamp
+	53, // 12: w17.contrib.auth.CreateRoleResp.role:type_name -> w17.contrib.auth.Role
+	54, // 13: w17.contrib.auth.AssignRoleToUserResp.user_role:type_name -> w17.contrib.auth.UserRole
+	55, // 14: w17.contrib.auth.AddPermissionToRoleResp.role_permission:type_name -> w17.contrib.auth.RolePermission
+	0,  // 15: w17.contrib.auth.AuthMutation.CreateUser:input_type -> w17.contrib.auth.CreateUserReq
+	2,  // 16: w17.contrib.auth.AuthMutation.IssueToken:input_type -> w17.contrib.auth.IssueTokenReq
+	4,  // 17: w17.contrib.auth.AuthMutation.RevokeToken:input_type -> w17.contrib.auth.RevokeTokenReq
+	5,  // 18: w17.contrib.auth.AuthMutation.UpgradeTokenHash:input_type -> w17.contrib.auth.UpgradeTokenHashReq
+	8,  // 19: w17.contrib.auth.AuthMutation.RevokeSessionToken:input_type -> w17.contrib.auth.RevokeSessionTokenReq
+	16, // 20: w17.contrib.auth.AuthMutation.CountSignInAttempt:input_type -> w17.contrib.auth.CountSignInAttemptReq
+	18, // 21: w17.contrib.auth.AuthMutation.CountDeviceSignInAttempt:input_type -> w17.contrib.auth.CountDeviceSignInAttemptReq
+	20, // 22: w17.contrib.auth.AuthMutation.ResetSignInAttempts:input_type -> w17.contrib.auth.ResetSignInAttemptsReq
+	14, // 23: w17.contrib.auth.AuthMutation.RegisterDevice:input_type -> w17.contrib.auth.RegisterDeviceReq
+	22, // 24: w17.contrib.auth.AuthMutation.RecordSignInEvent:input_type -> w17.contrib.auth.RecordSignInEventReq
+	24, // 25: w17.contrib.auth.AuthMutation.TrustDevice:input_type -> w17.contrib.auth.TrustDeviceReq
+	26, // 26: w17.contrib.auth.AuthMutation.RevokeDeviceTokens:input_type -> w17.contrib.auth.RevokeDeviceTokensReq
+	28, // 27: w17.contrib.auth.AuthMutation.MarkDeviceRevoked:input_type -> w17.contrib.auth.MarkDeviceRevokedReq
+	30, // 28: w17.contrib.auth.AuthMutation.CreateRole:input_type -> w17.contrib.auth.CreateRoleReq
+	34, // 29: w17.contrib.auth.AuthMutation.UpdateRole:input_type -> w17.contrib.auth.UpdateRoleReq
+	32, // 30: w17.contrib.auth.AuthMutation.DeleteRole:input_type -> w17.contrib.auth.DeleteRoleReq
+	36, // 31: w17.contrib.auth.AuthMutation.AssignRoleToUser:input_type -> w17.contrib.auth.AssignRoleToUserReq
+	38, // 32: w17.contrib.auth.AuthMutation.RevokeRoleFromUser:input_type -> w17.contrib.auth.RevokeRoleFromUserReq
+	40, // 33: w17.contrib.auth.AuthMutation.AddPermissionToRole:input_type -> w17.contrib.auth.AddPermissionToRoleReq
+	42, // 34: w17.contrib.auth.AuthMutation.RemovePermissionFromRole:input_type -> w17.contrib.auth.RemovePermissionFromRoleReq
+	10, // 35: w17.contrib.auth.AuthMutation.UpdateUserPassword:input_type -> w17.contrib.auth.UpdateUserPasswordReq
+	12, // 36: w17.contrib.auth.AuthMutation.RehashUserPassword:input_type -> w17.contrib.auth.RehashUserPasswordReq
+	44, // 37: w17.contrib.auth.AuthMutation.ClaimBootstrapAdmin:input_type -> w17.contrib.auth.ClaimBootstrapAdminReq
+	1,  // 38: w17.contrib.auth.AuthMutation.CreateUser:output_type -> w17.contrib.auth.CreateUserResp
+	3,  // 39: w17.contrib.auth.AuthMutation.IssueToken:output_type -> w17.contrib.auth.IssueTokenResp
+	7,  // 40: w17.contrib.auth.AuthMutation.RevokeToken:output_type -> w17.contrib.auth.RevokeTokenResp
+	6,  // 41: w17.contrib.auth.AuthMutation.UpgradeTokenHash:output_type -> w17.contrib.auth.UpgradeTokenHashResp
+	9,  // 42: w17.contrib.auth.AuthMutation.RevokeSessionToken:output_type -> w17.contrib.auth.RevokeSessionTokenResp
+	17, // 43: w17.contrib.auth.AuthMutation.CountSignInAttempt:output_type -> w17.contrib.auth.CountSignInAttemptResp
+	19, // 44: w17.contrib.auth.AuthMutation.CountDeviceSignInAttempt:output_type -> w17.contrib.auth.CountDeviceSignInAttemptResp
+	21, // 45: w17.contrib.auth.AuthMutation.ResetSignInAttempts:output_type -> w17.contrib.auth.ResetSignInAttemptsResp
+	15, // 46: w17.contrib.auth.AuthMutation.RegisterDevice:output_type -> w17.contrib.auth.RegisterDeviceResp
+	23, // 47: w17.contrib.auth.AuthMutation.RecordSignInEvent:output_type -> w17.contrib.auth.RecordSignInEventResp
+	25, // 48: w17.contrib.auth.AuthMutation.TrustDevice:output_type -> w17.contrib.auth.TrustDeviceResp
+	27, // 49: w17.contrib.auth.AuthMutation.RevokeDeviceTokens:output_type -> w17.contrib.auth.RevokeDeviceTokensResp
+	29, // 50: w17.contrib.auth.AuthMutation.MarkDeviceRevoked:output_type -> w17.contrib.auth.MarkDeviceRevokedResp
+	31, // 51: w17.contrib.auth.AuthMutation.CreateRole:output_type -> w17.contrib.auth.CreateRoleResp
+	35, // 52: w17.contrib.auth.AuthMutation.UpdateRole:output_type -> w17.contrib.auth.UpdateRoleResp
+	33, // 53: w17.contrib.auth.AuthMutation.DeleteRole:output_type -> w17.contrib.auth.DeleteRoleResp
+	37, // 54: w17.contrib.auth.AuthMutation.AssignRoleToUser:output_type -> w17.contrib.auth.AssignRoleToUserResp
+	39, // 55: w17.contrib.auth.AuthMutation.RevokeRoleFromUser:output_type -> w17.contrib.auth.RevokeRoleFromUserResp
+	41, // 56: w17.contrib.auth.AuthMutation.AddPermissionToRole:output_type -> w17.contrib.auth.AddPermissionToRoleResp
+	43, // 57: w17.contrib.auth.AuthMutation.RemovePermissionFromRole:output_type -> w17.contrib.auth.RemovePermissionFromRoleResp
+	11, // 58: w17.contrib.auth.AuthMutation.UpdateUserPassword:output_type -> w17.contrib.auth.UpdateUserPasswordResp
+	13, // 59: w17.contrib.auth.AuthMutation.RehashUserPassword:output_type -> w17.contrib.auth.RehashUserPasswordResp
+	45, // 60: w17.contrib.auth.AuthMutation.ClaimBootstrapAdmin:output_type -> w17.contrib.auth.ClaimBootstrapAdminResp
+	38, // [38:61] is the sub-list for method output_type
+	15, // [15:38] is the sub-list for method input_type
 	15, // [15:15] is the sub-list for extension type_name
 	15, // [15:15] is the sub-list for extension extendee
 	0,  // [0:15] is the sub-list for field type_name
@@ -3292,14 +3019,14 @@ func file_mutations_auth_mutation_proto_init() {
 	}
 	file_types_models_proto_init()
 	file_events_auth_events_proto_init()
-	file_mutations_auth_mutation_proto_msgTypes[49].OneofWrappers = []any{}
+	file_mutations_auth_mutation_proto_msgTypes[45].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mutations_auth_mutation_proto_rawDesc), len(file_mutations_auth_mutation_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   50,
+			NumMessages:   46,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
@@ -3312,4 +3039,4 @@ func file_mutations_auth_mutation_proto_init() {
 	file_mutations_auth_mutation_proto_depIdxs = nil
 }
 
-// emit-sha256: 1343076053779b96234fa53df96b04cf723c04ae029ebb4b30862ff8a20a702f
+// emit-sha256: f9e2f8a2a0c343cebca5d9569f689d39838d736196e113085e746d9d6b3490b0

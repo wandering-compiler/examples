@@ -129,8 +129,7 @@ const file_queries_audit_sink_query_proto_rawDesc = "" +
 	"\x11ListAuditSinkResp\x12:\n" +
 	"\aentries\x18\x01 \x03(\v2 .w17.contrib.auditsink.AuditSinkR\aentries2\xec\x01\n" +
 	"\x0eAuditSinkQuery\x12\xd9\x01\n" +
-	"\rListAuditSink\x12'.w17.contrib.auditsink.ListAuditSinkReq\x1a(.w17.contrib.auditsink.ListAuditSinkResp\"u\xf2\xf3\x18q\n" +
-	"o\n" +
+	"\rListAuditSink\x12'.w17.contrib.auditsink.ListAuditSinkReq\x1a(.w17.contrib.auditsink.ListAuditSinkResp\"u\xf2\xf3\x18qBo\n" +
 	"\x04main\x12gSELECT a.id, a.subject, a.detail, a.created_at FROM @module.AuditSink a ORDER BY a.id DESC LIMIT :limitB\xe9\x01\n" +
 	"\x19com.w17.contrib.auditsinkB\x13AuditSinkQueryProtoP\x01ZAgithub.com/wandering-compiler/examples/reference/auditsink/gen/pb\xa2\x02\x03WCA\xaa\x02\x15W17.Contrib.Auditsink\xca\x02\x15W17\\Contrib\\Auditsink\xe2\x02!W17\\Contrib\\Auditsink\\GPBMetadata\xea\x02\x17W17::Contrib::Auditsinkb\x06proto3"
 
@@ -188,4 +187,4 @@ func file_queries_audit_sink_query_proto_init() {
 	file_queries_audit_sink_query_proto_depIdxs = nil
 }
 
-// emit-sha256: b91f2de9abfa5772f590dc85b9d50d60f9286003f97f4774fbfa35c4bd4eeae8
+// emit-sha256: 3e906f714964cc55d1148b60835aef513ba1f64c24a0d5a0cb6a97986a7dace9

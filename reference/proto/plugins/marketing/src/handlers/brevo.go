@@ -26,11 +26,8 @@ const sentRetention = 72 * time.Hour
 // brevoTool is the brevo feature: the request consumer and the contact
 // subscriptions over one client.
 type brevoTool struct {
-	client brevoAPI
-	sel    selection
-	// sources is the activation's `sources`: the calls read on the 0.3
-	// system events (SystemEventSources).
-	sources     string
+	client      brevoAPI
+	sel         selection
 	consentAttr string
 	// events: the records go to Brevo as events (brevo_events).
 	events bool
@@ -47,11 +44,6 @@ const (
 	signedUpAttr  = "W17_SIGNED_UP_AT"
 	consentAtAttr = "W17_MARKETING_CONSENT_AT"
 )
-
-// SystemEventSources is the activation's `sources` (eventlog.SourcedConsumer):
-// which calls the bundle's subscriber hands ConsumeMarketing on the 0.3
-// system events. The request stream of an older project ignores it.
-func (t *brevoTool) SystemEventSources() string { return t.sources }
 
 // brevoDate is t as a Brevo date attribute's value.
 func brevoDate(t time.Time) string { return t.UTC().Format("2006-01-02") }
@@ -100,8 +92,7 @@ func setupBrevo(cfg *gen.EnvConfig, registry gen.HandlerRegistry, clients gen.Cl
 			reads[m] = k.Read
 		}
 	}
-	sources := strings.TrimSpace(cfg.Sources)
-	sel, err := newSelection(cfg.Send, cfg.Include, cfg.Exclude, reads, sources != "")
+	sel, err := newSelection(cfg.Send, cfg.Include, cfg.Exclude, reads)
 	if err != nil {
 		return err
 	}
@@ -111,7 +102,7 @@ func setupBrevo(cfg *gen.EnvConfig, registry gen.HandlerRegistry, clients gen.Cl
 	}
 	attributes := gen.FeatureBrevoAttributes && writeActivity != nil
 	events := sendsEvents(gen.FeatureBrevoEvents, attributes)
-	t := &brevoTool{client: client, sel: sel, sources: sources, consentAttr: attr, events: events, attributes: attributes, query: clients.MarketingQuery(), mutation: clients.MarketingMutation()}
+	t := &brevoTool{client: client, sel: sel, consentAttr: attr, events: events, attributes: attributes, query: clients.MarketingQuery(), mutation: clients.MarketingMutation()}
 	// Before anything is subscribed: the attributes the auth events write
 	// exist when the first of them is handled (prepareAttributes).
 	stopAttrs := t.prepareAttributes(fixedAttributesWithin, time.Minute)

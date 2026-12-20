@@ -1,8 +1,0 @@
-# …and so is its `thumb` variant (`<key>~thumb`): deleted with the
-# original, and with the original gone the gateway cannot render it again.
-download:
-    url: ${gc_released.url}
-    variant: thumb
-anonymous: true
-expect_error:
-    code: NOT_FOUND

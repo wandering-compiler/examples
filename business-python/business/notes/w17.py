@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import contextlib
 
-from w17_business import Code, distx, on_commit, paging, user_error
+from w17_business import Status, distx, for_user, on_commit, paging
 
 NOTES = "business_python.notes.board.NotesService"
 EVENTS = "business_python.notes.board.NotesEvents"
@@ -27,12 +27,6 @@ QUERY = "business_python.notes.board.NoteQuery"
 MUTATION = "business_python.notes.board.NoteMutation"
 
 ROLLBACK_PREFIX = "rollback:"
-
-# The sentence CreateNoteInTx refuses a rollback with: a msgid, the English
-# source text. A module-level constant, so the SDK's extractor (run by
-# `w17ctl codegen` on this machine) puts it in w17/languages/notes/*.po, where
-# cs.po translates it; {batch} is filled after translating.
-MSG_ROLLED_BACK = "The note in batch {batch} was written and rolled back, as its title asked."
 
 # The table field ExportNote's file is for, by full proto name: it names the
 # placement (bucket path, sub-bucketing, size cap) and, through it, the
@@ -91,12 +85,8 @@ class NotesService:
             await on_commit(tx_ctx, committed)
             if req.title.startswith(ROLLBACK_PREFIX):
                 # After the write: the rollback is what removes it.
-                # The sentence is translated into the caller's language
-                # (w17-language, from Accept-Language) when the error leaves
-                # the handler; `dev` is the operator's copy for the logs.
-                raise user_error(Code.FAILED_PRECONDITION, "ROLLED_BACK", MSG_ROLLED_BACK,
-                                 params={"batch": req.batch},
-                                 dev="the note was written and rolled back, as its title asked")
+                raise for_user(Status.FAILED_PRECONDITION, "ROLLED_BACK",
+                               "the note was written and rolled back, as its title asked")
             return note
 
         # The transaction opens on the domain's connection, by its lock name.

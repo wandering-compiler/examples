@@ -34,7 +34,7 @@ use pb::business_rs::notes::board::{
 use pb::clients::quotes::{GetQuoteRequest, quotes_api_client::QuotesApiClient};
 use w17_business::{
     BootError, Clients, Code, CompanionChannel, Config, Ctx, Registry, Request, Response,
-    SelfChannel, Status, StorageChannel, distx, files::FileStore, on_commit, paging, user_error,
+    SelfChannel, Status, StorageChannel, distx, files::FileStore, for_user, on_commit, paging,
 };
 
 w17_business::main!(register_business);
@@ -43,13 +43,6 @@ w17_business::main!(register_business);
 const CONNECTION: &str = "notes-postgres";
 
 const ROLLBACK_PREFIX: &str = "rollback:";
-
-// The sentence CreateNoteInTx refuses a rollback with: a msgid, the English
-// source text. A top-level const, so the SDK's extractor (run by `w17ctl
-// codegen` on this machine) puts it in w17/languages/notes/*.po, where cs.po
-// translates it; {batch} is filled after translating.
-const MSG_ROLLED_BACK: &str =
-    "The note in batch {batch} was written and rolled back, as its title asked.";
 
 // The table field ExportNote's file is for, by full proto name: it names the
 // placement (bucket path, sub-bucketing, size cap) and, through it, the
@@ -149,17 +142,12 @@ impl NotesService for Notes {
 
                 if r.title.starts_with(ROLLBACK_PREFIX) {
                     // After the write: the rollback is what removes it.
-                    // The sentence is translated into the caller's language
-                    // (w17-language, from Accept-Language) when the error
-                    // leaves the handler; `dev` is the operator's copy.
-                    return Err(user_error(
+                    return Err(for_user(
                         Code::FailedPrecondition,
                         "ROLLED_BACK",
-                        MSG_ROLLED_BACK,
-                    )
-                    .param("batch", r.batch.as_str())
-                    .dev("the note was written and rolled back, as its title asked")
-                    .into_status());
+                        "the note was written and rolled back, as its title asked",
+                        "",
+                    ));
                 }
                 Ok(note)
             },

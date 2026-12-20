@@ -1,9 +1,0 @@
-# The file GC, part 2 of 4: where the cover to release is served — the URL
-# 0923 downloads it from after its row is gone.
-method: tasks.TaskQuery.GetTaskCover
-pre:
-    - auth/auth.yaml
-input:
-    id: ${released_cover.id}
-expect:
-    image_path: {matcher: regex, pattern: "^/api/v1/tasks/files/task-covers/", capture: released_cover.url}

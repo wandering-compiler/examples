@@ -14,11 +14,6 @@ func init() {
 	redact.Register(map[string]redact.Plan{
 		"w17.contrib.auth.GetUserByEmailReq":                 {},
 		"w17.contrib.auth.GetUserByEmailResp":                {},
-		"w17.contrib.auth.ListUsersWithoutEmailKeyReq":       {},
-		"w17.contrib.auth.UserWithoutEmailKey":               {},
-		"w17.contrib.auth.ListUsersWithoutEmailKeyResp":      {},
-		"w17.contrib.auth.GetUserByEmailKeyReq":              {},
-		"w17.contrib.auth.GetUserByEmailKeyResp":             {},
 		"w17.contrib.auth.GetUserByTokenReq":                 {},
 		"w17.contrib.auth.GetUserByTokenResp":                {},
 		"w17.contrib.auth.GetExpiredTokenReq":                {},
@@ -53,4 +48,4 @@ func init() {
 	})
 }
 
-// emit-sha256: 266b17e8acdf6d3c713a21e6f0bc30826125b34cd167257ec98b7500fa05e100
+// emit-sha256: b44df6a664018f5244c61094489be8f527a3cd15922eaf8251f398ebb6a996c7

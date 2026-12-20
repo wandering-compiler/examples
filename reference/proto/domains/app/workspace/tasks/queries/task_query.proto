@@ -2184,8 +2184,8 @@ message GetTaskUploadResp {
     type: UPLOADED_FILE,
     extensions: ["txt", "md"],
     upload: {
-      store:            "app-uploads",
-      path:             "task-attachments",
+      connection:       "app-uploads",
+      bucket_path:      "/task-attachments",
       expected_objects: 100000,
       max_per_bucket:   100,
       max_size_bytes:   65536
@@ -2195,8 +2195,8 @@ message GetTaskUploadResp {
     type: UPLOADED_FILE,
     extensions: ["txt", "md"],
     upload: {
-      store:            "app-uploads",
-      path:             "task-attachments",
+      connection:       "app-uploads",
+      bucket_path:      "/task-attachments",
       expected_objects: 100000,
       max_per_bucket:   100,
       max_size_bytes:   65536
@@ -2216,8 +2216,8 @@ message GetTaskCoverResp {
       type: UPLOADED_IMAGE,
       extensions: ["png", "jpg", "jpeg"],
       upload: {
-        store:            "app-uploads",
-        path:             "task-covers",
+        connection:       "app-uploads",
+        bucket_path:      "/task-covers",
         expected_objects: 100000,
         max_per_bucket:   100,
         max_size_bytes:   1048576,

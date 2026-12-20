@@ -125,7 +125,7 @@ func (h *AuthServiceHandler) IssueBotToken(ctx context.Context, req *pb.IssueBot
 	attempt.named(bot.GetEmail())
 	if err := signInDisabledGate(bot); err != nil {
 		attempt.outcome = pb.SignInOutcome_SIGN_IN_OUTCOME_ACCOUNT_DISABLED
-		return nil, refusal(ctx, codes.FailedPrecondition, "machine account is disabled; enable it first", CodeBotDisabled, "", MsgBotDisabled, nil)
+		return nil, status.Error(codes.FailedPrecondition, "machine account is disabled; enable it first")
 	}
 	extras, err := h.checkTokenMint(ctx, req)
 	if err != nil {
@@ -333,18 +333,6 @@ func (h *AuthServiceHandler) machineKeyDevice(txCtx context.Context, a *signInAt
 // other machine account, and minted for by any operator who may mint at all.
 var botOrgs *botOrgScope
 
-// kindOfBot checks the kind of membership a new machine account joins with
-// and returns what writes it onto the membership; set by
-// membership_kinds_bot.go (service_account + org_membership +
-// membership_kinds), nil without it — then a membership has no kind.
-var kindOfBot func(ctx context.Context, h *AuthServiceHandler, operatorID, orgID string, req *pb.CreateBotReq) (membershipWrite, error)
-
-// membershipWrite writes onto the membership a new machine account joins with
-// (org_membership's add request). It is opaque here because this file is staged
-// in a realm without organizations too, where that type does not exist: a
-// file staged by service_account alone names nothing org_membership gates.
-type membershipWrite func(membership any)
-
 // errBotOrgScopeMissing is the refusal when a build has organizations but not
 // the code that scopes machine accounts to them — see orgMembershipStaged.
 var errBotOrgScopeMissing = status.Error(codes.Internal,
@@ -364,42 +352,18 @@ type botOrgScope struct {
 	// selected, which every caller refuses.
 	active func(ctx context.Context) (string, error)
 	// enroll makes the new account a member of orgID and grants it roleID
-	// there, inside the caller's transaction. writeKind, when not nil, writes
-	// the membership's kind (membership_kinds) onto the membership it adds.
-	enroll func(txCtx context.Context, h *AuthServiceHandler, userID, roleID, orgID string, writeKind membershipWrite) error
+	// there, inside the caller's transaction.
+	enroll func(txCtx context.Context, h *AuthServiceHandler, userID, roleID, orgID string) error
 	// accounts lists the members of the caller's organization.
 	accounts func(ctx context.Context, h *AuthServiceHandler) ([]*pb.User, error)
 	// isMember reports whether userID is a member of the caller's organization.
 	isMember func(ctx context.Context, h *AuthServiceHandler, userID string) (bool, error)
-	// isMemberOf reports whether userID is a member of orgID.
-	isMemberOf func(ctx context.Context, h *AuthServiceHandler, userID, orgID string) (bool, error)
 	// lock takes orgID's row lock inside the caller's transaction — the one
 	// every change to who holds what in the organization takes first
 	// (withOrgLock) — and answers txCtx marked as under it, as withOrgLock
 	// marks its own: the ceiling re-checked there reads the caller's grants
 	// as they are now (heldNow).
 	lock func(h *AuthServiceHandler, txCtx context.Context, orgID string) (context.Context, error)
-}
-
-// botOrgKey marks a context whose machine-account calls act in a NAMED
-// organization rather than the caller's active one: the admin's realm-wide
-// methods (admin_accounts) set it, having resolved the organization and
-// passed their own gate — an operator acting realm-wide is in no
-// organization. Nothing a request carries can set it.
-type botOrgKey struct{}
-
-// withBotOrg is ctx acting in orgID for the machine-account calls.
-func withBotOrg(ctx context.Context, orgID string) context.Context {
-	return context.WithValue(ctx, botOrgKey{}, orgID)
-}
-
-// botOrgIn is the organization a machine-account call acts in: the named one
-// (withBotOrg), else the caller's active one.
-func botOrgIn(ctx context.Context, orgs *botOrgScope) (string, error) {
-	if orgID, ok := ctx.Value(botOrgKey{}).(string); ok {
-		return orgID, nil
-	}
-	return orgs.active(ctx)
 }
 
 // underBotOrgLock is the start of a machine-account transaction whose
@@ -417,7 +381,7 @@ func (h *AuthServiceHandler) underBotOrgLock(txCtx context.Context) (context.Con
 	if err != nil || orgs == nil || orgs.lock == nil {
 		return txCtx, err
 	}
-	orgID, err := botOrgIn(txCtx, orgs)
+	orgID, err := orgs.active(txCtx)
 	if err != nil {
 		return nil, err
 	}
@@ -427,10 +391,10 @@ func (h *AuthServiceHandler) underBotOrgLock(txCtx context.Context) (context.Con
 // createBotUserTx creates the machine account and its grant — and, where the
 // realm has organizations, its membership. Kept together so one transaction
 // can hold them; this is about all of them or none.
-func (h *AuthServiceHandler) createBotUserTx(txCtx context.Context, email, orgID, roleID string, writeKind membershipWrite) (string, error) {
+func (h *AuthServiceHandler) createBotUserTx(txCtx context.Context, email, orgID, roleID string) (string, error) {
 	// The operator and their device, for BotCreated.
 	operator, _ := callerUserID(txCtx)
-	req := &pb.CreateBotUserReq{Email: email, EmailKey: h.emailKeyFor(email), CreatedBy: operator, Thumbprint: requestThumbprint(txCtx)}
+	req := &pb.CreateBotUserReq{Email: email, CreatedBy: operator, Thumbprint: requestThumbprint(txCtx)}
 	created, err := h.Mutation.CreateBotUser(txCtx, req)
 	if err != nil {
 		return "", err
@@ -441,7 +405,7 @@ func (h *AuthServiceHandler) createBotUserTx(txCtx context.Context, email, orgID
 		return "", err
 	}
 	if orgs != nil {
-		if err := orgs.enroll(txCtx, h, userID, roleID, orgID, writeKind); err != nil {
+		if err := orgs.enroll(txCtx, h, userID, roleID, orgID); err != nil {
 			return "", err
 		}
 		return userID, nil
@@ -507,18 +471,17 @@ var errRoleNotForBots = errors.New("that role belongs to the session realm — a
 // already offers only those, but an endpoint that trusts the list its own UI
 // rendered is trusting the caller: this one takes a role id from the wire.
 func (h *AuthServiceHandler) CreateBot(ctx context.Context, req *pb.CreateBotReq) (*pb.CreateBotResp, error) {
-	operatorID, err := callerUserID(ctx)
-	if err != nil {
+	if _, err := callerUserID(ctx); err != nil {
 		return nil, Unauthenticated(err)
 	}
 	if req.GetEmail() == "" {
-		return nil, refusal(ctx, codes.InvalidArgument, "email is required", CodeBotEmailRequired, "email", MsgBotEmailRequired, nil)
+		return nil, status.Error(codes.InvalidArgument, "email is required")
 	}
 	if err := refuseReservedEmail(ctx, req.GetEmail()); err != nil {
 		return nil, err
 	}
 	if req.GetRoleId() == "" {
-		return nil, refusal(ctx, codes.InvalidArgument, "role_id is required — a bot with no role holds a token that does nothing", CodeBotRoleRequired, "role_id", MsgBotRoleRequired, nil)
+		return nil, status.Error(codes.InvalidArgument, "role_id is required — a bot with no role holds a token that does nothing")
 	}
 
 	allowed, err := h.Query.ListApiRealmRoles(ctx, &pb.ListApiRealmRolesReq{})
@@ -526,7 +489,7 @@ func (h *AuthServiceHandler) CreateBot(ctx context.Context, req *pb.CreateBotReq
 		return nil, err
 	}
 	if !containsRole(allowed.GetRoles(), req.GetRoleId()) {
-		return nil, refusal(ctx, codes.InvalidArgument, errRoleNotForBots.Error(), CodeRoleNotForBots, "role_id", MsgRoleNotForBots, nil)
+		return nil, status.Error(codes.InvalidArgument, errRoleNotForBots.Error())
 	}
 	// Not above the operator. A bot is the sharpest place for this rule: its
 	// token acts with the role's permissions, so a role above the operator's
@@ -548,19 +511,9 @@ func (h *AuthServiceHandler) CreateBot(ctx context.Context, req *pb.CreateBotReq
 	var orgID string
 	if orgs != nil {
 		var orgErr error
-		if orgID, orgErr = botOrgIn(ctx, orgs); orgErr != nil {
-			return nil, refusal(ctx, codes.FailedPrecondition,
-				"select an organization before creating a machine account — its role is granted inside one",
-				CodeOrganizationRequired, "", MsgSelectOrgForBots, nil)
-		}
-	}
-	// The kind of membership it joins with (membership_kinds). Without one, an
-	// audience that admits only some kinds refuses every request the bot
-	// makes, the very surface it was created on included.
-	var writeKind membershipWrite
-	if orgs != nil && kindOfBot != nil {
-		if writeKind, err = kindOfBot(ctx, h, operatorID, orgID, req); err != nil {
-			return nil, err
+		if orgID, orgErr = orgs.active(ctx); orgErr != nil {
+			return nil, status.Error(codes.FailedPrecondition,
+				"select an organization before creating a machine account — its role is granted inside one")
 		}
 	}
 
@@ -591,7 +544,7 @@ func (h *AuthServiceHandler) CreateBot(ctx context.Context, req *pb.CreateBotReq
 	if err == nil {
 		// Normalized as every other account's address, so the unique index
 		// sees one address in one spelling.
-		userID, err = h.createBotUserTx(txCtx, normalizeEmail(req.GetEmail()), orgID, req.GetRoleId(), writeKind)
+		userID, err = h.createBotUserTx(txCtx, normalizeEmail(req.GetEmail()), orgID, req.GetRoleId())
 	}
 	if err != nil {
 		if tx != nil {
@@ -715,12 +668,7 @@ func (h *AuthServiceHandler) operableBot(ctx context.Context, target string) (*p
 		return nil, err
 	}
 	if orgs != nil {
-		var inOrg bool
-		if orgID, named := ctx.Value(botOrgKey{}).(string); named {
-			inOrg, err = orgs.isMemberOf(ctx, h, target, orgID)
-		} else {
-			inOrg, err = orgs.isMember(ctx, h, target)
-		}
+		inOrg, err := orgs.isMember(ctx, h, target)
 		if err != nil {
 			return nil, err
 		}
@@ -728,7 +676,7 @@ func (h *AuthServiceHandler) operableBot(ctx context.Context, target string) (*p
 			// One message for "not a bot", "not here", and "does not exist":
 			// the caller must not learn which, or the refusal becomes a
 			// directory of other companies' accounts.
-			return nil, refusal(ctx, codes.PermissionDenied, errNotABotAccount.Error(), CodeNotABot, "", MsgNotABot, nil)
+			return nil, status.Error(codes.PermissionDenied, errNotABotAccount.Error())
 		}
 	}
 
@@ -738,7 +686,7 @@ func (h *AuthServiceHandler) operableBot(ctx context.Context, target string) (*p
 	if err != nil {
 		if status.Code(err) == codes.NotFound {
 			// Does not exist reads like "not a bot" — see above.
-			return nil, refusal(ctx, codes.PermissionDenied, errNotABotAccount.Error(), CodeNotABot, "", MsgNotABot, nil)
+			return nil, status.Error(codes.PermissionDenied, errNotABotAccount.Error())
 		}
 		return nil, err
 	}
@@ -746,7 +694,7 @@ func (h *AuthServiceHandler) operableBot(ctx context.Context, target string) (*p
 		// The message names the RULE, not the account: a caller must not
 		// learn from the refusal whether the id belongs to a person, a bot it
 		// may not touch, or nothing at all.
-		return nil, refusal(ctx, codes.PermissionDenied, errNotABotAccount.Error(), CodeNotABot, "", MsgNotABot, nil)
+		return nil, status.Error(codes.PermissionDenied, errNotABotAccount.Error())
 	}
 	// Not above the minting operator. A token acts with the bot's roles, so
 	// minting for a bot whose role the operator could not have GRANTED is

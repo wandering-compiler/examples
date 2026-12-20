@@ -1,8 +1,0 @@
-# After the GC run the released cover is gone from the store: its URL
-# answers 404 — the run's summary counting a deletion is not enough, the
-# object itself must be deleted.
-download:
-    url: ${gc_released.url}
-anonymous: true
-expect_error:
-    code: NOT_FOUND

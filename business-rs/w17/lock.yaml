@@ -28,7 +28,6 @@ generated_code:
     stubs: srcgo/gen
 infra: null
 languages:
-    - cs
     - en
 languages_dir: w17/languages
 org_id: 0ad10000-0000-7000-8000-0000000000b1
@@ -40,6 +39,6 @@ sdk_version: v0.2.5
 secrets: null
 signature:
     alg: ed25519/v1
-    body: 9d74565e2422160167983144d675a84349f4c9d69afc453d2e011f3b16296a9912ea2c4e9ce3e6a9488ee63ef1b928ac613433304ee68776c023896735ac560f
-    key_id: ed25519:8615f4d3cb13e7f2
+    body: 55470d119e686d58ec6090a45c2bc842edeefe13c17a78e4b3c4ccc0411c48206c963f8c671a16180f1458dffa269e34eceded9669dbd0d585b57890a9101b01
+    key_id: ed25519:d1f1f31adf965af1
 w17_url: localhost:13444

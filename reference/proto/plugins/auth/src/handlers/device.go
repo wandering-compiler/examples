@@ -9,10 +9,10 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/wandering-compiler/sdk/go/lib/principal"
-	"github.com/wandering-compiler/sdk/go/lib/reqmeta"
 
 	pb "github.com/wandering-compiler/plugins/auth/gen/pb"
 )
@@ -103,7 +103,8 @@ func validThumbprint(s string) bool {
 // calls it FIRST — before a password is hashed, an attempt is counted or a
 // single-use code is spent — so a client that cannot sign burns nothing.
 func mintThumbprint(ctx context.Context) (string, error) {
-	jkt := reqmeta.From(ctx).ProofKey()
+	md, _ := metadata.FromIncomingContext(ctx)
+	jkt := firstMeta(md, dpopJKTKey)
 	if !validThumbprint(jkt) {
 		return "", deviceProofRequired(ctx, true)
 	}
@@ -286,7 +287,8 @@ func requestThumbprint(ctx context.Context) string {
 	if err := principal.Envelope(ctx, &ar); err == nil && ar.GetDeviceId() != "" {
 		return ar.GetDeviceId()
 	}
-	if jkt := reqmeta.From(ctx).ProofKey(); validThumbprint(jkt) {
+	md, _ := metadata.FromIncomingContext(ctx)
+	if jkt := firstMeta(md, dpopJKTKey); validThumbprint(jkt) {
 		return jkt
 	}
 	return ""
@@ -426,24 +428,24 @@ var neverRevoked = timestamppb.New(time.Unix(0, 0))
 // Neither identifies the device; both are made valid UTF-8 and cut to their
 // columns on a rune boundary, so no header becomes invalid UTF-8 at rest.
 func deviceLabel(ctx context.Context) (label, ip string) {
-	in := reqmeta.From(ctx)
-	ua := firstOf(in.Header(forwardedUserAgentMetadataKey))
+	md, _ := metadata.FromIncomingContext(ctx)
+	ua := firstMeta(md, forwardedUserAgentMetadataKey)
 	if ua == "" {
-		ua = firstOf(in.Header(userAgentMetadataKey))
+		ua = firstMeta(md, userAgentMetadataKey)
 	}
 	// Valid UTF-8 first: a header may carry any bytes, and the columns (and
 	// the sign-in history's) are text.
 	return truncate(strings.ToValidUTF8(ua, invalidUTF8), maxLabelLen),
-		truncate(strings.ToValidUTF8(firstHop(firstOf(in.Header(clientIPMetadataKey))), invalidUTF8), maxIPLen)
+		truncate(strings.ToValidUTF8(firstHop(firstMeta(md, clientIPMetadataKey)), invalidUTF8), maxIPLen)
 }
 
 // invalidUTF8 replaces a byte that is not UTF-8 in a value kept as text: the
 // replacement character, so the byte stays visible as a bad one.
 const invalidUTF8 = "\uFFFD"
 
-// firstOf returns the first of vals, or "".
-func firstOf(vals []string) string {
-	if len(vals) > 0 {
+// firstMeta returns the first value for a metadata key, or "".
+func firstMeta(md metadata.MD, key string) string {
+	if vals := md.Get(key); len(vals) > 0 {
 		return vals[0]
 	}
 	return ""

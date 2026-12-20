@@ -495,8 +495,8 @@ message TaskUpload {
     type: UPLOADED_FILE,
     extensions: ["txt", "md"],
     upload: {
-      store:            "app-uploads",
-      path:             "task-attachments",
+      connection:       "app-uploads",
+      bucket_path:      "/task-attachments",
       expected_objects: 100000,
       max_per_bucket:   100,
       max_size_bytes:   65536
@@ -530,24 +530,15 @@ message TaskCover {
       type: UPLOADED_IMAGE,
       extensions: ["png", "jpg", "jpeg"],
       upload: {
-        store:            "app-uploads",
-        path:             "task-covers",
+        connection:       "app-uploads",
+        bucket_path:      "/task-covers",
         expected_objects: 100000,
         max_per_bucket:   100,
         max_size_bytes:   1048576,
         variants: [
           { name: "thumb", max_width: 64, max_height: 64 },
           { name: "card",  max_width: 320, format: IMAGE_FORMAT_JPEG, quality: 80 }
-        ],
-        // A replaced or deleted cover is deleted, with its variants
-        // (`<key>~thumb`, `<key>~card`), by the first GC run an hour after
-        // its release (the GC's floor: a request that claimed the handle
-        // may still be committing) — overriding the store's 14d so the e2e
-        // suite, which lowers the floor for its run, can watch it go
-        // (tests/schedule/). A real project keeps the store's default:
-        // codegen warns that this is shorter than the database's
-        // point-in-time window.
-        retention: "immediately"
+        ]
       }
     }];
   google.protobuf.Timestamp uploaded_at = 4 [(w17.field) = { default_auto: NOW, immutable: true }];
