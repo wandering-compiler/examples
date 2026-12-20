@@ -1,0 +1,7 @@
+# A cover its row still holds survives the GC run: still served, as its
+# bytes.
+download:
+    url: ${gc_kept.url}
+anonymous: true
+expect:
+    w17_wire.content_type: image/png

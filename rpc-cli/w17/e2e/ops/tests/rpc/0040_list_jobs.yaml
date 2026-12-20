@@ -1,0 +1,16 @@
+# Edit, then REGENERATE before running: the suite executes the BAKED
+# copy of this file (scenarios_gen_test.go), not the file itself.
+# `w17ctl codegen` && `w17ctl test` — skip the regen and the run
+# silently asserts the previous expectations and passes.
+#
+# ListJobs with the optional status filter: of every row (seeded or
+# created by the steps before), one is JOB_STATUS_DONE — the seeded
+# 710003.
+method: jobs.JobQuery.ListJobs
+input:
+    status: 3
+    limit: 100
+expect:
+    jobs: {matcher: count, op: "==", value: 1}
+    jobs.0.id: "710003"
+    jobs.0.name: seed snapshot

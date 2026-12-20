@@ -1711,17 +1711,17 @@ const file_queries_auth_query_proto_rawDesc = "" +
 	"token_hash\x18\x02 \x01(\tR\ttokenHash\"\x9e\x02\n" +
 	"\x13GetExpiredTokenResp\x12C\n" +
 	"\n" +
-	"expires_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\texpiresAt\x12+\n" +
+	"expires_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\texpiresAt\x12+\n" +
 	"\x11device_thumbprint\x18\x02 \x01(\tR\x10deviceThumbprint\x12C\n" +
 	"\n" +
-	"revoked_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\trevokedAt\x12P\n" +
-	"\x11device_revoked_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\x0fdeviceRevokedAt\":\n" +
+	"revoked_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\trevokedAt\x12P\n" +
+	"\x11device_revoked_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\x0fdeviceRevokedAt\":\n" +
 	"\x15GetUserPermissionsReq\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId:\b\xfa\xf4\x18\x04rbac\"I\n" +
 	"\x16GetUserPermissionsResp\x12%\n" +
 	"\x0epermission_ids\x18\x01 \x03(\x05R\rpermissionIds:\b\xfa\xf4\x18\x04rbac\"y\n" +
 	" GetUserByTokenWithPermissionsReq\x12,\n" +
-	"\flegacy_token\x18\x01 \x01(\tB\t\xca\xf3\x18\x050\x01\xa0\x02\x01R\vlegacyToken\x12\x1d\n" +
+	"\flegacy_token\x18\x01 \x01(\tB\t\xca\xf3\x18\x050\x01\x98\x01\x01R\vlegacyToken\x12\x1d\n" +
 	"\n" +
 	"token_hash\x18\x02 \x01(\tR\ttokenHash:\b\xfa\xf4\x18\x04rbac\"A\n" +
 	"\x14GetUserRoleGrantsReq\x12\x1f\n" +
@@ -1740,7 +1740,7 @@ const file_queries_auth_query_proto_rawDesc = "" +
 	"\btoken_id\x18\x03 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\atokenId\x12*\n" +
 	"\x11stored_token_hash\x18\x06 \x01(\tR\x0fstoredTokenHash\x12+\n" +
 	"\x11device_thumbprint\x18\a \x01(\tR\x10deviceThumbprint\x12P\n" +
-	"\x11device_revoked_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\x0fdeviceRevokedAt\x12\x19\n" +
+	"\x11device_revoked_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\x0fdeviceRevokedAt\x12\x19\n" +
 	"\bmcp_only\x18\t \x01(\bR\amcpOnly:\b\xfa\xf4\x18\x04rbacJ\x04\b\x02\x10\x03J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06\"\x19\n" +
 	"\rCountUsersReq:\b\xfa\xf4\x18\x04rbac\"0\n" +
 	"\x0eCountUsersResp\x12\x14\n" +
@@ -1761,9 +1761,9 @@ const file_queries_auth_query_proto_rawDesc = "" +
 	"\x12RealmSuperadminRow\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x17\n" +
 	"\arole_id\x18\x02 \x01(\tR\x06roleId\x12E\n" +
-	"\vdisabled_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\n" +
+	"\vdisabled_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\n" +
 	"disabledAt\x12A\n" +
-	"\terased_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\berasedAt:\b\xfa\xf4\x18\x04rbac\"l\n" +
+	"\terased_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\berasedAt:\b\xfa\xf4\x18\x04rbac\"l\n" +
 	"\rListRolesResp\x12,\n" +
 	"\x05roles\x18\x01 \x03(\v2\x16.w17.contrib.auth.RoleR\x05roles\x12#\n" +
 	"\x06paging\x18\x02 \x01(\v2\v.w17.PagingR\x06paging:\b\xfa\xf4\x18\x04rbac\"&\n" +
@@ -1777,48 +1777,64 @@ const file_queries_auth_query_proto_rawDesc = "" +
 	"\x1aGetDeviceTrustRevokedAtReq\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"x\n" +
 	"\x1bGetDeviceTrustRevokedAtResp\x12Y\n" +
-	"\x17device_trust_revoked_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xca\xf3\x18\x02(\x01R\x14deviceTrustRevokedAt\"T\n" +
+	"\x17device_trust_revoked_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xca\xf3\x18\x02 \x01R\x14deviceTrustRevokedAt\"T\n" +
 	"\x17ListUserSignInEventsReq\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId:\x18\xfa\xf4\x18\x14authenticate_turnkey\"k\n" +
 	"\x18ListUserSignInEventsResp\x125\n" +
 	"\x06events\x18\x01 \x03(\v2\x1d.w17.contrib.auth.SignInEventR\x06events:\x18\xfa\xf4\x18\x14authenticate_turnkey2\xd4P\n" +
 	"\tAuthQuery\x12\x8c\b\n" +
-	"\x0eGetUserByEmail\x12#.w17.contrib.auth.GetUserByEmailReq\x1a$.w17.contrib.auth.GetUserByEmailResp\"\xae\a\xf2\xf3\x18\xa9\aB\xa6\a\n" +
+	"\x0eGetUserByEmail\x12#.w17.contrib.auth.GetUserByEmailReq\x1a$.w17.contrib.auth.GetUserByEmailResp\"\xae\a\xf2\xf3\x18\xa9\a\n" +
+	"\xa6\a\n" +
 	"\x04main\x12\x9d\aSELECT u.id AS user.id,        u.email AS user.email,        u.password_hash AS user.password_hash,        u.created_at AS user.created_at,        ?feature(service_account) u.kind AS user.kind,        ?feature(user_admin) u.disabled_at AS user.disabled_at,        ?feature(user_admin) u.erased_at AS user.erased_at,        ?feature(email_verification) u.email_verified_at AS user.email_verified_at,        ?feature(email_verification) u.email_proof AS user.email_proof,        u.device_trust_revoked_at AS user.device_trust_revoked_at,        ?feature(marketing_consent) u.marketing_consent AS user.marketing_consent,        ?feature(marketing_consent) u.marketing_consent_at AS user.marketing_consent_at,        ?feature(bot_token_guard) u.allowed_cidrs AS user.allowed_cidrs,        u.sign_in_failures AS user.sign_in_failures,        u.sign_in_window_at AS user.sign_in_window_at FROM @module.User u WHERE u.email = :email\x12\xe4\t\n" +
-	"\x0eGetUserByToken\x12#.w17.contrib.auth.GetUserByTokenReq\x1a$.w17.contrib.auth.GetUserByTokenResp\"\x86\t\xf2\xf3\x18\x81\tB\xfe\b\n" +
+	"\x0eGetUserByToken\x12#.w17.contrib.auth.GetUserByTokenReq\x1a$.w17.contrib.auth.GetUserByTokenResp\"\x86\t\xf2\xf3\x18\x81\t\n" +
+	"\xfe\b\n" +
 	"\x04main\x12\xf5\bSELECT u.id AS user.id,        u.email AS user.email,        u.password_hash AS user.password_hash,        ?feature(service_account) u.kind AS user.kind,        u.created_at AS user.created_at,        COALESCE(t.token_hash, '') AS stored_token_hash,        ?feature(email_verification) u.email_verified_at AS user.email_verified_at,        ?feature(email_verification) u.email_proof AS user.email_proof,        ?feature(user_admin) u.disabled_at AS user.disabled_at,        u.device_trust_revoked_at AS user.device_trust_revoked_at,        ?feature(user_admin) u.erased_at AS user.erased_at,        ?feature(marketing_consent) u.marketing_consent AS user.marketing_consent,        ?feature(marketing_consent) u.marketing_consent_at AS user.marketing_consent_at,        ?feature(bot_token_guard) u.allowed_cidrs AS user.allowed_cidrs,        u.sign_in_failures AS user.sign_in_failures,        u.sign_in_window_at AS user.sign_in_window_at FROM @module.User u JOIN @module.UserToken t ON t.user_id = u.id WHERE (t.token_hash = :token_hash OR t.token = :legacy_token) AND (t.expires_at IS NULL OR t.expires_at > NOW()) AND t.revoked_at IS NULL\x12\xa0\x03\n" +
-	"\x12GetUserPermissions\x12'.w17.contrib.auth.GetUserPermissionsReq\x1a(.w17.contrib.auth.GetUserPermissionsResp\"\xb6\x02\xf2\xf3\x18\xa9\x02B\xa6\x02\n" +
+	"\x12GetUserPermissions\x12'.w17.contrib.auth.GetUserPermissionsReq\x1a(.w17.contrib.auth.GetUserPermissionsResp\"\xb6\x02\xf2\xf3\x18\xa9\x02\n" +
+	"\xa6\x02\n" +
 	"\x04main\x12\x9d\x02SELECT ROWS_TO_ARRAY(rp.permission_id) AS permission_ids FROM @module.RolePermission rp JOIN @module.UserRole ur ON ur.role_id = rp.role_id JOIN @module.Role r ON r.id = rp.role_id WHERE ur.user_id = :user_id AND ur.revoked_at IS NULL AND rp.removed_at IS NULL AND r.deleted_at IS NULL\x8a\xf5\x18\x04rbac\x12\xd8\x03\n" +
-	"\x0fGetExpiredToken\x12$.w17.contrib.auth.GetExpiredTokenReq\x1a%.w17.contrib.auth.GetExpiredTokenResp\"\xf7\x02\xf2\xf3\x18\xf2\x02B\xef\x02\n" +
+	"\x0fGetExpiredToken\x12$.w17.contrib.auth.GetExpiredTokenReq\x1a%.w17.contrib.auth.GetExpiredTokenResp\"\xf7\x02\xf2\xf3\x18\xf2\x02\n" +
+	"\xef\x02\n" +
 	"\x04main\x12\xe6\x02SELECT t.expires_at AS expires_at,        COALESCE(d.thumbprint, '') AS device_thumbprint,        t.revoked_at AS revoked_at,        d.revoked_at AS device_revoked_at FROM @module.UserToken t LEFT JOIN @module.Device d ON d.id = t.device_id WHERE (t.token_hash = :token_hash OR t.token = :legacy_token) AND (t.expires_at <= NOW() OR t.revoked_at IS NOT NULL)\x12\xe4\v\n" +
 	"\x1dGetUserByTokenWithPermissions\x122.w17.contrib.auth.GetUserByTokenWithPermissionsReq\x1a3.w17.contrib.auth.GetUserByTokenWithPermissionsResp\"\xd9\n" +
 	"\xf2\xf3\x18\xcc\n" +
-	"B\xc9\n" +
+	"\n" +
+	"\xc9\n" +
 	"\n" +
 	"\x04main\x12\xc0\n" +
 	"SELECT u.id AS user.id,        u.email AS user.email,        u.password_hash AS user.password_hash,        ?feature(service_account) u.kind AS user.kind,        ?feature(user_admin) u.disabled_at AS user.disabled_at,        ?feature(marketing_consent) u.marketing_consent AS user.marketing_consent,        u.created_at AS user.created_at,        t.id AS token_id,        COALESCE(t.token_hash, '') AS stored_token_hash,        COALESCE(d.thumbprint, '') AS device_thumbprint,        d.revoked_at AS device_revoked_at,        t.mcp_only AS mcp_only,        ?feature(email_verification) u.email_verified_at AS user.email_verified_at,        ?feature(email_verification) u.email_proof AS user.email_proof,        u.device_trust_revoked_at AS user.device_trust_revoked_at,        ?feature(user_admin) u.erased_at AS user.erased_at,        ?feature(marketing_consent) u.marketing_consent_at AS user.marketing_consent_at,        ?feature(bot_token_guard) u.allowed_cidrs AS user.allowed_cidrs,        u.sign_in_failures AS user.sign_in_failures,        u.sign_in_window_at AS user.sign_in_window_at FROM @module.User u JOIN @module.UserToken t ON t.user_id = u.id LEFT JOIN @module.Device d ON d.id = t.device_id WHERE (t.token_hash = :token_hash OR t.token = :legacy_token) AND (t.expires_at IS NULL OR t.expires_at > NOW()) AND t.revoked_at IS NULL\x8a\xf5\x18\x04rbac\x12\x94\x04\n" +
-	"\x11GetUserRoleGrants\x12&.w17.contrib.auth.GetUserRoleGrantsReq\x1a'.w17.contrib.auth.GetUserRoleGrantsResp\"\xad\x03\xf2\xf3\x18\xa0\x03B\x9d\x03\n" +
+	"\x11GetUserRoleGrants\x12&.w17.contrib.auth.GetUserRoleGrantsReq\x1a'.w17.contrib.auth.GetUserRoleGrantsResp\"\xad\x03\xf2\xf3\x18\xa0\x03\n" +
+	"\x9d\x03\n" +
 	"\x04main\x12\x94\x03SELECT r.id AS role_id,        ROWS_TO_ARRAY(rp.permission_id) AS permission_ids,        r.all_permissions AS all_permissions FROM @module.UserRole ur JOIN @module.Role r ON r.id = ur.role_id LEFT JOIN @module.RolePermission rp ON rp.role_id = r.id AND rp.removed_at IS NULL WHERE ur.user_id = :user_id AND ur.revoked_at IS NULL AND r.deleted_at IS NULL GROUP BY r.id, r.all_permissions ORDER BY r.id ASC\x8a\xf5\x18\x04rbac\x12\xa9\x03\n" +
-	"\x0eListRoleGrants\x12#.w17.contrib.auth.ListRoleGrantsReq\x1a$.w17.contrib.auth.ListRoleGrantsResp\"\xcb\x02\xf2\xf3\x18\xbe\x02B\xbb\x02\n" +
+	"\x0eListRoleGrants\x12#.w17.contrib.auth.ListRoleGrantsReq\x1a$.w17.contrib.auth.ListRoleGrantsResp\"\xcb\x02\xf2\xf3\x18\xbe\x02\n" +
+	"\xbb\x02\n" +
 	"\x04main\x12\xb2\x02SELECT r.id AS role_id,        ROWS_TO_ARRAY(rp.permission_id) AS permission_ids,        r.all_permissions AS all_permissions FROM @module.Role r LEFT JOIN @module.RolePermission rp ON rp.role_id = r.id AND rp.removed_at IS NULL WHERE r.deleted_at IS NULL GROUP BY r.id, r.all_permissions ORDER BY r.id ASC\x8a\xf5\x18\x04rbac\x12\xda\x01\n" +
 	"\n" +
-	"CountUsers\x12\x1f.w17.contrib.auth.CountUsersReq\x1a .w17.contrib.auth.CountUsersResp\"\x88\x01\xf2\xf3\x18|Bz\n" +
+	"CountUsers\x12\x1f.w17.contrib.auth.CountUsersReq\x1a .w17.contrib.auth.CountUsersResp\"\x88\x01\xf2\xf3\x18|\n" +
+	"z\n" +
 	"\x04main\x12rSELECT COUNT(*) AS count, ?feature(service_account) COUNT(*) FILTER (WHERE u.kind = 1) AS bots FROM @module.User u\x8a\xf5\x18\x04rbac\x12\xf1\x01\n" +
-	"\x11GetFirstUserRoles\x12&.w17.contrib.auth.GetFirstUserRolesReq\x1a'.w17.contrib.auth.GetFirstUserRolesResp\"\x8a\x01\xf2\xf3\x18~B|\n" +
+	"\x11GetFirstUserRoles\x12&.w17.contrib.auth.GetFirstUserRolesReq\x1a'.w17.contrib.auth.GetFirstUserRolesResp\"\x8a\x01\xf2\xf3\x18~\n" +
+	"|\n" +
 	"\x04main\x12tSELECT ROWS_TO_ARRAY(r.id) AS role_ids FROM @module.Role r WHERE r.assign_first_user = TRUE AND r.deleted_at IS NULL\x8a\xf5\x18\x04rbac\x12\xe8\x01\n" +
-	"\x0fGetDefaultRoles\x12$.w17.contrib.auth.GetDefaultRolesReq\x1a%.w17.contrib.auth.GetDefaultRolesResp\"\x87\x01\xf2\xf3\x18{By\n" +
+	"\x0fGetDefaultRoles\x12$.w17.contrib.auth.GetDefaultRolesReq\x1a%.w17.contrib.auth.GetDefaultRolesResp\"\x87\x01\xf2\xf3\x18{\n" +
+	"y\n" +
 	"\x04main\x12qSELECT ROWS_TO_ARRAY(r.id) AS role_ids FROM @module.Role r WHERE r.assign_default = TRUE AND r.deleted_at IS NULL\x8a\xf5\x18\x04rbac\x12\x9c\x05\n" +
-	"\x14ListRealmSuperadmins\x12).w17.contrib.auth.ListRealmSuperadminsReq\x1a*.w17.contrib.auth.ListRealmSuperadminsResp\"\xac\x04\xf2\xf3\x18\x9f\x04B\x9c\x04\n" +
+	"\x14ListRealmSuperadmins\x12).w17.contrib.auth.ListRealmSuperadminsReq\x1a*.w17.contrib.auth.ListRealmSuperadminsResp\"\xac\x04\xf2\xf3\x18\x9f\x04\n" +
+	"\x9c\x04\n" +
 	"\x04main\x12\x93\x04SELECT ur.user_id AS user_id, r.id AS role_id,        ?feature(user_admin) u.disabled_at AS disabled_at,        ?unless(user_admin) NULL AS disabled_at,        ?feature(user_admin) u.erased_at AS erased_at,        ?unless(user_admin) NULL AS erased_at,        ?feature(api_token) r.token_type AS token_type FROM @module.User u JOIN @module.UserRole ur ON ur.user_id = u.id JOIN @module.Role r ON r.id = ur.role_id WHERE ur.revoked_at IS NULL   AND r.all_permissions = TRUE AND r.deleted_at IS NULL ORDER BY ur.user_id ASC, r.id ASC\x8a\xf5\x18\x04rbac\x12\xf0\x05\n" +
-	"\tListRoles\x12\x1e.w17.contrib.auth.ListRolesReq\x1a\x1f.w17.contrib.auth.ListRolesResp\"\xa1\x05\xf2\xf3\x18\x94\x05B\x91\x05\n" +
+	"\tListRoles\x12\x1e.w17.contrib.auth.ListRolesReq\x1a\x1f.w17.contrib.auth.ListRolesResp\"\xa1\x05\xf2\xf3\x18\x94\x05\n" +
+	"\x91\x05\n" +
 	"\x04main\x12\x88\x05SELECT r.id AS id, r.name AS name, r.description AS description,        r.display_name AS display_name,        r.all_permissions AS all_permissions,        r.assign_first_user AS assign_first_user,        r.assign_default AS assign_default,        r.preset_key AS preset_key,        r.created_at AS created_at,        ?feature(api_token) r.token_type AS token_type,        ?feature(org_membership) r.org_scoped AS org_scoped,        r.deleted_at AS deleted_at,        r.ended_key AS ended_key,        ?feature(org_roles) r.org_id AS org_id FROM @module.Role r WHERE r.deleted_at IS NULL AND ?r.preset_key = :preset_key ORDER BY r.name ASC, r.id ASC\x8a\xf5\x18\x04rbac\x12\xbb\x05\n" +
-	"\aGetRole\x12\x1c.w17.contrib.auth.GetRoleReq\x1a\x16.w17.contrib.auth.Role\"\xf9\x04\xf2\xf3\x18\xec\x04B\xe9\x04\n" +
+	"\aGetRole\x12\x1c.w17.contrib.auth.GetRoleReq\x1a\x16.w17.contrib.auth.Role\"\xf9\x04\xf2\xf3\x18\xec\x04\n" +
+	"\xe9\x04\n" +
 	"\x04main\x12\xe0\x04SELECT r.id AS id, r.name AS name,        r.description AS description,        r.display_name AS display_name,        r.all_permissions AS all_permissions,        r.assign_first_user AS assign_first_user,        r.assign_default AS assign_default,        r.preset_key AS preset_key,        r.created_at AS created_at,        ?feature(api_token) r.token_type AS token_type,        ?feature(org_membership) r.org_scoped AS org_scoped,        r.deleted_at AS deleted_at,        r.ended_key AS ended_key,        ?feature(org_roles) r.org_id AS org_id FROM @module.Role r WHERE r.id = :id AND r.deleted_at IS NULL\x8a\xf5\x18\x04rbac\x12\x82\b\n" +
-	"\vGetUserById\x12 .w17.contrib.auth.GetUserByIdReq\x1a!.w17.contrib.auth.GetUserByIdResp\"\xad\a\xf2\xf3\x18\xa8\aB\xa5\a\n" +
+	"\vGetUserById\x12 .w17.contrib.auth.GetUserByIdReq\x1a!.w17.contrib.auth.GetUserByIdResp\"\xad\a\xf2\xf3\x18\xa8\a\n" +
+	"\xa5\a\n" +
 	"\x04main\x12\x9c\aSELECT u.id AS user.id,        u.email AS user.email,        u.password_hash AS user.password_hash,        ?feature(service_account) u.kind AS user.kind,        ?feature(email_verification) u.email_verified_at AS user.email_verified_at,        ?feature(email_verification) u.email_proof AS user.email_proof,        ?feature(user_admin) u.disabled_at AS user.disabled_at,        ?feature(user_admin) u.erased_at AS user.erased_at,        ?feature(marketing_consent) u.marketing_consent AS user.marketing_consent,        u.created_at AS user.created_at,        u.device_trust_revoked_at AS user.device_trust_revoked_at,        ?feature(marketing_consent) u.marketing_consent_at AS user.marketing_consent_at,        ?feature(bot_token_guard) u.allowed_cidrs AS user.allowed_cidrs,        u.sign_in_failures AS user.sign_in_failures,        u.sign_in_window_at AS user.sign_in_window_at FROM @module.User u WHERE u.id = :user_id\x12\xeb\x01\n" +
-	"\x17GetDeviceTrustRevokedAt\x12,.w17.contrib.auth.GetDeviceTrustRevokedAtReq\x1a-.w17.contrib.auth.GetDeviceTrustRevokedAtResp\"s\xf2\xf3\x18oBm\n" +
+	"\x17GetDeviceTrustRevokedAt\x12,.w17.contrib.auth.GetDeviceTrustRevokedAtReq\x1a-.w17.contrib.auth.GetDeviceTrustRevokedAtResp\"s\xf2\xf3\x18o\n" +
+	"m\n" +
 	"\x04main\x12eSELECT u.device_trust_revoked_at AS device_trust_revoked_at FROM @module.User u WHERE u.id = :user_id\x12\xa9\x04\n" +
-	"\x14ListUserSignInEvents\x12).w17.contrib.auth.ListUserSignInEventsReq\x1a*.w17.contrib.auth.ListUserSignInEventsResp\"\xb9\x03\xf2\xf3\x18\x9c\x03B\x99\x03\n" +
+	"\x14ListUserSignInEvents\x12).w17.contrib.auth.ListUserSignInEventsReq\x1a*.w17.contrib.auth.ListUserSignInEventsResp\"\xb9\x03\xf2\xf3\x18\x9c\x03\n" +
+	"\x99\x03\n" +
 	"\x04main\x12\x90\x03SELECT e.id AS id, e.created_at AS created_at,        e.user_id AS user_id, e.address AS address,        e.device_id AS device_id, e.thumbprint AS thumbprint,        e.ip AS ip, e.user_agent AS user_agent,        e.method AS method, e.outcome AS outcome,        e.public_computer AS public_computer FROM @module.SignInEvent e WHERE e.user_id = :user_id ORDER BY e.created_at DESC, e.id DESC LIMIT 100\x8a\xf5\x18\x14authenticate_turnkeyB\xbb\x01\n" +
 	"\x14com.w17.contrib.authB\x0eAuthQueryProtoP\x01Z1github.com/wandering-compiler/plugins/auth/gen/pb\xa2\x02\x03WCA\xaa\x02\x10W17.Contrib.Auth\xca\x02\x10W17\\Contrib\\Auth\xe2\x02\x1cW17\\Contrib\\Auth\\GPBMetadata\xea\x02\x12W17::Contrib::Authb\x06proto3"
 
@@ -1958,4 +1974,4 @@ func file_queries_auth_query_proto_init() {
 	file_queries_auth_query_proto_depIdxs = nil
 }
 
-// emit-sha256: 703376c6332ec00d9ad7dc33c4bec0aa5a5d8dd9016d5d50b57c07f2add6be5a
+// emit-sha256: c703b21a2570b6d6a179be5b56139c55fc92b4ffe0c5249f2b8b553979d401ca

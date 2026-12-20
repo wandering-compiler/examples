@@ -14,7 +14,7 @@ generated_code:
     clients: []
     deploy_targets:
         - target: kubernetes
-    e2e: false
+    e2e: true
     grpc_clients: []
     pb_stubs:
         - language: go

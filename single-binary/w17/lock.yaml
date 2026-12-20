@@ -1,12 +1,7 @@
-admin_languages: []
-admin_wire: CLIENT_WIRE_UNSPECIFIED
-codegen_version: v0.2
+codegen_version: v0.3
 connections:
     - default: true
       name: app-postgres
-      target_content_sha256: ""
-      target_migration_id: ""
-formats: {}
 generated_code:
     binaries:
         - components:
@@ -18,10 +13,10 @@ generated_code:
           domain: app
     business_bundles:
         - domain: app
-          env: []
-          language: ""
-          register: domains/app/modules/example/business
-    ci_configs:
+          language: go
+          register: srcgo/domains/app/modules/example/business
+    e2e: true
+    e2e_ci:
         - provider: azure
         - provider: bitbucket
         - provider: circleci
@@ -29,34 +24,23 @@ generated_code:
         - provider: github
         - provider: gitlab
         - provider: jenkins
-    clients: []
-    deploy_targets: []
-    e2e: true
-    grpc_clients: []
-    pb_stubs:
-        - language: go
-          output_root: ""
-          package: ""
-    proto_dir: proto
-    replicas: []
     stubs: srcgo/gen
-infra: null
 languages:
     - en
-languages_dir: w17/languages
 org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 plugins:
-    - git: null
-      name: auth
+    - name: auth
       source: local
-      version: 0.1.1
+      version: 0.3.0-rc.1
 project: examples-single-binary
 project_id: d1ef82a1-ffe4-4220-af2e-2bdeb3c99889
-sdk_version: v0.2.5
-secrets: null
+sdk_version: v0.3.0-rc.3
 signature:
-    alg: ed25519/v1
-    body: 38e5f37d37495d41dff4b52b9778db0b828ad3fa461ebbf678f9fc12e6114722b879edd9d65c52168d0c79fcd6f906a6613f3abc7f5cbf7f9ceb4f85c6c8c209
-    key_id: ed25519:d1f1f31adf965af1
+    alg: ed25519/v2
+    body: 68e5bdd23e17d95eb4ff18387cfd716847fd72aeaa485834640e77c108dc4e58cf639dc5d95b42da4594d127b22b51119fe4268992f5b9ea5d0a471d99cd2c0c
+    key_id: ed25519:8615f4d3cb13e7f2
+sources:
+    languages_dir: w17/languages
+    proto_dir: proto
 w17_url: grpcs://api.w17.app:50051

@@ -52,8 +52,14 @@ service JobQuery {
   // A command and no rpc pick. It is in ops-gateway-cli, which dials the
   // backend, and not in ops-gateway-ctl, which has only the public surface
   // to call through; it is not on the public surface either.
+  // A nightly count, run by every deployment: the target's scheduler starts
+  // `cli --each-organization --timeout 24h0m0s job count` once a day (this
+  // domain keeps no organizations, so the run is one call).
   rpc CountJobs(CountJobsReq) returns (CountJobsResp) {
-    option (w17.cli) = { command: "job count" };
+    option (w17.cli) = {
+      command:  "job count"
+      schedule: { cron: "0 6 * * *" timezone: "Europe/Prague" }
+    };
     option (w17.db.method) = {
       ops: { name: "main", dql: "SELECT COUNT(*) AS total FROM jobs.Job j" }
     };

@@ -13,7 +13,7 @@ import "w17/lock.proto";
 import "w17/field.proto";
 
 option (w17.lock_checksum) = "sha256:2305476527f24e53141f924a7c5f44784b9db5d107b0221029fb98e1da00f934";
-option (w17.lock_signature) = "ed25519/v1:3ad356ea1b39a4555c39e8d78d580422d7451762517c3a7a25d90765325a56a30d7b3a698a300afe0629369e005f1488f51b62a70ee1c65d20bee773cecee90d";
+option (w17.lock_signature) = "ed25519/v1:108afcd46ee76963a9a2c13b3a41fd1ee4baba337e87017d10b00bb9ecbc53bd465fe03063881c061dabb988458dea2b4335d6f65dc4d9d9258ec11907452f05";
 option (w17.lock_derivation) = 1;
 
 // AclPermission — every permission allocated by the cascade for

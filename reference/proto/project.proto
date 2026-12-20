@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+// The project file (w17/project.proto): what the whole project shares. On
+// the 0.3 contract a file store is declared here once, and every process
+// reads it from W17_STORE_<NAME>_DSN: `app-uploads` holds the task
+// attachments and covers the upload endpoints write and the download
+// endpoints serve (compose.reference.yaml points it at MinIO).
+package e2e.project;
+
+import "w17/project.proto";
+
+// `retention` turns on the file GC for the store's file fields: an upload no
+// row references any more (its row deleted, its field set to null or
+// overwritten) is deleted by the storage binary's hourly `gc` job 14 days
+// after its release — the recommended value on an object store. Set it
+// shorter than the database's point-in-time window and codegen warns: a
+// restore further back than the retention brings back rows whose files are
+// gone. TaskCover overrides it (types/models.proto).
+option (w17.project) = {
+  stores: [
+    { name: "app-uploads", kind: KIND_OBJECT, retention: "14d" }
+  ]
+};

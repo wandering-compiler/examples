@@ -16,6 +16,7 @@ import (
 	statementspb "github.com/wandering-compiler/examples/single-binary/w17/stubs/pb/clients/statements"
 	examplepb "github.com/wandering-compiler/examples/single-binary/w17/stubs/pb/domains/app/example"
 	"github.com/wandering-compiler/sdk/go/lib/kvfs"
+	"github.com/wandering-compiler/sdk/go/lib/storage"
 	distxpb "github.com/wandering-compiler/sdk/go/pb/common/distx"
 	"github.com/wandering-compiler/sdk/go/service/tx/distx"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
@@ -33,8 +34,8 @@ type NotesFacadeServer struct {
 	examplepb.UnimplementedNotesFacadeServer
 	noteMut   examplepb.NoteMutationClient
 	noteQuery examplepb.NoteQueryClient
-	uploads   kvfs.Reader
-	exports   kvfs.Driver
+	uploads   *storage.ObjectReader
+	exports   *storage.ObjectWriter
 	distTx    distxpb.W17DistributedTransactionClient
 
 	// self is THIS service as the bundle serves it — wrapped by its emit
@@ -46,23 +47,23 @@ type NotesFacadeServer struct {
 
 // NewNotesFacadeServer builds the facade from the injected storage
 // clients + file stores + transaction client.
-func NewNotesFacadeServer(noteMut examplepb.NoteMutationClient, noteQuery examplepb.NoteQueryClient, uploads kvfs.Reader, exports kvfs.Driver, distTx distxpb.W17DistributedTransactionClient) *NotesFacadeServer {
+func NewNotesFacadeServer(noteMut examplepb.NoteMutationClient, noteQuery examplepb.NoteQueryClient, uploads *storage.ObjectReader, exports *storage.ObjectWriter, distTx distxpb.W17DistributedTransactionClient) *NotesFacadeServer {
 	return &NotesFacadeServer{noteMut: noteMut, noteQuery: noteQuery, uploads: uploads, exports: exports, distTx: distTx}
 }
 
 // ExportNote renders the note as a text file, PUTS it on the business
-// tier's own connection and records the handle.
+// tier's own store and records the handle.
 //
-// kvfs.Put derives the key from NoteExportFilePlacement — NoteExport.file's
+// PutPlaced derives the key from NoteExportFilePlacement — NoteExport.file's
 // own (w17.field).upload, generated into the contract — so nothing here
-// names a bucket path or a sub-bucket rule, exactly as ReadAttachment names
-// none: change the field's upload config and this handler follows.
+// names a path or a sub-bucket rule, exactly as ReadAttachment names none:
+// change the field's upload config and this handler follows.
 func (s *NotesFacadeServer) ExportNote(ctx context.Context, req *examplepb.ExportNoteReq) (*examplepb.NoteExport, error) {
 	note, err := s.noteQuery.GetNote(ctx, &examplepb.GetNoteReq{NoteId: req.GetNoteId()})
 	if err != nil {
 		return nil, err
 	}
-	handle, err := kvfs.Put(ctx, s.exports, appbiz.NoteExportFilePlacement, bytes.NewReader(noteText(note)))
+	handle, err := s.exports.PutPlaced(ctx, appbiz.NoteExportFilePlacement, bytes.NewReader(noteText(note)))
 	if err != nil {
 		return nil, fmt.Errorf("put export: %w", err)
 	}
@@ -213,10 +214,9 @@ func (s *NotesFacadeServer) CreateNoteCheckedInTx(ctx context.Context, req *exam
 //
 // The two steps are the whole point: `stored_path` is a storage HANDLE,
 // not a filesystem path, and it is passed to Open verbatim. Nothing here
-// knows the connection's bucket root (that is the bundle's, from the
-// gateway's env var) or the field's bucket_path / sub-bucket rule (that
-// is the gateway's, at write time) — which is why this handler survives
-// a change to either.
+// knows the store's root (that is the binary's, from W17_STORE_APP_UPLOADS_DSN)
+// or the field's path / sub-bucket rule (that is the gateway's, at write
+// time) — which is why this handler survives a change to either.
 func (s *NotesFacadeServer) ReadAttachment(ctx context.Context, req *examplepb.ReadAttachmentReq) (*examplepb.ReadAttachmentResp, error) {
 	row, err := s.noteQuery.GetNoteAttachment(ctx, &examplepb.GetNoteAttachmentReq{NoteId: req.GetNoteId()})
 	if err != nil {

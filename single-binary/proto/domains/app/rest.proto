@@ -62,7 +62,7 @@ option (w17.rest_api) = {
           public_rate: { per_minute: 600, burst: 100 },
           multipart: true,
           fields: [
-            { ref: "stored_path", from: FILE_PART, http_name: "file" }
+            { ref: "stored_path", from: FIELD_SOURCE_FILE_PART, http_name: "file" }
           ]
         },
 

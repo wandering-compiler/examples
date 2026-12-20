@@ -1,0 +1,9 @@
+# The file GC, part 3 of 4: deleting the task deletes its cover's row by
+# cascade, and the trigger on task_covers records the cover's handle in the
+# connection's w17_gc table, in the same transaction.
+method: tasks.TasksService.DeleteTask
+pre:
+    - auth/auth.yaml
+input:
+    id: ${task.id}
+expect: {}

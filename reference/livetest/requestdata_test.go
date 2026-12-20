@@ -34,8 +34,7 @@ import (
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/wandering-compiler/sdk/go/lib/eventlog"
-	w17pb "github.com/wandering-compiler/sdk/go/pb/w17"
+	"github.com/wandering-compiler/sdk/go/lib/sysevents"
 )
 
 var (
@@ -217,16 +216,12 @@ func TestRequestData_TheErrorReportCarriesTheRequestWithoutItsSensitiveFields(t 
 	}
 }
 
-// streamRecord is one record of the request event stream with its subject.
-type streamRecord struct {
-	subject string
-	eventlog.ConsumedRecord
-}
-
-// readStream reads every message the request stream holds now, as bytes and
-// decoded. This package links none of the domain's types, so a record's
-// request and response are their bytes (RequestRaw / ResponseRaw).
-func readStream(t *testing.T) (raw [][]byte, records []streamRecord) {
+// readStream reads every message the domain's system-event stream holds now
+// (sysevents.Channel, codegen 0.3: the request records travel there, and the
+// domain's request consumers get them decoded through eventlog's adapter), as
+// bytes: what this package checks of the stream itself is what a message may
+// carry, and when it is there.
+func readStream(t *testing.T) (raw [][]byte) {
 	t.Helper()
 	nc, err := nats.Connect(natsURL)
 	if err != nil {
@@ -239,9 +234,9 @@ func readStream(t *testing.T) (raw [][]byte, records []streamRecord) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	stream, err := js.Stream(ctx, eventlog.StreamName)
+	stream, err := js.Stream(ctx, sysevents.Channel)
 	if err != nil {
-		t.Fatalf("stream %s: %v", eventlog.StreamName, err)
+		t.Fatalf("stream %s: %v", sysevents.Channel, err)
 	}
 	info, err := stream.Info(ctx)
 	if err != nil {
@@ -253,24 +248,56 @@ func readStream(t *testing.T) (raw [][]byte, records []streamRecord) {
 			continue // deleted by the stream's limits
 		}
 		raw = append(raw, m.Data)
-		b, err := eventlog.DecodeBatch(m.Subject, m.Data, 0)
-		if err != nil {
-			t.Fatalf("batch %d on %s does not decode: %v", seq, m.Subject, err)
-		}
-		for _, r := range b.Records {
-			records = append(records, streamRecord{m.Subject, r})
-		}
 	}
-	return raw, records
+	return raw
 }
 
-// Every fault report of the run is in the request stream the moment it is
-// answered — the method audits synchronously, so its record is stored before
-// the response is written — with its caller, its status, the e-mail and the
-// response; no message of the stream carries either decoy. A signed-in
-// request serves audit and marketing, an anonymous one audit only, and no
-// record carries a marketing consent: the auth plugin keeps none, and the
-// stream records the request anyway.
+// auditEntry is one entry of the domain's audit trail or usage log, as the
+// requestaudit consumers write it.
+type auditEntry struct {
+	API              string `json:"api"`
+	Method           string `json:"method"`
+	UserID           string `json:"user_id"`
+	HTTPStatus       int32  `json:"http_status"`
+	MarketingConsent *bool  `json:"marketing_consent"`
+	Route            string `json:"route"`
+	Start            string `json:"start"`
+	DurationMicros   int64  `json:"duration_micros"`
+	MessagesSent     int64  `json:"messages_sent"`
+	MessagesReceived int64  `json:"messages_received"`
+	Response         struct {
+		ReportID string `json:"reportId"`
+	} `json:"response"`
+	line string
+}
+
+// entries is every entry of key now.
+func entries(t *testing.T, rdb *redis.Client, key string) []auditEntry {
+	t.Helper()
+	lines, err := rdb.LRange(context.Background(), key, 0, -1).Result()
+	if err != nil {
+		t.Fatalf("%s: %v", key, err)
+	}
+	out := make([]auditEntry, 0, len(lines))
+	for _, l := range lines {
+		var e auditEntry
+		if err := json.Unmarshal([]byte(l), &e); err != nil {
+			t.Fatalf("%s entry %s: %v", key, l, err)
+		}
+		e.line = l
+		out = append(out, e)
+	}
+	return out
+}
+
+// Every fault report of the run is in the system-event stream the moment it
+// is answered — the method audits synchronously, so its record is stored
+// before the response is written — with the e-mail and the response, and no
+// message of the stream carries either decoy. The domain's consumers get each
+// one decoded: a signed-in request serves audit and marketing, an anonymous
+// one audit only, no entry carries a marketing consent (the auth plugin keeps
+// none), the admin's requests are recorded, and EchoRequestContext, excluded
+// from recording, is not.
 func TestRequestData_TheStreamHoldsEveryRequestWithoutItsSensitiveFields(t *testing.T) {
 	token := signUp(t)
 	n := nonce()
@@ -282,77 +309,76 @@ func TestRequestData_TheStreamHoldsEveryRequestWithoutItsSensitiveFields(t *test
 	}
 
 	// No wait: an asynchronous record would still be in its batch.
-	raw, records := readStream(t)
+	raw := readStream(t)
 	for _, m := range raw {
 		for _, f := range faults {
 			assertAbsent(t, "a stream message", m, f.decoys())
 		}
 	}
 	for i, f := range faults {
-		var got *streamRecord
-		for j := range records {
-			if r := &records[j]; r.Meta.GetMethod() == faultMethod && bytes.Contains(r.RequestRaw, []byte(f.ContactEmail)) {
-				got = r
+		found := false
+		for _, m := range raw {
+			if bytes.Contains(m, []byte(f.ContactEmail)) && bytes.Contains(m, []byte(ids[i])) {
+				found = true
 				break
 			}
 		}
-		if got == nil {
+		if !found {
 			t.Errorf("fault report %d is not in the stream when it is answered", i)
-			continue
 		}
-		m := got.Meta
-		if got.subject != "w17.requests.app.rest" || m.GetApi() != w17pb.RequestApi_REQUEST_API_REST || m.GetDomain() != "app" {
-			t.Errorf("record on %s: api %v domain %q", got.subject, m.GetApi(), m.GetDomain())
-		}
-		if m.GetUserId() == "" || m.GetHttpStatus() != http.StatusOK || m.GetRoute() == "" {
-			t.Errorf("record meta %v: want the caller, status 200 and the route", m)
-		}
-		if !bytes.Contains(got.RequestRaw, []byte(f.Message)) || !bytes.Contains(got.RequestRaw, []byte(f.ContactName)) ||
-			!bytes.Contains(got.ResponseRaw, []byte(ids[i])) {
-			t.Errorf("record of fault %d lacks its message, its name or its response", i)
-		}
-		if p := m.GetPurposes(); len(p) != 2 || p[0] != w17pb.RequestPurpose_REQUEST_PURPOSE_AUDIT || p[1] != w17pb.RequestPurpose_REQUEST_PURPOSE_MARKETING {
-			t.Errorf("record purposes %v, want audit and marketing", p)
+	}
+
+	rdb := redis.NewClient(&redis.Options{Addr: redisAddr})
+	defer rdb.Close()
+	for i, f := range faults {
+		for _, key := range []string{"reference:request-audit", "reference:request-usage"} {
+			line := waitForEntry(t, rdb, key, f.ContactEmail)
+			assertAbsent(t, key, []byte(line), f.decoys())
+			var e auditEntry
+			if err := json.Unmarshal([]byte(line), &e); err != nil {
+				t.Fatalf("entry %s: %v", line, err)
+			}
+			if e.API != "REQUEST_API_REST" || e.Method != faultMethod || e.UserID == "" || e.HTTPStatus != http.StatusOK || e.Route == "" {
+				t.Errorf("%s entry %s: want the REST call, the caller, status 200 and the route", key, line)
+			}
+			if !strings.Contains(line, f.Message) || !strings.Contains(line, f.ContactName) || e.Response.ReportID != ids[i] {
+				t.Errorf("%s entry of fault %d lacks its message, its name or its response: %s", key, i, line)
+			}
 		}
 	}
 
 	// The suite before this package sent anonymous requests too (failed
 	// sign-ins, reads without a token): audit records them, marketing does not.
-	anonymous := 0
-	for _, r := range records {
-		m := r.Meta
-		if m.MarketingConsent != nil {
-			t.Errorf("record of %s carries a marketing consent the auth plugin does not keep: %v", m.GetMethod(), m)
+	audit := entries(t, rdb, "reference:request-audit")
+	anonymous, admin := 0, false
+	for _, e := range audit {
+		if e.MarketingConsent != nil {
+			t.Errorf("audit entry carries a marketing consent the auth plugin does not keep: %s", e.line)
 		}
-		if r.subject != "w17.requests.app.rest" || m.GetUserId() != "" {
-			continue
+		if e.API == "REQUEST_API_REST" && e.UserID == "" {
+			anonymous++
 		}
-		anonymous++
-		if p := m.GetPurposes(); len(p) != 1 || p[0] != w17pb.RequestPurpose_REQUEST_PURPOSE_AUDIT {
-			t.Errorf("anonymous record of %s: purposes %v, want audit only", m.GetMethod(), p)
+		// The suite drove the admin too, and it records. (Its MCP scenarios
+		// are skipped — the surface binds tokens to device keys.)
+		admin = admin || e.API == "REQUEST_API_ADMIN"
+		// The suite called EchoRequestContext (cases 0501–0505); it is
+		// excluded from recording.
+		if e.Method == "/e2e.app.users.UsersService/EchoRequestContext" {
+			t.Errorf("EchoRequestContext is excluded from recording, and it is in the audit trail: %s", e.line)
 		}
 	}
 	if anonymous == 0 {
-		t.Errorf("no anonymous REST request in the stream (%d records)", len(records))
-	}
-
-	// The suite that ran before this package drove the admin too, and it
-	// records. (Its MCP scenarios are skipped — the surface binds tokens to
-	// device keys — so no MCP request is made here to record.)
-	admin := false
-	for _, r := range records {
-		admin = admin || (r.subject == "w17.requests.app.admin" && r.Meta.GetApi() == w17pb.RequestApi_REQUEST_API_ADMIN)
+		t.Errorf("no anonymous REST request in the audit trail (%d entries)", len(audit))
 	}
 	if !admin {
-		t.Errorf("no admin request in the stream (%d records)", len(records))
+		t.Errorf("no admin request in the audit trail (%d entries)", len(audit))
 	}
-
-	// The suite called EchoRequestContext (cases 0501–0505); it is excluded
-	// from the stream, and no record of it is there.
-	for _, r := range records {
-		if r.Meta.GetMethod() == "/e2e.app.users.UsersService/EchoRequestContext" {
-			t.Errorf("EchoRequestContext is excluded and was recorded: %v", r.Meta)
-			break
+	for _, e := range entries(t, rdb, "reference:request-usage") {
+		if e.UserID == "" {
+			t.Errorf("an anonymous request reached the usage log (marketing serves signed-in requests only): %s", e.line)
+		}
+		if e.MarketingConsent != nil {
+			t.Errorf("usage entry carries a marketing consent the auth plugin does not keep: %s", e.line)
 		}
 	}
 }
@@ -456,14 +482,18 @@ func TestRequestData_AStreamIsOneRecordWithItsMessages(t *testing.T) {
 		t.Fatal("the stream sent no frame: nothing to count")
 	}
 
-	// Recorded asynchronously, once the stream closed.
-	var got *w17pb.RequestEventMeta
-	deadline := time.Now().Add(15 * time.Second)
+	// Recorded asynchronously, once the stream closed, and handed to the
+	// domain's audit consumer.
+	rdb := redis.NewClient(&redis.Options{Addr: redisAddr})
+	defer rdb.Close()
+	var got *auditEntry
+	deadline := time.Now().Add(30 * time.Second)
 	for got == nil && time.Now().Before(deadline) {
-		_, records := readStream(t)
-		for _, r := range records {
-			if m := r.Meta; m.GetMethod() == streamTasksMethod && !m.GetStart().AsTime().Before(opened.Add(-time.Second)) && m.GetUserId() != "" {
-				got = m
+		for _, e := range entries(t, rdb, "reference:request-audit") {
+			start, err := time.Parse(time.RFC3339Nano, e.Start)
+			if e.Method == streamTasksMethod && err == nil && !start.Before(opened.Add(-time.Second)) && e.UserID != "" {
+				e := e
+				got = &e
 			}
 		}
 		if got == nil {
@@ -473,10 +503,10 @@ func TestRequestData_AStreamIsOneRecordWithItsMessages(t *testing.T) {
 	if got == nil {
 		t.Fatalf("no record of the stream opened at %s", opened.Format(time.RFC3339Nano))
 	}
-	if got.GetMessagesSent() != int64(frames) || got.GetMessagesReceived() != 0 {
-		t.Errorf("record counts sent %d received %d, the client read %d frames and sent none", got.GetMessagesSent(), got.GetMessagesReceived(), frames)
+	if got.MessagesSent != int64(frames) || got.MessagesReceived != 0 {
+		t.Errorf("record counts sent %d received %d, the client read %d frames and sent none", got.MessagesSent, got.MessagesReceived, frames)
 	}
-	if got.GetHttpStatus() != http.StatusOK || got.GetRoute() != "/api/v1/tasks/stream" || got.GetDurationMicros() <= 0 {
-		t.Errorf("record meta %v: want status 200, the route and a duration", got)
+	if got.HTTPStatus != http.StatusOK || got.Route != "/api/v1/tasks/stream" || got.DurationMicros <= 0 {
+		t.Errorf("record %s: want status 200, the route and a duration", got.line)
 	}
 }

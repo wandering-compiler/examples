@@ -248,6 +248,11 @@ type AuthServiceHandler struct {
 	// handlers/oauth.go). Public base URL the callback is reachable at;
 	// empty → derived from the request Host.
 	OAuthRedirectBase string // oauth_redirect_base
+	// OAuthLinkOnly (oauth_create_accounts=false): an identity provider only
+	// signs in and links an account that exists; an identity with no account
+	// is refused (OAUTH_NO_ACCOUNT) instead of registered. The zero value is
+	// the default: a provider creates the account.
+	OAuthLinkOnly bool
 
 	// Reset / verification token lifetimes (set from env in RegisterPlugin;
 	// read only by handlers/reset.go / emailverify.go). <= 0 → the file's
@@ -256,6 +261,12 @@ type AuthServiceHandler struct {
 	EmailVerificationTTLSeconds int // email_verification_ttl_seconds
 
 	InviteOnly bool // require a pending org invitation to sign up (invite_only)
+	// EmailAliases is email_aliases: reject (the default; "" reads as it) —
+	// an account per mailbox, User.email_key — or allow (email_key.go).
+	EmailAliases string
+	// backfill is the running email-key backfill (StartEmailKeyBackfill),
+	// nil when none was started.
+	backfill *emailKeyBackfill
 	// NoOrgFromSoleMembership turns off acting in the caller's only
 	// organization when a request names none (org_from_sole_membership
 	// false): an organization then comes only from the request — the
@@ -281,6 +292,16 @@ type AuthServiceHandler struct {
 	// boolean carried, kept because it did not stop being true.
 	EmailProofRequired string
 	OrgInviteTTLHours  int // how long an invitation stays acceptable (org_invite_ttl_hours)
+	// AccountSetupTTLHours and AccountSetupURL: an admin-created account's
+	// setup link (admin_accounts; account_setup_ttl_hours, account_setup_url).
+	AccountSetupTTLHours int
+	AccountSetupURL      string
+
+	// HideAccountInviteLink: InviteToOrgAdmin answers no link for an
+	// invitation bound to an existing account, which its owner accepts from
+	// their own list (backoffice_invites with invite_accept_from_list;
+	// backoffice_invite_hide_account_link).
+	HideAccountInviteLink bool
 
 	// APITokenDefaultTTLHours is the lifetime of an API token minted without
 	// an explicit expires_at (api_token_default_ttl_hours). 0 = never expires;
@@ -561,6 +582,10 @@ type authPrincipal struct {
 	usedTokenID string
 	lastUsedAt  *timestamppb.Timestamp
 
+	// steppedUpAt is when the token's session last stepped up (step_up), as
+	// the lookup read it; nil when it never did or the feature is off.
+	steppedUpAt *timestamppb.Timestamp
+
 	// deviceThumbprint / deviceRevokedAt are the device the token is bound
 	// to (empty: bound to none) and when it was revoked (nil: live), read by
 	// the token lookup itself so the binding check costs no round trip.
@@ -651,78 +676,26 @@ func (p *authPrincipal) effectivePermissions(lock *acllock.Lock) []int32 {
 }
 
 // resolvePrincipal turns a validated token string into the
-// authenticated principal's id + the permission IDs it carries. The
-// default is the single-realm session path: one round-trip through
-// GetUserByTokenWithPermissions, every role counted. The api_token
-// feature file (handlers/apitoken.go) overrides this via init() with
-// the realm-aware path — branch on token_type, count only the matching
-// realm's roles, and intersect an API token with its permission subset.
-// Declared here (always-present) so Authenticate compiles with no
-// feature file staged; the override only ships when api_token is on.
-var resolvePrincipal = resolvePrincipalSession
+// authenticated principal's id + the permission IDs it carries. With rbac
+// it is the single-realm session path (principal_rbac.go): one round-trip
+// through GetUserByTokenWithPermissions, every role counted. The api_token
+// feature file (handlers/apitoken.go) sets the realm-aware path instead —
+// branch on token_type, count only the matching realm's roles, and
+// intersect an API token with its permission subset. Declared here
+// (always staged) so Authenticate compiles in every activation; nil without
+// rbac, where authenticate_turnkey, which serves Authenticate, is off too.
+// errNoPrincipalResolver: Authenticate reached without rbac staged.
+var errNoPrincipalResolver = errors.New("authenticate: no principal resolver (rbac is off)")
+
+var resolvePrincipal func(ctx context.Context, h *AuthServiceHandler, token string) (*authPrincipal, error)
 
 // callerRealmGrants are the roles userID holds in the realm their credential
 // counts — what resolvePrincipal reads, read again under an organization's
-// lock (heldUnderOrgLock). The default is accountRoleGrants; the api_token
-// feature file overrides it with the realm-aware read (realmGrantsOfCaller),
-// as it does resolvePrincipal.
-var callerRealmGrants = accountRoleGrants
-
-// accountRoleGrants is the default callerRealmGrants: with api_token off every
-// caller is a session and every role of the account counts, as
-// resolvePrincipalSession reads them. Named so a test reaches it even in a
-// build where api_token's init() replaced the variable.
-func accountRoleGrants(ctx context.Context, h *AuthServiceHandler, userID string, _ bool) ([]*pb.RoleGrant, error) {
-	resp, err := h.Query.GetUserRoleGrants(ctx, &pb.GetUserRoleGrantsReq{UserId: userID})
-	if err != nil {
-		return nil, err
-	}
-	return resp.GetGrants(), nil
-}
-
-// resolvePrincipalSession is the default resolvePrincipal, named so a test
-// reaches it even in a build where api_token's init() replaced the variable.
-func resolvePrincipalSession(ctx context.Context, h *AuthServiceHandler, token string) (*authPrincipal, error) {
-	hash := sha256Hex(token)
-	resp, err := h.Query.GetUserByTokenWithPermissions(ctx, &pb.GetUserByTokenWithPermissionsReq{LegacyToken: token, TokenHash: hash})
-	if err != nil {
-		// With api_token off every token is a session.
-		return nil, expiredTokenRefusal(err, func() (endedToken, error) {
-			exp, err := h.Query.GetExpiredToken(ctx, &pb.GetExpiredTokenReq{LegacyToken: token, TokenHash: hash})
-			return endedToken{
-				expiresAt:       exp.GetExpiresAt(),
-				revokedAt:       exp.GetRevokedAt(),
-				kind:            pb.TokenType_TOKEN_TYPE_SESSION,
-				thumbprint:      exp.GetDeviceThumbprint(),
-				deviceRevokedAt: exp.GetDeviceRevokedAt(),
-			}, err
-		})
-	}
-	// A disabled account's tokens are revoked when it is disabled, but one
-	// minted after that (a sign-in racing the disable) must not work either.
-	if err := signInDisabledGate(resp.GetUser()); err != nil {
-		return nil, err
-	}
-	// SESSION: with api_token off there is only one credential class, and
-	// this is it. Stamping it rather than leaving the zero value keeps the
-	// session-only rules (a team's grants) reading the same in both builds.
-	userID := resp.GetUser().GetId()
-	grants, err := h.Query.GetUserRoleGrants(ctx, &pb.GetUserRoleGrantsReq{UserId: userID})
-	if err != nil {
-		return nil, err
-	}
-	return &authPrincipal{
-		userID:           userID,
-		tokenID:          resp.GetTokenId(),
-		realm:            pb.TokenType_TOKEN_TYPE_SESSION,
-		grants:           grants.GetGrants(),
-		deviceThumbprint: resp.GetDeviceThumbprint(),
-		deviceRevokedAt:  resp.GetDeviceRevokedAt(),
-		mcpOnly:          resp.GetMcpOnly(),
-		user:             resp.GetUser(),
-		legacyToken:      legacyPlaintext(token, resp.GetStoredTokenHash()),
-	}, nil
-}
+// lock (heldUnderOrgLock). With rbac it is accountRoleGrants
+// (principal_rbac.go); the api_token feature file sets the realm-aware read
+// (realmGrantsOfCaller), as it does resolvePrincipal. Nil without rbac,
+// where none of its callers is staged.
+var callerRealmGrants func(ctx context.Context, h *AuthServiceHandler, userID string, session bool) ([]*pb.RoleGrant, error)
 
 // signupResolveRoleIDs + signupAssignRoleIDs are the two halves of turnkey
 // declarative role assignment, split so SignUp can RESOLVE the role set from
@@ -1142,18 +1115,6 @@ var signupAcceptInvite = func(ctx context.Context, h *AuthServiceHandler, userID
 	return nil
 }
 
-// signInMfaGate decides whether a second factor challenges this
-// sign-in. thumbprint is the device key that signed it: a challenge records
-// it, and only that key may complete the sign-in (VerifyMfa). Default (no `two_factor`): never — returns (nil, false,
-// nil) so SignIn proceeds straight to token issuance.
-// handlers/mfa.go overrides via init(): on a challenge it creates the
-// MfaChallenge (emitting MfaChallengeRequested) and returns the
-// mfa_required SignInResp + challenged=true so SignIn returns it
-// WITHOUT issuing a token.
-var signInMfaGate = func(ctx context.Context, h *AuthServiceHandler, user *pb.User, thumbprint string, deviceTrusted, public bool) (resp *pb.SignInResp, challenged bool, err error) {
-	return nil, false, nil
-}
-
 // sessionTokenExpiry returns the absolute expiry stamped into a freshly
 // minted session bearer token: NOW + session_token_ttl_seconds (default
 // 30d when unset/<=0). The token-validation queries reject a token past
@@ -1193,10 +1154,10 @@ func (h *AuthServiceHandler) publicSessionTTLSeconds() int {
 }
 
 // Shutdown runs once on bundle teardown with the bundle's drain
-// ctx. No-op today — handler holds no per-instance state worth
-// flushing.
+// ctx: it stops the email-key backfill if one is running
+// (StartEmailKeyBackfill) and waits for it, at most until ctx ends.
 func (h *AuthServiceHandler) Shutdown(ctx context.Context) error {
-	return nil
+	return h.stopEmailKeyBackfill(ctx)
 }
 
 // Authenticate is the gateway-facing turnkey. The gateway
@@ -1306,6 +1267,11 @@ func (h *AuthServiceHandler) authenticate(ctx context.Context, req *pb.AuthReq) 
 	// Resolve identity + permission IDs. Default = single-realm
 	// session path; api_token swaps in the realm-aware + subset-
 	// narrowed resolver (see resolvePrincipal).
+	if resolvePrincipal == nil {
+		// No rbac, so no token resolver: an activation that serves this
+		// method has authenticate_turnkey, which requires rbac.
+		return nil, Unauthenticated(errNoPrincipalResolver)
+	}
 	prin, err := resolvePrincipal(ctx, h, token)
 	if err != nil {
 		// An expired token says so only to the holder of its key; to anyone
@@ -1449,137 +1415,6 @@ func (h *AuthServiceHandler) presentedToken(raw string) (token string, viaDPoP b
 		return "", false, errAuthnTokenEmpty
 	}
 	return token, viaDPoP, nil
-}
-
-// SignIn is the canonical email+password→bearer-token flow.
-// Three steps in a fixed sequence with one opaque failure mode:
-//
-//  1. GetUserByEmail resolves the principal (and returns the
-//     stored password hash).
-//  2. PasswordHash.VerifyAndRotate compares against the plain
-//     password, and when the stored hash is weaker than the current
-//     settings (an older algorithm or cost) stores the same password
-//     rehashed (rehashOnSignIn). Without it a project that raised its
-//     hashing cost kept every existing account on the old one forever.
-//  3. IssueToken mints the bearer token.
-//
-// Anti-enumeration: every failure path emits the same status.
-// A failed rehash never fails the sign-in: the password was verified, and
-// the next sign-in tries again.
-//
-// Every attempt appends one SignInEvent (method PASSWORD), the refusals too
-// (signin_history.go); the row changes nothing the caller gets.
-func (h *AuthServiceHandler) SignIn(ctx context.Context, req *pb.SignInReq) (_ *pb.SignInResp, err error) {
-	attempt := beginSignIn(ctx, pb.SignInMethod_SIGN_IN_METHOD_PASSWORD)
-	attempt.named(req.GetEmail())
-	attempt.publicComputer = req.GetPublicComputer()
-	defer func() { h.endSignIn(ctx, attempt, err) }()
-
-	// The device key first: without a proof there is no token to issue, and
-	// refusing before the lookup costs nothing and says nothing about the
-	// address.
-	thumbprint, err := mintThumbprint(ctx)
-	if err != nil {
-		return nil, err
-	}
-	userResp, err := h.Query.GetUserByEmail(ctx, &pb.GetUserByEmailReq{Email: normalizeEmail(req.GetEmail())})
-	if err != nil {
-		if status.Code(err) == codes.NotFound {
-			attempt.outcome = pb.SignInOutcome_SIGN_IN_OUTCOME_UNKNOWN_ACCOUNT
-		}
-		// Anti-enumeration: a missing account must cost the same as a wrong
-		// password. Without this, GetUserByEmail returns fast (no argon2) for a
-		// non-existent user but the found path pays the ~argon2 derivation — a
-		// timing oracle that enumerates valid emails. Run a throwaway verify so
-		// the response time doesn't leak account existence. (The opaque
-		// Unauthenticated code is already identical on both paths.)
-		signInDummyVerify(h, req.GetPassword())
-		return nil, UnauthenticatedSignIn(err)
-	}
-	user := userResp.GetUser()
-	attempt.userID, attempt.account = user.GetId(), user
-
-	// The guess budget, before the password: an attempt it refuses is never
-	// checked, the right password included. Refused like a wrong password,
-	// and as slowly, so the refusal tells nobody the account exists.
-	if err := spendSignInBudget(ctx, h, user.GetId(), thumbprint); err != nil {
-		signInDummyVerify(h, req.GetPassword())
-		return nil, UnauthenticatedSignIn(err)
-	}
-	// A stored hash no algorithm can verify — a machine account's "!", an
-	// erased account's placeholder — is refused by Verify at once, without a
-	// derivation. Pay one anyway, so the time of the refusal does not tell
-	// such an account's address apart from an unknown one or a wrong password.
-	if !passwordhash.Verifiable(user.GetPasswordHash()) {
-		signInDummyVerify(h, req.GetPassword())
-		return nil, UnauthenticatedSignIn(errAuthnPasswordMismatch)
-	}
-	ok, _, _ := h.PasswordHash.VerifyAndRotate(user.GetPasswordHash(), req.GetPassword(), h.rehashOnSignIn(ctx, user))
-	if !ok {
-		return nil, UnauthenticatedSignIn(errAuthnPasswordMismatch)
-	}
-	resetSignInBudget(ctx, h, user.GetId(), thumbprint)
-
-	// Disabled-account gate (user_admin feature; no-op otherwise).
-	// Checked AFTER the password verify so a disabled account is
-	// indistinguishable from a wrong password (same opaque
-	// Unauthenticated) — a pre-password check would leak "this account
-	// is disabled" to anyone who knows the email.
-	// Machine accounts never sign in with a password. Checked beside the
-	// disabled gate, after the password verify, so a bot is indistinguishable
-	// from a wrong password (same opaque Unauthenticated).
-	if err := signInBotGate(user); err != nil {
-		return nil, UnauthenticatedSignIn(err)
-	}
-	if err := signInDisabledGate(user); err != nil {
-		return nil, UnauthenticatedSignIn(err)
-	}
-
-	// Register the device the token will be bound to, so the 2FA gate can
-	// make its new-device decision (and bind the challenge to this key). A revoked device is refused here, after
-	// the password: only someone who knows it learns the device's state.
-	dev, err := mintDevice(ctx, h, user.GetId(), thumbprint)
-	attempt.deviceID = dev.id
-	if err != nil {
-		return nil, Unauthenticated(err)
-	}
-
-	// A public-computer sign-in does not lean on trust the device earned
-	// before: whoever sits at a shared computer next may hold the password,
-	// so the second factor is asked as for a new device, and the trust is
-	// neither used nor renewed.
-	trusted := dev.trusted && !attempt.publicComputer
-
-	// Second-factor gate (two_factor feature; no-op otherwise). When it
-	// raises a challenge it returns the mfa_required response and we
-	// stop here WITHOUT issuing a token — VerifyMfa completes the login.
-	// The challenge carries the public-computer choice to VerifyMfa.
-	if resp, challenged, gErr := signInMfaGate(ctx, h, user, thumbprint, trusted, attempt.publicComputer); gErr != nil {
-		return nil, Unauthenticated(gErr)
-	} else if challenged {
-		attempt.outcome = pb.SignInOutcome_SIGN_IN_OUTCOME_MFA_REQUIRED
-		return resp, nil
-	}
-
-	// Trust is renewed for a device that already has it, never granted here:
-	// reaching this line means no second factor was asked for — either the
-	// device is trusted, or `two_factor` is off and there is no factor to
-	// pass. Granting trust on the password alone would let every device that
-	// ever signed in skip the factor once `two_factor_scope=new_devices` is
-	// switched on. A device earns trust by passing VerifyMfa.
-	var trustCutoff *timestamppb.Timestamp
-	if trusted {
-		trustCutoff = dev.trustCutoff
-	}
-	token, err := issueSession(ctx, h, attempt, user.GetId(), dev, trustCutoff)
-	if err != nil {
-		return nil, Unauthenticated(err)
-	}
-	return &pb.SignInResp{
-		UserId:         user.GetId(),
-		Token:          token,
-		PublicComputer: attempt.publicComputer,
-	}, nil
 }
 
 // signInDisabledGate rejects a soft-disabled account on SignIn. Base
@@ -1730,77 +1565,6 @@ func (h *AuthServiceHandler) WhoAmI(ctx context.Context, req *pb.WhoAmIReq) (_ *
 // and for the same reason: a staged file may reference gated queries, this
 // one may not.
 var whoAmIEnrich = func(ctx context.Context, h *AuthServiceHandler, userID string, resp *pb.WhoAmIResp) {
-}
-
-// Logout revokes the caller's CURRENT session token — the base-tier
-// counterpart to SignIn, available without the `devices` feature. It
-// reads the authenticated principal (user_id) plus the session_token_id
-// the gateway threaded in the auth envelope and revokes exactly that one
-// SESSION token via RevokeSessionToken (ownership guarded in the mutation:
-// id AND user_id; reason LOGOUT, the caller as revoked_by). The row stays.
-// The raw bearer never reaches here — only the resolved session token id
-// does, so it's always a session token (the DQL drops the token_type
-// filter — that column is api_token-gated).
-//
-// Idempotent about the SESSION, not about the caller: a token that was already
-// revoked still gets a clean success, because "this session is already gone" is
-// nothing left to do.
-//
-// ⛔ A caller with NO resolvable session token — an API-token bearer, or a
-// direct gRPC call — is REFUSED (FailedPrecondition), not waved through (since
-// auth v0.1.0-rc.4). The reasoning for the refusal is at the branch
-// itself; the short version is that "I was not told which session" is not
-// idempotence.
-//
-// "Log out everywhere / other devices" is the `devices` feature's
-// RevokeAllDevices, not this.
-func (h *AuthServiceHandler) Logout(ctx context.Context, _ *pb.LogoutReq) (*pb.LogoutResp, error) {
-	userID, err := callerUserID(ctx)
-	if err != nil {
-		return nil, Unauthenticated(err)
-	}
-	tokenID := callerSessionTokenID(ctx)
-	if tokenID == "" {
-		// ⛔ REFUSED.
-		//
-		// An empty id means Logout does not know WHICH session to end. That is
-		// not idempotence — idempotence is "this session is already gone, so
-		// there is nothing to do", and the handler below says so by treating a
-		// zero-row revoke as success. This is "I was not told which one", and
-		// answering OK to that is a claim that is not true.
-		//
-		// What an OK would cost: a facade wrapping Logout whose VerifyRes
-		// carries fields 1-3 (the trio documented as the shared contract) and
-		// not field 4 answers every sign-out 200, the UI says "signed out", the
-		// app drops the cookie — and the token keeps working until it expires.
-		// Only a check that takes the token BEFORE signing out and tries it
-		// after sees that; a check on the status code passes. On a shared or
-		// stolen machine that is the difference between logged out and logged
-		// in without it showing.
-		//
-		// The envelope cannot tell the two blank cases apart — AuthResp carries
-		// no token type — so the refusal names both. An API-token bearer has no
-		// session to end and was ALSO getting a false OK; RevokeApiToken is the
-		// operation for that, and being told so beats being told nothing.
-		return nil, status.Error(codes.FailedPrecondition,
-			"logout: the request carries no session token id, so there is no session to end — "+
-				"either the caller is an API-token bearer (use RevokeApiToken; an API token is not a session), "+
-				"or the auth envelope reaching this handler is missing AuthResp.session_token_id (field 4), "+
-				"which a hand-written facade VerifyRes must carry for logout to revoke anything")
-	}
-	if _, err := h.Mutation.RevokeSessionToken(ctx, &pb.RevokeSessionTokenReq{
-		TokenId:    tokenID,
-		UserId:     userID,
-		TokenType:  pb.TokenType_TOKEN_TYPE_SESSION,
-		Thumbprint: requestThumbprint(ctx),
-	}); err != nil {
-		// Already-revoked token (zero rows → NotFound) is an idempotent
-		// logout success; anything else propagates.
-		if e := notFoundOK(err); e != nil {
-			return nil, e
-		}
-	}
-	return &pb.LogoutResp{}, nil
 }
 
 // notFoundOK turns a storage NotFound into success. The write primitives

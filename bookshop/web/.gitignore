@@ -1,0 +1,4 @@
+# The generated client (w17ctl codegen writes it; never commit it).
+/api/
+node_modules/
+/dist/

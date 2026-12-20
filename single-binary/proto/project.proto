@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+// The project file (w17/project.proto): what the whole project shares. On
+// the 0.3 contract a file store is declared here once, and every process
+// reads it from W17_STORE_<NAME>_DSN.
+//
+// Two stores, because of who WRITES each:
+//
+//   - `app-uploads` is the gateway's: it streams an upload in, derives the
+//     key, and the business tier reads the file back through the handle
+//     stored in the column (NotesFacade.ReadAttachment).
+//   - `app-exports` is the business tier's: NotesFacade.ExportNote renders a
+//     file and puts it (its fields declare `upload.writer: WRITER_BUSINESS`).
+//
+// This is the COMPOSED example on purpose: the gateway and the business tier
+// are one process here, so it is what proves both resolve the same store
+// from the one DSN — a second root for the reader would turn every read
+// into a not-found.
+package single_binary.project;
+
+import "w17/project.proto";
+
+option (w17.project) = {
+  stores: [
+    { name: "app-uploads", kind: KIND_OBJECT },
+    { name: "app-exports", kind: KIND_OBJECT }
+  ]
+};

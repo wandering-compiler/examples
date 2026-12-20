@@ -11,7 +11,7 @@ syntax = "proto3";
 
 package w17lock.app.events;
 
-option go_package = "github.com/wandering-compiler/examples/single-binary/gen/pb/domains/app/events;eventspb";
+option go_package = "github.com/wandering-compiler/examples/single-binary/pb/domains/app/events;eventspb";
 
 import "w17/lock.proto";
 import "domains/app/admin_auth/events/auth_events.proto";

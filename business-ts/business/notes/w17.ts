@@ -20,7 +20,7 @@
 // a generated Go process beside it: `clients.egress("quotes")` and
 // `clients.store("notes-exports")`.
 
-import { distx, forUser, onCommit, paging, Status } from "@w17/business";
+import { Code, distx, onCommit, paging, userError } from "@w17/business";
 import type {
   AnyMessage,
   Clients,
@@ -40,6 +40,12 @@ const QUERY = PKG + "NoteQuery";
 const MUTATION = PKG + "NoteMutation";
 
 const ROLLBACK_PREFIX = "rollback:";
+
+// The sentence CreateNoteInTx refuses a rollback with: a msgid, the English
+// source text. A top-level const, so the SDK's extractor (run by `w17ctl
+// codegen` on this machine) puts it in w17/languages/notes/*.po, where cs.po
+// translates it; {batch} is filled after translating.
+const MSG_ROLLED_BACK = "The note in batch {batch} was written and rolled back, as its title asked.";
 
 // The table field ExportNote's file is for, by full proto name: it names the
 // placement (bucket path, sub-bucketing, size cap) and, through it, the
@@ -112,11 +118,13 @@ class NotesService {
 
       if ((req.title as string).startsWith(ROLLBACK_PREFIX)) {
         // After the write: the rollback is what removes it.
-        throw forUser(
-          Status.FAILED_PRECONDITION,
-          "ROLLED_BACK",
-          "the note was written and rolled back, as its title asked",
-        );
+        // The sentence is translated into the caller's language
+        // (w17-language, from Accept-Language) when the error leaves the
+        // handler; `dev` is the operator's copy for the logs.
+        throw userError(Code.FAILED_PRECONDITION, "ROLLED_BACK", MSG_ROLLED_BACK, {
+          params: { batch: req.batch as string },
+          dev: "the note was written and rolled back, as its title asked",
+        });
       }
       return note;
     });

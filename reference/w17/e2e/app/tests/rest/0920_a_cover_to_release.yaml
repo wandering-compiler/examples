@@ -1,0 +1,21 @@
+# The file GC, part 1 of 4: a cover the suite releases.
+#
+# TaskCover.image_path has `retention: "immediately"` (the store's default is
+# 14d): once no row references a cover, the first `gc` run an hour later
+# deletes it and its variants (the suite's run lowers that floor). This task is created for the purpose, so
+# deleting it (0922) releases exactly this cover — through the FK cascade
+# task_covers.task_id → tasks, which Postgres fires the GC trigger for.
+#
+# A real PNG, so the gateway renders its variants (thumb, card) beside it:
+# `gc` deletes those too (`<key>~thumb`, `<key>~card`).
+method: tasks.TaskMutation.UploadTaskCover
+pre:
+    - fixtures/a_task.yaml
+input:
+    task_id: ${task.id}
+files:
+    - part: image
+      filename: released.png
+      image: {format: png, width: 64, height: 64}
+expect:
+    id: {capture: released_cover.id, match: {matcher: not_empty}}
