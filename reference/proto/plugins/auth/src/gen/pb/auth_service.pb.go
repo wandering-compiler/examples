@@ -417,8 +417,13 @@ type SignInResp struct {
 	// public_computer — echoes the request's choice on a response that carries
 	// a token: the client keeps a public-computer token in session storage only.
 	PublicComputer bool `protobuf:"varint,6,opt,name=public_computer,json=publicComputer,proto3" json:"public_computer,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// expires_at — when the issued session ends (session_token_ttl_seconds, or
+	// public_session_ttl_seconds for a public computer), on a response that
+	// carries a token; unset otherwise. A web session's cookie lives exactly
+	// this long: the gateway takes its Max-Age from it.
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SignInResp) Reset() {
@@ -470,6 +475,13 @@ func (x *SignInResp) GetPublicComputer() bool {
 		return x.PublicComputer
 	}
 	return false
+}
+
+func (x *SignInResp) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
 }
 
 // SignUpReq / SignUpResp — canonical register-and-issue-token
@@ -591,8 +603,11 @@ type SignUpResp struct {
 	Token  string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
 	// Echoes the request's public_computer when a session was issued.
 	PublicComputer bool `protobuf:"varint,5,opt,name=public_computer,json=publicComputer,proto3" json:"public_computer,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// When the issued session ends (as SignInResp.expires_at); unset when no
+	// session was issued (sign_up_confirmation).
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SignUpResp) Reset() {
@@ -644,6 +659,13 @@ func (x *SignUpResp) GetPublicComputer() bool {
 		return x.PublicComputer
 	}
 	return false
+}
+
+func (x *SignUpResp) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
 }
 
 // WhoAmIReq / WhoAmIResp — current-principal probe. The FE calls
@@ -4120,12 +4142,14 @@ const file_business_auth_service_proto_rawDesc = "" +
 	"\tSignInReq\x12\x1f\n" +
 	"\x05email\x18\x01 \x01(\tB\t\xca\xf3\x18\x05\b\x04@\xc0\x02R\x05email\x12\"\n" +
 	"\bpassword\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02\bBR\bpassword\x12'\n" +
-	"\x0fpublic_computer\x18\x03 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_in_turnkey\"\xa6\x01\n" +
+	"\x0fpublic_computer\x18\x03 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_in_turnkey\"\xe9\x01\n" +
 	"\n" +
 	"SignInResp\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId\x12\x1f\n" +
 	"\x05token\x18\x02 \x01(\tB\t\xca\xf3\x18\x050\x01\x98\x01\x01R\x05token\x12'\n" +
-	"\x0fpublic_computer\x18\x06 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_in_turnkeyJ\x04\b\x05\x10\x06R\x12device_trust_token\"\x83\x02\n" +
+	"\x0fpublic_computer\x18\x06 \x01(\bR\x0epublicComputer\x12A\n" +
+	"\n" +
+	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x06\xca\xf3\x18\x02\b\x16R\texpiresAt:\x13\xfa\xf4\x18\x0fsign_in_turnkeyJ\x04\b\x05\x10\x06R\x12device_trust_token\"\x83\x02\n" +
 	"\tSignUpReq\x12\x1f\n" +
 	"\x05email\x18\x01 \x01(\tB\t\xca\xf3\x18\x05\b\x04@\xc0\x02R\x05email\x12\"\n" +
 	"\bpassword\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02\bBR\bpassword\x121\n" +
@@ -4134,12 +4158,14 @@ const file_business_auth_service_proto_rawDesc = "" +
 	"\x0fpublic_computer\x18\x05 \x01(\bR\x0epublicComputer\x12:\n" +
 	"\vsignup_host\x18\x06 \x01(\tB\x19\xca\xf3\x18\a\b\x01 \x01@\xfd\x01\x92\xf5\x18\n" +
 	"org_signupR\n" +
-	"signupHost:\x13\xfa\xf4\x18\x0fsign_up_turnkeyJ\x04\b\x03\x10\x04\"\x8c\x01\n" +
+	"signupHost:\x13\xfa\xf4\x18\x0fsign_up_turnkeyJ\x04\b\x03\x10\x04\"\xcf\x01\n" +
 	"\n" +
 	"SignUpResp\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId\x12\x1f\n" +
 	"\x05token\x18\x02 \x01(\tB\t\xca\xf3\x18\x050\x01\x98\x01\x01R\x05token\x12'\n" +
-	"\x0fpublic_computer\x18\x05 \x01(\bR\x0epublicComputer:\x13\xfa\xf4\x18\x0fsign_up_turnkey\"%\n" +
+	"\x0fpublic_computer\x18\x05 \x01(\bR\x0epublicComputer\x12A\n" +
+	"\n" +
+	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xca\xf3\x18\x02\b\x16R\texpiresAt:\x13\xfa\xf4\x18\x0fsign_up_turnkey\"%\n" +
 	"\tWhoAmIReq:\x18\xfa\xf4\x18\x14authenticate_turnkey\"\xca\x01\n" +
 	"\n" +
 	"WhoAmIResp\x12\x1f\n" +
@@ -4518,9 +4544,9 @@ var file_business_auth_service_proto_goTypes = []any{
 	nil,                                   // 69: w17.contrib.auth.ResolveUserReq.HeadersEntry
 	nil,                                   // 70: w17.contrib.auth.AuthResp.ScopesEntry
 	nil,                                   // 71: w17.contrib.auth.AuthResp.LabelsEntry
-	(*UserOrg)(nil),                       // 72: w17.contrib.auth.UserOrg
-	(*SignInEvent)(nil),                   // 73: w17.contrib.auth.SignInEvent
-	(*timestamppb.Timestamp)(nil),         // 74: google.protobuf.Timestamp
+	(*timestamppb.Timestamp)(nil),         // 72: google.protobuf.Timestamp
+	(*UserOrg)(nil),                       // 73: w17.contrib.auth.UserOrg
+	(*SignInEvent)(nil),                   // 74: w17.contrib.auth.SignInEvent
 	(*ApiTokenInfo)(nil),                  // 75: w17.contrib.auth.ApiTokenInfo
 	(OAuthGrantKind)(0),                   // 76: w17.contrib.auth.OAuthGrantKind
 }
@@ -4529,97 +4555,99 @@ var file_business_auth_service_proto_depIdxs = []int32{
 	69, // 1: w17.contrib.auth.ResolveUserReq.headers:type_name -> w17.contrib.auth.ResolveUserReq.HeadersEntry
 	70, // 2: w17.contrib.auth.AuthResp.scopes:type_name -> w17.contrib.auth.AuthResp.ScopesEntry
 	71, // 3: w17.contrib.auth.AuthResp.labels:type_name -> w17.contrib.auth.AuthResp.LabelsEntry
-	72, // 4: w17.contrib.auth.WhoAmIResp.orgs:type_name -> w17.contrib.auth.UserOrg
-	73, // 5: w17.contrib.auth.ListMySignInEventsResp.events:type_name -> w17.contrib.auth.SignInEvent
-	74, // 6: w17.contrib.auth.CreateApiTokenReq.expires_at:type_name -> google.protobuf.Timestamp
-	74, // 7: w17.contrib.auth.CreateApiTokenResp.expires_at:type_name -> google.protobuf.Timestamp
-	75, // 8: w17.contrib.auth.ListApiTokensResp.tokens:type_name -> w17.contrib.auth.ApiTokenInfo
-	27, // 9: w17.contrib.auth.ListOrgMembersResp.members:type_name -> w17.contrib.auth.OrgMember
-	74, // 10: w17.contrib.auth.OrgMember.joined_at:type_name -> google.protobuf.Timestamp
-	74, // 11: w17.contrib.auth.RegisterOAuthClientResp.issued_at:type_name -> google.protobuf.Timestamp
-	76, // 12: w17.contrib.auth.GetOAuthAuthorizationResp.kind:type_name -> w17.contrib.auth.OAuthGrantKind
-	74, // 13: w17.contrib.auth.GetOAuthAuthorizationResp.expires_at:type_name -> google.protobuf.Timestamp
-	35, // 14: w17.contrib.auth.GetOAuthAuthorizationResp.orgs:type_name -> w17.contrib.auth.OAuthConsentOrg
-	74, // 15: w17.contrib.auth.MyOAuthGrant.created_at:type_name -> google.protobuf.Timestamp
-	74, // 16: w17.contrib.auth.MyOAuthGrant.last_used_at:type_name -> google.protobuf.Timestamp
-	74, // 17: w17.contrib.auth.MyOAuthGrant.expires_at:type_name -> google.protobuf.Timestamp
-	46, // 18: w17.contrib.auth.ListMyOAuthGrantsResp.grants:type_name -> w17.contrib.auth.MyOAuthGrant
-	56, // 19: w17.contrib.auth.ListOrgHostsResp.hosts:type_name -> w17.contrib.auth.OrgHostInfo
-	74, // 20: w17.contrib.auth.OrgHostInfo.bound_at:type_name -> google.protobuf.Timestamp
-	65, // 21: w17.contrib.auth.ListOrgSignUpPoliciesResp.policies:type_name -> w17.contrib.auth.OrgSignUpPolicyInfo
-	74, // 22: w17.contrib.auth.OrgSignUpPolicyInfo.set_at:type_name -> google.protobuf.Timestamp
-	72, // 23: w17.contrib.auth.ListMyOrgsResp.orgs:type_name -> w17.contrib.auth.UserOrg
-	0,  // 24: w17.contrib.auth.AuthService.Authenticate:input_type -> w17.contrib.auth.AuthReq
-	0,  // 25: w17.contrib.auth.AuthService.AuthenticateAdmin:input_type -> w17.contrib.auth.AuthReq
-	1,  // 26: w17.contrib.auth.AuthService.ResolveUser:input_type -> w17.contrib.auth.ResolveUserReq
-	3,  // 27: w17.contrib.auth.AuthService.SignIn:input_type -> w17.contrib.auth.SignInReq
-	5,  // 28: w17.contrib.auth.AuthService.SignUp:input_type -> w17.contrib.auth.SignUpReq
-	7,  // 29: w17.contrib.auth.AuthService.WhoAmI:input_type -> w17.contrib.auth.WhoAmIReq
-	9,  // 30: w17.contrib.auth.AuthService.Logout:input_type -> w17.contrib.auth.LogoutReq
-	11, // 31: w17.contrib.auth.AuthService.ListMySignInEvents:input_type -> w17.contrib.auth.ListMySignInEventsReq
-	13, // 32: w17.contrib.auth.AuthService.CreateApiToken:input_type -> w17.contrib.auth.CreateApiTokenReq
-	15, // 33: w17.contrib.auth.AuthService.ListApiTokens:input_type -> w17.contrib.auth.ListApiTokensReq
-	17, // 34: w17.contrib.auth.AuthService.RevokeApiToken:input_type -> w17.contrib.auth.RevokeApiTokenReq
-	66, // 35: w17.contrib.auth.AuthService.ListMyOrgs:input_type -> w17.contrib.auth.ListMyOrgsReq
-	28, // 36: w17.contrib.auth.AuthService.GetOAuthServerSettings:input_type -> w17.contrib.auth.GetOAuthServerSettingsReq
-	30, // 37: w17.contrib.auth.AuthService.RegisterOAuthClient:input_type -> w17.contrib.auth.RegisterOAuthClientReq
-	32, // 38: w17.contrib.auth.AuthService.BeginOAuthAuthorization:input_type -> w17.contrib.auth.BeginOAuthAuthorizationReq
-	34, // 39: w17.contrib.auth.AuthService.GetOAuthAuthorization:input_type -> w17.contrib.auth.GetOAuthAuthorizationReq
-	37, // 40: w17.contrib.auth.AuthService.ApproveOAuthAuthorization:input_type -> w17.contrib.auth.ApproveOAuthAuthorizationReq
-	39, // 41: w17.contrib.auth.AuthService.DenyOAuthAuthorization:input_type -> w17.contrib.auth.DenyOAuthAuthorizationReq
-	41, // 42: w17.contrib.auth.AuthService.ExchangeOAuthToken:input_type -> w17.contrib.auth.ExchangeOAuthTokenReq
-	43, // 43: w17.contrib.auth.AuthService.RevokeOAuthToken:input_type -> w17.contrib.auth.RevokeOAuthTokenReq
-	45, // 44: w17.contrib.auth.AuthService.ListMyOAuthGrants:input_type -> w17.contrib.auth.ListMyOAuthGrantsReq
-	48, // 45: w17.contrib.auth.AuthService.RevokeMyOAuthGrant:input_type -> w17.contrib.auth.RevokeMyOAuthGrantReq
-	25, // 46: w17.contrib.auth.AuthService.ListOrgMembers:input_type -> w17.contrib.auth.ListOrgMembersReq
-	19, // 47: w17.contrib.auth.AuthService.UpdateOrgMembershipRole:input_type -> w17.contrib.auth.UpdateOrgMembershipRoleReq
-	21, // 48: w17.contrib.auth.AuthService.RemoveOrgMembership:input_type -> w17.contrib.auth.RemoveOrgMembershipReq
-	23, // 49: w17.contrib.auth.AuthService.RemoveOrganization:input_type -> w17.contrib.auth.RemoveOrganizationReq
-	50, // 50: w17.contrib.auth.AuthService.BindOrgHost:input_type -> w17.contrib.auth.BindOrgHostReq
-	52, // 51: w17.contrib.auth.AuthService.UnbindOrgHost:input_type -> w17.contrib.auth.UnbindOrgHostReq
-	54, // 52: w17.contrib.auth.AuthService.ListOrgHosts:input_type -> w17.contrib.auth.ListOrgHostsReq
-	57, // 53: w17.contrib.auth.AuthService.GetHostOrg:input_type -> w17.contrib.auth.GetHostOrgReq
-	59, // 54: w17.contrib.auth.AuthService.SetOrgSignUpPolicy:input_type -> w17.contrib.auth.SetOrgSignUpPolicyReq
-	61, // 55: w17.contrib.auth.AuthService.ClearOrgSignUpPolicy:input_type -> w17.contrib.auth.ClearOrgSignUpPolicyReq
-	63, // 56: w17.contrib.auth.AuthService.ListOrgSignUpPolicies:input_type -> w17.contrib.auth.ListOrgSignUpPoliciesReq
-	2,  // 57: w17.contrib.auth.AuthService.Authenticate:output_type -> w17.contrib.auth.AuthResp
-	2,  // 58: w17.contrib.auth.AuthService.AuthenticateAdmin:output_type -> w17.contrib.auth.AuthResp
-	2,  // 59: w17.contrib.auth.AuthService.ResolveUser:output_type -> w17.contrib.auth.AuthResp
-	4,  // 60: w17.contrib.auth.AuthService.SignIn:output_type -> w17.contrib.auth.SignInResp
-	6,  // 61: w17.contrib.auth.AuthService.SignUp:output_type -> w17.contrib.auth.SignUpResp
-	8,  // 62: w17.contrib.auth.AuthService.WhoAmI:output_type -> w17.contrib.auth.WhoAmIResp
-	10, // 63: w17.contrib.auth.AuthService.Logout:output_type -> w17.contrib.auth.LogoutResp
-	12, // 64: w17.contrib.auth.AuthService.ListMySignInEvents:output_type -> w17.contrib.auth.ListMySignInEventsResp
-	14, // 65: w17.contrib.auth.AuthService.CreateApiToken:output_type -> w17.contrib.auth.CreateApiTokenResp
-	16, // 66: w17.contrib.auth.AuthService.ListApiTokens:output_type -> w17.contrib.auth.ListApiTokensResp
-	18, // 67: w17.contrib.auth.AuthService.RevokeApiToken:output_type -> w17.contrib.auth.RevokeApiTokenResp
-	67, // 68: w17.contrib.auth.AuthService.ListMyOrgs:output_type -> w17.contrib.auth.ListMyOrgsResp
-	29, // 69: w17.contrib.auth.AuthService.GetOAuthServerSettings:output_type -> w17.contrib.auth.GetOAuthServerSettingsResp
-	31, // 70: w17.contrib.auth.AuthService.RegisterOAuthClient:output_type -> w17.contrib.auth.RegisterOAuthClientResp
-	33, // 71: w17.contrib.auth.AuthService.BeginOAuthAuthorization:output_type -> w17.contrib.auth.BeginOAuthAuthorizationResp
-	36, // 72: w17.contrib.auth.AuthService.GetOAuthAuthorization:output_type -> w17.contrib.auth.GetOAuthAuthorizationResp
-	38, // 73: w17.contrib.auth.AuthService.ApproveOAuthAuthorization:output_type -> w17.contrib.auth.ApproveOAuthAuthorizationResp
-	40, // 74: w17.contrib.auth.AuthService.DenyOAuthAuthorization:output_type -> w17.contrib.auth.DenyOAuthAuthorizationResp
-	42, // 75: w17.contrib.auth.AuthService.ExchangeOAuthToken:output_type -> w17.contrib.auth.ExchangeOAuthTokenResp
-	44, // 76: w17.contrib.auth.AuthService.RevokeOAuthToken:output_type -> w17.contrib.auth.RevokeOAuthTokenResp
-	47, // 77: w17.contrib.auth.AuthService.ListMyOAuthGrants:output_type -> w17.contrib.auth.ListMyOAuthGrantsResp
-	49, // 78: w17.contrib.auth.AuthService.RevokeMyOAuthGrant:output_type -> w17.contrib.auth.RevokeMyOAuthGrantResp
-	26, // 79: w17.contrib.auth.AuthService.ListOrgMembers:output_type -> w17.contrib.auth.ListOrgMembersResp
-	20, // 80: w17.contrib.auth.AuthService.UpdateOrgMembershipRole:output_type -> w17.contrib.auth.UpdateOrgMembershipRoleResp
-	22, // 81: w17.contrib.auth.AuthService.RemoveOrgMembership:output_type -> w17.contrib.auth.RemoveOrgMembershipResp
-	24, // 82: w17.contrib.auth.AuthService.RemoveOrganization:output_type -> w17.contrib.auth.RemoveOrganizationResp
-	51, // 83: w17.contrib.auth.AuthService.BindOrgHost:output_type -> w17.contrib.auth.BindOrgHostResp
-	53, // 84: w17.contrib.auth.AuthService.UnbindOrgHost:output_type -> w17.contrib.auth.UnbindOrgHostResp
-	55, // 85: w17.contrib.auth.AuthService.ListOrgHosts:output_type -> w17.contrib.auth.ListOrgHostsResp
-	58, // 86: w17.contrib.auth.AuthService.GetHostOrg:output_type -> w17.contrib.auth.HostOrgResp
-	60, // 87: w17.contrib.auth.AuthService.SetOrgSignUpPolicy:output_type -> w17.contrib.auth.SetOrgSignUpPolicyResp
-	62, // 88: w17.contrib.auth.AuthService.ClearOrgSignUpPolicy:output_type -> w17.contrib.auth.ClearOrgSignUpPolicyResp
-	64, // 89: w17.contrib.auth.AuthService.ListOrgSignUpPolicies:output_type -> w17.contrib.auth.ListOrgSignUpPoliciesResp
-	57, // [57:90] is the sub-list for method output_type
-	24, // [24:57] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	72, // 4: w17.contrib.auth.SignInResp.expires_at:type_name -> google.protobuf.Timestamp
+	72, // 5: w17.contrib.auth.SignUpResp.expires_at:type_name -> google.protobuf.Timestamp
+	73, // 6: w17.contrib.auth.WhoAmIResp.orgs:type_name -> w17.contrib.auth.UserOrg
+	74, // 7: w17.contrib.auth.ListMySignInEventsResp.events:type_name -> w17.contrib.auth.SignInEvent
+	72, // 8: w17.contrib.auth.CreateApiTokenReq.expires_at:type_name -> google.protobuf.Timestamp
+	72, // 9: w17.contrib.auth.CreateApiTokenResp.expires_at:type_name -> google.protobuf.Timestamp
+	75, // 10: w17.contrib.auth.ListApiTokensResp.tokens:type_name -> w17.contrib.auth.ApiTokenInfo
+	27, // 11: w17.contrib.auth.ListOrgMembersResp.members:type_name -> w17.contrib.auth.OrgMember
+	72, // 12: w17.contrib.auth.OrgMember.joined_at:type_name -> google.protobuf.Timestamp
+	72, // 13: w17.contrib.auth.RegisterOAuthClientResp.issued_at:type_name -> google.protobuf.Timestamp
+	76, // 14: w17.contrib.auth.GetOAuthAuthorizationResp.kind:type_name -> w17.contrib.auth.OAuthGrantKind
+	72, // 15: w17.contrib.auth.GetOAuthAuthorizationResp.expires_at:type_name -> google.protobuf.Timestamp
+	35, // 16: w17.contrib.auth.GetOAuthAuthorizationResp.orgs:type_name -> w17.contrib.auth.OAuthConsentOrg
+	72, // 17: w17.contrib.auth.MyOAuthGrant.created_at:type_name -> google.protobuf.Timestamp
+	72, // 18: w17.contrib.auth.MyOAuthGrant.last_used_at:type_name -> google.protobuf.Timestamp
+	72, // 19: w17.contrib.auth.MyOAuthGrant.expires_at:type_name -> google.protobuf.Timestamp
+	46, // 20: w17.contrib.auth.ListMyOAuthGrantsResp.grants:type_name -> w17.contrib.auth.MyOAuthGrant
+	56, // 21: w17.contrib.auth.ListOrgHostsResp.hosts:type_name -> w17.contrib.auth.OrgHostInfo
+	72, // 22: w17.contrib.auth.OrgHostInfo.bound_at:type_name -> google.protobuf.Timestamp
+	65, // 23: w17.contrib.auth.ListOrgSignUpPoliciesResp.policies:type_name -> w17.contrib.auth.OrgSignUpPolicyInfo
+	72, // 24: w17.contrib.auth.OrgSignUpPolicyInfo.set_at:type_name -> google.protobuf.Timestamp
+	73, // 25: w17.contrib.auth.ListMyOrgsResp.orgs:type_name -> w17.contrib.auth.UserOrg
+	0,  // 26: w17.contrib.auth.AuthService.Authenticate:input_type -> w17.contrib.auth.AuthReq
+	0,  // 27: w17.contrib.auth.AuthService.AuthenticateAdmin:input_type -> w17.contrib.auth.AuthReq
+	1,  // 28: w17.contrib.auth.AuthService.ResolveUser:input_type -> w17.contrib.auth.ResolveUserReq
+	3,  // 29: w17.contrib.auth.AuthService.SignIn:input_type -> w17.contrib.auth.SignInReq
+	5,  // 30: w17.contrib.auth.AuthService.SignUp:input_type -> w17.contrib.auth.SignUpReq
+	7,  // 31: w17.contrib.auth.AuthService.WhoAmI:input_type -> w17.contrib.auth.WhoAmIReq
+	9,  // 32: w17.contrib.auth.AuthService.Logout:input_type -> w17.contrib.auth.LogoutReq
+	11, // 33: w17.contrib.auth.AuthService.ListMySignInEvents:input_type -> w17.contrib.auth.ListMySignInEventsReq
+	13, // 34: w17.contrib.auth.AuthService.CreateApiToken:input_type -> w17.contrib.auth.CreateApiTokenReq
+	15, // 35: w17.contrib.auth.AuthService.ListApiTokens:input_type -> w17.contrib.auth.ListApiTokensReq
+	17, // 36: w17.contrib.auth.AuthService.RevokeApiToken:input_type -> w17.contrib.auth.RevokeApiTokenReq
+	66, // 37: w17.contrib.auth.AuthService.ListMyOrgs:input_type -> w17.contrib.auth.ListMyOrgsReq
+	28, // 38: w17.contrib.auth.AuthService.GetOAuthServerSettings:input_type -> w17.contrib.auth.GetOAuthServerSettingsReq
+	30, // 39: w17.contrib.auth.AuthService.RegisterOAuthClient:input_type -> w17.contrib.auth.RegisterOAuthClientReq
+	32, // 40: w17.contrib.auth.AuthService.BeginOAuthAuthorization:input_type -> w17.contrib.auth.BeginOAuthAuthorizationReq
+	34, // 41: w17.contrib.auth.AuthService.GetOAuthAuthorization:input_type -> w17.contrib.auth.GetOAuthAuthorizationReq
+	37, // 42: w17.contrib.auth.AuthService.ApproveOAuthAuthorization:input_type -> w17.contrib.auth.ApproveOAuthAuthorizationReq
+	39, // 43: w17.contrib.auth.AuthService.DenyOAuthAuthorization:input_type -> w17.contrib.auth.DenyOAuthAuthorizationReq
+	41, // 44: w17.contrib.auth.AuthService.ExchangeOAuthToken:input_type -> w17.contrib.auth.ExchangeOAuthTokenReq
+	43, // 45: w17.contrib.auth.AuthService.RevokeOAuthToken:input_type -> w17.contrib.auth.RevokeOAuthTokenReq
+	45, // 46: w17.contrib.auth.AuthService.ListMyOAuthGrants:input_type -> w17.contrib.auth.ListMyOAuthGrantsReq
+	48, // 47: w17.contrib.auth.AuthService.RevokeMyOAuthGrant:input_type -> w17.contrib.auth.RevokeMyOAuthGrantReq
+	25, // 48: w17.contrib.auth.AuthService.ListOrgMembers:input_type -> w17.contrib.auth.ListOrgMembersReq
+	19, // 49: w17.contrib.auth.AuthService.UpdateOrgMembershipRole:input_type -> w17.contrib.auth.UpdateOrgMembershipRoleReq
+	21, // 50: w17.contrib.auth.AuthService.RemoveOrgMembership:input_type -> w17.contrib.auth.RemoveOrgMembershipReq
+	23, // 51: w17.contrib.auth.AuthService.RemoveOrganization:input_type -> w17.contrib.auth.RemoveOrganizationReq
+	50, // 52: w17.contrib.auth.AuthService.BindOrgHost:input_type -> w17.contrib.auth.BindOrgHostReq
+	52, // 53: w17.contrib.auth.AuthService.UnbindOrgHost:input_type -> w17.contrib.auth.UnbindOrgHostReq
+	54, // 54: w17.contrib.auth.AuthService.ListOrgHosts:input_type -> w17.contrib.auth.ListOrgHostsReq
+	57, // 55: w17.contrib.auth.AuthService.GetHostOrg:input_type -> w17.contrib.auth.GetHostOrgReq
+	59, // 56: w17.contrib.auth.AuthService.SetOrgSignUpPolicy:input_type -> w17.contrib.auth.SetOrgSignUpPolicyReq
+	61, // 57: w17.contrib.auth.AuthService.ClearOrgSignUpPolicy:input_type -> w17.contrib.auth.ClearOrgSignUpPolicyReq
+	63, // 58: w17.contrib.auth.AuthService.ListOrgSignUpPolicies:input_type -> w17.contrib.auth.ListOrgSignUpPoliciesReq
+	2,  // 59: w17.contrib.auth.AuthService.Authenticate:output_type -> w17.contrib.auth.AuthResp
+	2,  // 60: w17.contrib.auth.AuthService.AuthenticateAdmin:output_type -> w17.contrib.auth.AuthResp
+	2,  // 61: w17.contrib.auth.AuthService.ResolveUser:output_type -> w17.contrib.auth.AuthResp
+	4,  // 62: w17.contrib.auth.AuthService.SignIn:output_type -> w17.contrib.auth.SignInResp
+	6,  // 63: w17.contrib.auth.AuthService.SignUp:output_type -> w17.contrib.auth.SignUpResp
+	8,  // 64: w17.contrib.auth.AuthService.WhoAmI:output_type -> w17.contrib.auth.WhoAmIResp
+	10, // 65: w17.contrib.auth.AuthService.Logout:output_type -> w17.contrib.auth.LogoutResp
+	12, // 66: w17.contrib.auth.AuthService.ListMySignInEvents:output_type -> w17.contrib.auth.ListMySignInEventsResp
+	14, // 67: w17.contrib.auth.AuthService.CreateApiToken:output_type -> w17.contrib.auth.CreateApiTokenResp
+	16, // 68: w17.contrib.auth.AuthService.ListApiTokens:output_type -> w17.contrib.auth.ListApiTokensResp
+	18, // 69: w17.contrib.auth.AuthService.RevokeApiToken:output_type -> w17.contrib.auth.RevokeApiTokenResp
+	67, // 70: w17.contrib.auth.AuthService.ListMyOrgs:output_type -> w17.contrib.auth.ListMyOrgsResp
+	29, // 71: w17.contrib.auth.AuthService.GetOAuthServerSettings:output_type -> w17.contrib.auth.GetOAuthServerSettingsResp
+	31, // 72: w17.contrib.auth.AuthService.RegisterOAuthClient:output_type -> w17.contrib.auth.RegisterOAuthClientResp
+	33, // 73: w17.contrib.auth.AuthService.BeginOAuthAuthorization:output_type -> w17.contrib.auth.BeginOAuthAuthorizationResp
+	36, // 74: w17.contrib.auth.AuthService.GetOAuthAuthorization:output_type -> w17.contrib.auth.GetOAuthAuthorizationResp
+	38, // 75: w17.contrib.auth.AuthService.ApproveOAuthAuthorization:output_type -> w17.contrib.auth.ApproveOAuthAuthorizationResp
+	40, // 76: w17.contrib.auth.AuthService.DenyOAuthAuthorization:output_type -> w17.contrib.auth.DenyOAuthAuthorizationResp
+	42, // 77: w17.contrib.auth.AuthService.ExchangeOAuthToken:output_type -> w17.contrib.auth.ExchangeOAuthTokenResp
+	44, // 78: w17.contrib.auth.AuthService.RevokeOAuthToken:output_type -> w17.contrib.auth.RevokeOAuthTokenResp
+	47, // 79: w17.contrib.auth.AuthService.ListMyOAuthGrants:output_type -> w17.contrib.auth.ListMyOAuthGrantsResp
+	49, // 80: w17.contrib.auth.AuthService.RevokeMyOAuthGrant:output_type -> w17.contrib.auth.RevokeMyOAuthGrantResp
+	26, // 81: w17.contrib.auth.AuthService.ListOrgMembers:output_type -> w17.contrib.auth.ListOrgMembersResp
+	20, // 82: w17.contrib.auth.AuthService.UpdateOrgMembershipRole:output_type -> w17.contrib.auth.UpdateOrgMembershipRoleResp
+	22, // 83: w17.contrib.auth.AuthService.RemoveOrgMembership:output_type -> w17.contrib.auth.RemoveOrgMembershipResp
+	24, // 84: w17.contrib.auth.AuthService.RemoveOrganization:output_type -> w17.contrib.auth.RemoveOrganizationResp
+	51, // 85: w17.contrib.auth.AuthService.BindOrgHost:output_type -> w17.contrib.auth.BindOrgHostResp
+	53, // 86: w17.contrib.auth.AuthService.UnbindOrgHost:output_type -> w17.contrib.auth.UnbindOrgHostResp
+	55, // 87: w17.contrib.auth.AuthService.ListOrgHosts:output_type -> w17.contrib.auth.ListOrgHostsResp
+	58, // 88: w17.contrib.auth.AuthService.GetHostOrg:output_type -> w17.contrib.auth.HostOrgResp
+	60, // 89: w17.contrib.auth.AuthService.SetOrgSignUpPolicy:output_type -> w17.contrib.auth.SetOrgSignUpPolicyResp
+	62, // 90: w17.contrib.auth.AuthService.ClearOrgSignUpPolicy:output_type -> w17.contrib.auth.ClearOrgSignUpPolicyResp
+	64, // 91: w17.contrib.auth.AuthService.ListOrgSignUpPolicies:output_type -> w17.contrib.auth.ListOrgSignUpPoliciesResp
+	59, // [59:92] is the sub-list for method output_type
+	26, // [26:59] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_business_auth_service_proto_init() }
@@ -4648,4 +4676,4 @@ func file_business_auth_service_proto_init() {
 	file_business_auth_service_proto_depIdxs = nil
 }
 
-// emit-sha256: e0b8f609cfbf302e3b5003cab761461f018d78f2d4f5f8fc10306955a7ca1334
+// emit-sha256: 0c22a482156c1c76363c86b0a4b727f79dc80b137ee073086dd410fb2f5b841e
