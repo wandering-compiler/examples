@@ -1,4 +1,4 @@
-codegen_version: v0.3.0-rc.4
+codegen_version: v0.3.0-rc.7
 connections:
     - default: true
       name: ops-postgres
@@ -15,10 +15,10 @@ org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 project: examples-rpc-cli
 project_id: 2634d995-9103-44d3-90e4-d312721f21b0
-sdk_version: v0.3.0-rc.4
+sdk_version: v0.3.0-rc.7
 signature:
     alg: ed25519/v2
-    body: f4fe8570c2abd328847101359b9b51a5e0338f8e69cc7d0424a5dae94bb4f247d5832df5f20a36b72ac8e59cc11d2cb9b8cf9386f903a8bc2bd3cd0919dd2d03
+    body: 7d96e73a511113bf79e1050fff685e541f195c701a9845bf1d700eedfae2183f3284288868bbb2959f6595e9e3e2f18a45c8acbda7ffb2adfe10812f90700808
     key_id: ed25519:d1f1f31adf965af1
 sources:
     languages_dir: w17/languages
