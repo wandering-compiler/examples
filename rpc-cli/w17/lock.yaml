@@ -1,26 +1,41 @@
-codegen_version: v0.3.0-rc.4
+admin_languages: []
+admin_wire: CLIENT_WIRE_UNSPECIFIED
+codegen_version: v0.2
 connections:
     - default: true
       name: ops-postgres
+      target_content_sha256: ""
+      target_migration_id: ""
+formats: {}
 generated_code:
-    e2e: true
-    extra_manifests:
+    binaries: []
+    business_bundles: []
+    ci_configs: []
+    clients: []
+    deploy_targets:
         - target: kubernetes
+    e2e: false
+    grpc_clients: []
     pb_stubs:
         - language: go
+          output_root: ""
+          package: ""
+    proto_dir: proto
+    replicas: []
     stubs: srcgo/gen
+infra: null
 languages:
     - en
+languages_dir: w17/languages
 org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
+plugins: []
 project: examples-rpc-cli
 project_id: 2634d995-9103-44d3-90e4-d312721f21b0
-sdk_version: v0.3.0-rc.4
+sdk_version: v0.2.5
+secrets: null
 signature:
-    alg: ed25519/v2
-    body: f4fe8570c2abd328847101359b9b51a5e0338f8e69cc7d0424a5dae94bb4f247d5832df5f20a36b72ac8e59cc11d2cb9b8cf9386f903a8bc2bd3cd0919dd2d03
+    alg: ed25519/v1
+    body: e5fb05ffcf7e3c85fcf7f9482bc69c2f4dd1396fc8ed5cbb9562246affef7db922628885d3c6dff961ba25b76571732ae42cac0fcf099ab12dabe93a8b1fa607
     key_id: ed25519:d1f1f31adf965af1
-sources:
-    languages_dir: w17/languages
-    proto_dir: proto
 w17_url: grpcs://api.w17.app:50051
