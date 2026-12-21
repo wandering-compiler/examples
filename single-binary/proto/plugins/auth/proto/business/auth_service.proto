@@ -182,16 +182,6 @@ message AuthResp {
   // the role ceiling under an organization's lock — counts the session's
   // roles. Only ResolveUser sets it; Authenticate never does.
   bool                acted_for = 10;
-
-  // stepped_up_at — when the caller's session last re-confirmed the person
-  // (ConfirmPassword, or ConfirmStepUp with step_up_code), in Unix seconds;
-  // 0 when it never did, and for every caller that is not a session (an API,
-  // MCP or machine token has no session to step up). The gateway reads it to
-  // enforce an endpoint's step_up (403 STEP_UP_REQUIRED), including the
-  // defaults on CreateApiToken, IssueBotToken, CliAuthorize and
-  // ApproveOAuthAuthorization. Field-gated `step_up`: without the feature no
-  // session can step up, so the gateway is not told to ask for one.
-  int64               stepped_up_at = 11 [(w17.contrib.plugin_feature_field) = "step_up"];
 }
 
 // SignInReq / SignInResp — canonical email+password sign-in
@@ -244,12 +234,6 @@ message SignInResp {
   // VerifyMfa and that authenticator's first code; VerifyMfa then answers the
   // recovery codes too.
   bool enrolment_required = 7 [(w17.contrib.plugin_feature_field) = "two_factor_enrolment"];
-
-  // expires_at — when the issued session ends (session_token_ttl_seconds, or
-  // public_session_ttl_seconds for a public computer), on a response that
-  // carries a token; unset otherwise. A web session's cookie lives exactly
-  // this long: the gateway takes its Max-Age from it.
-  google.protobuf.Timestamp expires_at = 8 [(w17.field) = { type: DATETIME }];
 }
 
 // SignUpReq / SignUpResp — canonical register-and-issue-token
@@ -312,9 +296,6 @@ message SignUpResp {
   string pending_id            = 4 [(w17.contrib.plugin_feature_field) = "sign_up_confirmation"];
   // Echoes the request's public_computer when a session was issued.
   bool   public_computer       = 5;
-  // When the issued session ends (as SignInResp.expires_at); unset when no
-  // session was issued (sign_up_confirmation).
-  google.protobuf.Timestamp expires_at = 6 [(w17.field) = { type: DATETIME }];
 }
 
 // ConfirmSignUp — the second step of a `sign_up_confirmation` registration:
@@ -343,8 +324,6 @@ message ConfirmSignUpResp {
   string user_id = 1 [(w17.field) = { type: UUID }];
   string token   = 2 [(w17.field) = { blank: true, sensitive: true }];
   bool   public_computer = 3;
-  // When the issued session ends (as SignInResp.expires_at).
-  google.protobuf.Timestamp expires_at = 4 [(w17.field) = { type: DATETIME }];
 }
 
 // WhoAmIReq / WhoAmIResp — current-principal probe. The FE calls
@@ -457,14 +436,6 @@ message CreateBotReq {
   // organization" expressible — which silently produced a bot whose grant
   // applied nowhere.
   reserved 3;
-  // kind — the kind of membership the bot joins with (membership_kinds),
-  // held to what the operator may hand out, as an invitation's kind is. Empty
-  // = the operator's own kind in the organization, so a bot created on an
-  // audience that admits only some kinds is admitted by that audience.
-  string kind = 4 [
-    (w17.field) = { type: SLUG, max_len: 32, blank: true },
-    (w17.contrib.plugin_feature_field) = "membership_kinds"
-  ];
 }
 message CreateBotResp {
   option (w17.contrib.plugin_feature) = "service_account";
@@ -717,8 +688,6 @@ message OAuthExchangeResp {
   reserved 3;
   reserved "device_trust_token";
   bool   public_computer = 4;
-  // When the issued session ends (as SignInResp.expires_at).
-  google.protobuf.Timestamp expires_at = 5 [(w17.field) = { type: DATETIME }];
 }
 
 // ── two_factor: enrollment + challenge verification surface ──
@@ -832,8 +801,6 @@ message VerifyMfaResp {
   // only: the code confirmed the authenticator set up on it, and these are its
   // ten one-time recovery codes, shown ONCE (as ConfirmTotpResp's).
   repeated string recovery_codes = 5 [(w17.field) = { sensitive: true }, (w17.contrib.plugin_feature_field) = "two_factor_enrolment"];
-  // When the issued session ends (as SignInResp.expires_at).
-  google.protobuf.Timestamp expires_at = 6 [(w17.field) = { type: DATETIME }];
 }
 
 // ── devices: device/session management business surface ─────
@@ -1163,15 +1130,6 @@ message InviteToOrgReq {
   // catalogue and the plan again: one that left either refuses it, and the
   // invitation stays unspent for the inviter to replace. Empty = none.
   repeated ProductRoleRef product_roles = 6 [(w17.contrib.plugin_feature_field) = "product_roles"];
-  // user_id — the backoffice inviting an EXISTING account (InviteToOrgAdmin
-  // only; InviteToOrg refuses it): the invitation is bound to the account's
-  // current address, which the request then leaves empty — exactly one of
-  // email and user_id. A disabled or erased account and a machine account are
-  // refused.
-  string user_id = 7 [
-    (w17.field) = { type: UUID, blank: true },
-    (w17.contrib.plugin_feature_field) = "backoffice_invites"
-  ];
 }
 message InviteToOrgResp {
   option (w17.contrib.plugin_feature) = "org_invite";
@@ -1248,24 +1206,6 @@ message RevokeOrgInvitesResp {
   option (w17.contrib.plugin_feature) = "backoffice_invites";
   // How many were withdrawn; an id already accepted or closed counts none.
   int32 revoked = 1;
-}
-
-// AddOrgMemberAdminReq — the backoffice making an existing account a member
-// of the organization it names, with a role held there, without an
-// invitation (backoffice_members).
-message AddOrgMemberAdminReq {
-  option (w17.contrib.plugin_feature) = "backoffice_members";
-  // The organization's slug.
-  string org = 1 [(w17.field) = { type: SLUG, max_len: 64 }];
-  // The account: a person's, neither disabled nor erased.
-  string user_id = 2 [(w17.field) = { type: UUID }];
-  // A Role.name the organization's catalogue offers (as an invitation's
-  // role), held to the operator's ceiling.
-  string role = 3 [(w17.field) = { type: SLUG, max_len: 100 }];
-}
-message AddOrgMemberAdminResp {
-  option (w17.contrib.plugin_feature) = "backoffice_members";
-  string membership_id = 1 [(w17.field) = { type: UUID }];
 }
 
 // MyInvite — an invitation addressed to the CALLER, named by the
@@ -1757,9 +1697,6 @@ message ProductRoleInfo {
   // org_id — the organization that defined it; '' for a preset or the
   // backoffice's.
   string org_id = 7;
-  // id — the definition's row, what RetireProductRoles picks; '' for a
-  // preset.
-  string id = 8;
 }
 message ListProductRolesReq {
   option (w17.contrib.plugin_feature) = "product_roles";
@@ -1869,19 +1806,6 @@ message ListProductRoleGrantsReq {
   string user_id = 2 [(w17.field) = { type: UUID, blank: true }];
   string product = 3 [(w17.field) = { type: CHAR, max_len: 64, blank: true }];
 }
-// RevokeProductRolesReq — the backoffice ending grants it picked by their row
-// ids (ProductRoleGrantInfo.id): the shape an admin row action sends.
-message RevokeProductRolesReq {
-  option (w17.contrib.plugin_feature) = "product_roles";
-  repeated string ids = 1 [(w17.field) = { type: UUID }];
-}
-// RetireProductRolesReq — the backoffice retiring its own roles it picked by
-// their ids (ProductRoleInfo.id): the shape an admin row action sends.
-message RetireProductRolesReq {
-  option (w17.contrib.plugin_feature) = "product_roles";
-  repeated string ids = 1 [(w17.field) = { type: UUID }];
-}
-
 message ProductRoleReq {
   option (w17.contrib.plugin_feature) = "product_roles";
   string user_id  = 1 [(w17.field) = { type: UUID }];
@@ -2700,17 +2624,6 @@ service AuthService {
     option (w17.contrib.plugin_feature_rpc) = "backoffice_invites";
   }
 
-  // AddOrgMemberAdmin — the backoffice making an existing account a member of
-  // the organization the request names by its slug (`org`), with the role it
-  // names granted there: no invitation, no link. Realm-wide, gated by the
-  // endpoint ACL, held to the role ceiling and taken under the organization's
-  // lock, as InviteToOrgAdmin; the membership emits OrgMembershipAdded. A
-  // disabled, erased or machine account, and one already a member, are
-  // refused. Gated backoffice_members.
-  rpc AddOrgMemberAdmin(AddOrgMemberAdminReq) returns (AddOrgMemberAdminResp) {
-    option (w17.contrib.plugin_feature_rpc) = "backoffice_members";
-  }
-
   // ListMyInvites — invitations addressed to the CALLER, in every org.
   // Not scoped to an active org, and could not be: the point is that the
   // caller is not a member of those organizations yet.
@@ -2821,11 +2734,6 @@ service AuthService {
   rpc RetireProductRole(RetireProductRoleReq) returns (ProductRoleChangeResp) {
     option (w17.contrib.plugin_feature_rpc) = "product_roles";
   }
-  // RetireProductRoles — the backoffice's own roles picked by their ids,
-  // retired (realm-wide, the endpoint ACL gates it; bind it as a row action).
-  rpc RetireProductRoles(RetireProductRolesReq) returns (ProductRoleChangeResp) {
-    option (w17.contrib.plugin_feature_rpc) = "product_roles";
-  }
   rpc DefineOrgProductRole(DefineOrgProductRoleReq) returns (ProductRoleDefResp) {
     option (w17.contrib.plugin_feature_rpc) = "product_roles";
   }
@@ -2848,11 +2756,6 @@ service AuthService {
     option (w17.contrib.plugin_feature_rpc) = "product_roles";
   }
   rpc RevokeProductRole(ProductRoleReq) returns (ProductRoleChangeResp) {
-    option (w17.contrib.plugin_feature_rpc) = "product_roles";
-  }
-  // RevokeProductRoles — the grants picked by their row ids, ended
-  // (realm-wide, the endpoint ACL gates it; bind it as a row action).
-  rpc RevokeProductRoles(RevokeProductRolesReq) returns (ProductRoleChangeResp) {
     option (w17.contrib.plugin_feature_rpc) = "product_roles";
   }
 
@@ -2996,86 +2899,6 @@ service AuthService {
   }
   rpc SetOrgTeamRoles(SetOrgTeamRolesReq) returns (SetOrgTeamRolesResp) {
     option (w17.contrib.plugin_feature_rpc) = "teams";
-  }
-
-  // CreateAccount — the admin's "Create account": a person's account, created
-  // by an operator acting realm-wide (as InviteToOrgAdmin), in the
-  // organization the request names by its slug (`org`, required where the
-  // realm has organizations) with the role it names, held to the operator's
-  // ceiling. The account has no usable password: the answer carries a
-  // one-time setup link (setup_token, and setup_link when the deployment
-  // configures account_setup_url), shown once, through which the person sets
-  // it (SetUpAccount). Gated admin_accounts; from inside an organization only
-  // for a caller holding the method realm-wide, and only under the endpoint
-  // ACL.
-  rpc CreateAccount(CreateAccountReq) returns (CreateAccountResp) {
-    option (w17.contrib.plugin_feature_rpc) = "admin_accounts";
-  }
-  // IssueAccountSetupLink — the Users page's "Setup link": a new one-time
-  // setup link for an account an operator created whose owner has not set a
-  // password yet (a lost or lapsed link). The account's earlier links stop
-  // working. Exactly one id. Refuses an account that has a password, a
-  // machine account, a disabled or an erased one. Gated admin_accounts,
-  // realm-wide as CreateAccount.
-  rpc IssueAccountSetupLink(IssueAccountSetupLinkReq) returns (IssueAccountSetupLinkResp) {
-    option (w17.contrib.plugin_feature_rpc) = "admin_accounts";
-  }
-  // SetUpAccount — the setup link's page: set the first password of an
-  // account an operator created, with the link's token. Unauthenticated (the
-  // person has no password yet); the link is spent by the same statement
-  // that finds it, and a spent, superseded, lapsed or unknown link is one
-  // answer (ACCOUNT_SETUP_INVALID). The password meets the sign-up's rules.
-  // The person then signs in as anyone does. Gated admin_accounts.
-  rpc SetUpAccount(SetUpAccountReq) returns (SetUpAccountResp) {
-    option (w17.contrib.plugin_feature_rpc) = "admin_accounts";
-  }
-  // CreateServiceAccount — the admin's "Create machine account": CreateBot
-  // for an operator acting realm-wide, into the organization the request
-  // names by its slug (`org`, required where the realm has organizations),
-  // with an API-realm role held to the operator's ceiling. Gated
-  // admin_accounts with service_account.
-  rpc CreateServiceAccount(CreateServiceAccountReq) returns (CreateServiceAccountResp) {
-    option (w17.contrib.plugin_feature_rpc) = "admin_accounts";
-  }
-  // IssueServiceAccountToken — the ServiceAccounts page's "Issue token":
-  // IssueBotToken for an operator acting realm-wide, for exactly one machine
-  // account (ids), in whichever organization it belongs to. The token is
-  // shown once. Without public_key a bearer token, expiring within a year;
-  // with one, bound to the account's one key. Gated admin_accounts with
-  // service_account.
-  rpc IssueServiceAccountToken(IssueServiceAccountTokenReq) returns (IssueServiceAccountTokenResp) {
-    option (w17.contrib.plugin_feature_rpc) = "admin_accounts";
-  }
-  // AssignRealmRole — the Users page's "Give role": the session-realm role the
-  // request names, granted realm-wide to each picked account (AuthMutation.
-  // AssignRoleToUser, UserRoleAssigned). Realm-wide and under the endpoint
-  // ACL as CreateAccount, for a signed-in person, held to the operator's
-  // ceiling. Refuses a role held in an organization (org_scoped, or an
-  // organization's own), an API-realm role, an erased and a machine account;
-  // an account already holding the role is left as it is. Gated
-  // admin_realm_roles.
-  rpc AssignRealmRole(RealmRoleReq) returns (RealmRoleResp) {
-    option (w17.contrib.plugin_feature_rpc) = "admin_realm_roles";
-  }
-  // RevokeRealmRole — the Users page's "Take role": the realm-wide grant of
-  // the role ended for each picked account (AuthMutation.RevokeRoleFromUser,
-  // the operator recorded as revoked_by, UserRoleRevoked). The same gate,
-  // ceiling and roles as AssignRealmRole; refuses ending the last grant of a
-  // wildcard role that leaves the realm with no active account able to
-  // administer it (LAST_ADMIN), checked under a lock on those accounts. An
-  // account not holding it is skipped. Gated admin_realm_roles.
-  rpc RevokeRealmRole(RealmRoleReq) returns (RealmRoleResp) {
-    option (w17.contrib.plugin_feature_rpc) = "admin_realm_roles";
-  }
-  // CreateOrganizationAdmin — the Organizations page's "Create organization":
-  // AuthMutation.CreateOrganization (OrganizationCreated) for an operator
-  // acting realm-wide, under the endpoint ACL. Nobody becomes a member: add
-  // members or invite them afterwards. Refuses a slug that is not lowercase
-  // letters, digits and single hyphens (ORGANIZATION_SLUG_INVALID) and one a
-  // live organization holds (ORGANIZATION_SLUG_TAKEN, AlreadyExists). Gated
-  // backoffice_organizations.
-  rpc CreateOrganizationAdmin(CreateOrganizationAdminReq) returns (CreateOrganizationAdminResp) {
-    option (w17.contrib.plugin_feature_rpc) = "backoffice_organizations";
   }
 }
 
@@ -3330,99 +3153,4 @@ message ListMyOrgsResp {
   // Reuses the query-tier view (this proto imports queries/auth_query.proto).
   repeated UserOrg orgs = 1;
 
-}
-
-message CreateAccountReq {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  // The organization's slug; required where the realm has organizations,
-  // empty where it has none.
-  string org = 1 [(w17.field) = { type: SLUG, max_len: 64, blank: true }];
-  string email = 2 [(w17.field) = { type: EMAIL, max_len: 320 }];
-  // The role's name: a session-realm role, in the organization where the
-  // realm has organizations (as an invitation's role), realm-wide where it
-  // has none.
-  string role = 3 [(w17.field) = { type: SLUG, max_len: 100 }];
-}
-message CreateAccountResp {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  string user_id = 1 [(w17.field) = { type: UUID }];
-  // The link's secret, shown once.
-  string setup_token = 2 [(w17.field) = { blank: true, sensitive: true }];
-  // account_setup_url with the token in it; empty when not configured.
-  string setup_link = 3 [(w17.field) = { blank: true, sensitive: true }];
-  google.protobuf.Timestamp expires_at = 4 [(w17.field) = { type: DATETIME }];
-}
-message IssueAccountSetupLinkReq {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  repeated string ids = 1;
-}
-message IssueAccountSetupLinkResp {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  string setup_token = 1 [(w17.field) = { blank: true, sensitive: true }];
-  string setup_link = 2 [(w17.field) = { blank: true, sensitive: true }];
-  google.protobuf.Timestamp expires_at = 3 [(w17.field) = { type: DATETIME }];
-}
-message SetUpAccountReq {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  string token = 1 [(w17.field) = { type: CHAR, max_len: 128, sensitive: true }];
-  string password = 2 [(w17.field) = { type: PASSWORD }];
-}
-message SetUpAccountResp {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  string email = 1;
-}
-message CreateServiceAccountReq {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  string org = 1 [(w17.field) = { type: SLUG, max_len: 64, blank: true }];
-  string email = 2 [(w17.field) = { type: EMAIL, max_len: 320 }];
-  // The API-realm role's name (ListBotRoles lists them).
-  string role = 3 [(w17.field) = { type: SLUG, max_len: 100 }];
-}
-message CreateServiceAccountResp {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  string user_id = 1 [(w17.field) = { type: UUID }];
-}
-message IssueServiceAccountTokenReq {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  repeated string ids = 1;
-  string name = 2 [(w17.field) = { type: CHAR, max_len: 128, blank: true }];
-  google.protobuf.Timestamp expires_at = 3 [(w17.field) = { type: DATETIME }];
-  string public_key = 4 [(w17.field) = { type: CHAR, max_len: 1024, blank: true }];
-}
-message IssueServiceAccountTokenResp {
-  option (w17.contrib.plugin_feature) = "admin_accounts";
-  string token = 1 [(w17.field) = { blank: true, sensitive: true }];
-  string token_id = 2 [(w17.field) = { type: UUID }];
-  google.protobuf.Timestamp expires_at = 3 [(w17.field) = { type: DATETIME }];
-  bool bearer = 4;
-}
-
-// RealmRoleReq — the accounts picked on the Users page (`ids`, the shape an
-// admin action sends) and the session-realm role given or taken realm-wide
-// (admin_realm_roles).
-message RealmRoleReq {
-  option (w17.contrib.plugin_feature) = "admin_realm_roles";
-  repeated string ids = 1 [(w17.field) = { type: UUID }];
-  string role = 2 [(w17.field) = { type: SLUG, max_len: 100 }];
-}
-message RealmRoleResp {
-  option (w17.contrib.plugin_feature) = "admin_realm_roles";
-  // How many accounts it changed; one already as asked counts none.
-  int32 changed = 1;
-}
-
-// CreateOrganizationAdminReq — the backoffice's new organization
-// (backoffice_organizations).
-message CreateOrganizationAdminReq {
-  option (w17.contrib.plugin_feature) = "backoffice_organizations";
-  string slug = 1 [(w17.field) = { type: SLUG, max_len: 64 }];
-  string name = 2 [(w17.field) = { type: CHAR, max_len: 128 }];
-  // kind groups the organization for a picker ("private", "company", …);
-  // free-form, as Organization.kind.
-  string kind = 3 [(w17.field) = { type: CHAR, max_len: 32, blank: true }];
-}
-message CreateOrganizationAdminResp {
-  option (w17.contrib.plugin_feature) = "backoffice_organizations";
-  string id = 1 [(w17.field) = { type: UUID }];
-  string slug = 2 [(w17.field) = { type: SLUG, max_len: 64 }];
 }
