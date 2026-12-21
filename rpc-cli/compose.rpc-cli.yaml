@@ -1,5 +1,5 @@
 # What this example adds to the generated stack (compose.w17.yaml), merged
-# over it by the include in compose.yaml: the seed rows the e2e suite reads.
+# over it by the include in compose.yaml: the seed rows livetest/run.sh reads.
 services:
   # One-shot: applies the rendered seed of fixtures/ops/test.json (rendered
   # into w17/fixtures by `w17ctl fixtures render`) with the storage binary
