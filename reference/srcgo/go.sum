@@ -173,8 +173,8 @@ github.com/stretchr/testify v1.3.0/go.mod h1:M5WIy9Dh21IEIfnGCwXGc5bZfKNJtfHm1UV
 github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
-github.com/wandering-compiler/sdk/go v0.3.0-rc.4 h1:rFR02QGa0X7JylJRhmH03Adwnvud0HsXbmWuAFSvZ4s=
-github.com/wandering-compiler/sdk/go v0.3.0-rc.4/go.mod h1:LVIgXN6eD1wwlZSwxE3ec5SMuApBP/PV010HYujpYH0=
+github.com/wandering-compiler/sdk/go v0.3.0-rc.7 h1:/GFbue5OTfo+M536jtnuwvP9VMfb71yT+wYk3bPaEKE=
+github.com/wandering-compiler/sdk/go v0.3.0-rc.7/go.mod h1:LVIgXN6eD1wwlZSwxE3ec5SMuApBP/PV010HYujpYH0=
 github.com/yosida95/uritemplate/v3 v3.0.2 h1:Ed3Oyj9yrmi9087+NczuL5BwkIc4wvTb5zIM+UJPGz4=
 github.com/yosida95/uritemplate/v3 v3.0.2/go.mod h1:ILOh0sOhIJR3+L/8afwt/kE++YT040gmv5BQTMR2HP4=
 github.com/yuin/gopher-lua v1.1.1 h1:kYKnWBjvbNP4XLT3+bPEwAXJx262OhaHDWDVOPjL46M=
