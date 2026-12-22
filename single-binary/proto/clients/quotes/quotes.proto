@@ -10,8 +10,8 @@ package clients.quotes;
 import "w17/egress.proto";
 import "w17/lock.proto";
 
-option (w17.lock_checksum) = "sha256:51b5bf23b6d64200488e7a0ab816642c21ad34f70484f06dc00fd01575bc6452";
-option (w17.lock_signature) = "ed25519/v1:47ff326f3cc479af3b8d676a2d1856cceea64b7291ae0650bcb6d7eaf1e03f55843bc7362160d9c2878681016271754e6d03b4192b80553dd518d5f25e73bd0e";
+option (w17.lock_checksum) = "sha256:8f8274b97021d6108bc376c7c3937fa9a79e3e120aae580fb273aa3e253c9ad0";
+option (w17.lock_signature) = "ed25519/v1:5d98897dd8f5e012fc50372622c16481ad1f8d26e79b7bdc9c910d1f015bba1759100af637595b292843c0c0faf01eb1049eaecf4b6b113920616d3f860b7603";
 option (w17.egress_client) = {
   name: "quotes"
   title: "Quotes"

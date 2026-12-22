@@ -11,8 +11,8 @@ import "w17/egress.proto";
 import "w17/lock.proto";
 import "google/protobuf/timestamp.proto";
 
-option (w17.lock_checksum) = "sha256:09e4927192b1728045e26eff95988f25d1ea64730896a423f209e40cb3d55216";
-option (w17.lock_signature) = "ed25519/v1:e0c035e54de28fb7d98b9b2489cb520bab5a8424ce774d4d4c542435f60e38da75c034d6858b83adf6b02bc6a79746cd55d381ab46a3d6ee5b76f5c480140c0d";
+option (w17.lock_checksum) = "sha256:6e0e6c5b51c5d2e69e8b5b2996543e5709e5ea4674209b7bf8a5c59274daee7b";
+option (w17.lock_signature) = "ed25519/v1:10ff3c59908123ee17842be86d65c241e6a8fb217cb0ee0624a828f57c9fa643b27f781188873179dcf4ddbc4005fb913333cd7fbcd63e1f1583804dd8f0e30f";
 option (w17.egress_client) = {
   name: "payers"
   title: "PayerRegistry"

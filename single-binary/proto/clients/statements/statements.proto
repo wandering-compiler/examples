@@ -10,8 +10,8 @@ package clients.statements;
 import "w17/egress.proto";
 import "w17/lock.proto";
 
-option (w17.lock_checksum) = "sha256:cfc18f01a2382a95ec4091956ac2abb210ea77132edd42f4efee9c2af6626607";
-option (w17.lock_signature) = "ed25519/v1:9424819b1d9642d8fbe7a6824696704b59bb052080f0245bebe1dcbba63676378cab03106b2fa9e332edb1e9ff71d014eab7b4d086256a8153192ab0b000b30e";
+option (w17.lock_checksum) = "sha256:309a98d488617f7cece525ba793f664debcc17beeb8d5ea93c9ce62ef6608be4";
+option (w17.lock_signature) = "ed25519/v1:b596cd1ae2c87531ea91a4ebdc350e2599eaf470701ce9c1d38112302c6ca6254957b53ebcc21c1b0719c205c2d11c9e31357d5f23ff708088fe582c82e03208";
 option (w17.egress_client) = {
   name: "statements"
   title: "Statements"
