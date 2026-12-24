@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/nats-io/nats.go v1.56.1-0.20261203122638-445f8bec425f
 	github.com/redis/go-redis/v9 v9.21.0
-	github.com/wandering-compiler/sdk/go v0.3.0-rc.7
+	github.com/wandering-compiler/sdk/go v0.3.0-rc.8
 	google.golang.org/grpc v1.83.2
 	google.golang.org/protobuf v1.36.12
 )
