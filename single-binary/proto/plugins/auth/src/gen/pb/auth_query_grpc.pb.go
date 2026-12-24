@@ -30,8 +30,6 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AuthQuery_ListUsersWithoutEmailKey_FullMethodName      = "/w17.contrib.auth.AuthQuery/ListUsersWithoutEmailKey"
-	AuthQuery_GetUserByEmailKey_FullMethodName             = "/w17.contrib.auth.AuthQuery/GetUserByEmailKey"
 	AuthQuery_GetUserByEmail_FullMethodName                = "/w17.contrib.auth.AuthQuery/GetUserByEmail"
 	AuthQuery_GetUserByToken_FullMethodName                = "/w17.contrib.auth.AuthQuery/GetUserByToken"
 	AuthQuery_GetUserPermissions_FullMethodName            = "/w17.contrib.auth.AuthQuery/GetUserPermissions"
@@ -54,8 +52,6 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type AuthQueryClient interface {
-	ListUsersWithoutEmailKey(ctx context.Context, in *ListUsersWithoutEmailKeyReq, opts ...grpc.CallOption) (*ListUsersWithoutEmailKeyResp, error)
-	GetUserByEmailKey(ctx context.Context, in *GetUserByEmailKeyReq, opts ...grpc.CallOption) (*GetUserByEmailKeyResp, error)
 	GetUserByEmail(ctx context.Context, in *GetUserByEmailReq, opts ...grpc.CallOption) (*GetUserByEmailResp, error)
 	GetUserByToken(ctx context.Context, in *GetUserByTokenReq, opts ...grpc.CallOption) (*GetUserByTokenResp, error)
 	// GetUserPermissions — flattens UserRole → RolePermission for
@@ -138,26 +134,6 @@ type authQueryClient struct {
 
 func NewAuthQueryClient(cc grpc.ClientConnInterface) AuthQueryClient {
 	return &authQueryClient{cc}
-}
-
-func (c *authQueryClient) ListUsersWithoutEmailKey(ctx context.Context, in *ListUsersWithoutEmailKeyReq, opts ...grpc.CallOption) (*ListUsersWithoutEmailKeyResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListUsersWithoutEmailKeyResp)
-	err := c.cc.Invoke(ctx, AuthQuery_ListUsersWithoutEmailKey_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *authQueryClient) GetUserByEmailKey(ctx context.Context, in *GetUserByEmailKeyReq, opts ...grpc.CallOption) (*GetUserByEmailKeyResp, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetUserByEmailKeyResp)
-	err := c.cc.Invoke(ctx, AuthQuery_GetUserByEmailKey_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func (c *authQueryClient) GetUserByEmail(ctx context.Context, in *GetUserByEmailReq, opts ...grpc.CallOption) (*GetUserByEmailResp, error) {
@@ -324,8 +300,6 @@ func (c *authQueryClient) ListUserSignInEvents(ctx context.Context, in *ListUser
 // All implementations should embed UnimplementedAuthQueryServer
 // for forward compatibility.
 type AuthQueryServer interface {
-	ListUsersWithoutEmailKey(context.Context, *ListUsersWithoutEmailKeyReq) (*ListUsersWithoutEmailKeyResp, error)
-	GetUserByEmailKey(context.Context, *GetUserByEmailKeyReq) (*GetUserByEmailKeyResp, error)
 	GetUserByEmail(context.Context, *GetUserByEmailReq) (*GetUserByEmailResp, error)
 	GetUserByToken(context.Context, *GetUserByTokenReq) (*GetUserByTokenResp, error)
 	// GetUserPermissions — flattens UserRole → RolePermission for
@@ -409,12 +383,6 @@ type AuthQueryServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAuthQueryServer struct{}
 
-func (UnimplementedAuthQueryServer) ListUsersWithoutEmailKey(context.Context, *ListUsersWithoutEmailKeyReq) (*ListUsersWithoutEmailKeyResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListUsersWithoutEmailKey not implemented")
-}
-func (UnimplementedAuthQueryServer) GetUserByEmailKey(context.Context, *GetUserByEmailKeyReq) (*GetUserByEmailKeyResp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetUserByEmailKey not implemented")
-}
 func (UnimplementedAuthQueryServer) GetUserByEmail(context.Context, *GetUserByEmailReq) (*GetUserByEmailResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetUserByEmail not implemented")
 }
@@ -481,42 +449,6 @@ func RegisterAuthQueryServer(s grpc.ServiceRegistrar, srv AuthQueryServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&AuthQuery_ServiceDesc, srv)
-}
-
-func _AuthQuery_ListUsersWithoutEmailKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListUsersWithoutEmailKeyReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AuthQueryServer).ListUsersWithoutEmailKey(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AuthQuery_ListUsersWithoutEmailKey_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthQueryServer).ListUsersWithoutEmailKey(ctx, req.(*ListUsersWithoutEmailKeyReq))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AuthQuery_GetUserByEmailKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetUserByEmailKeyReq)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AuthQueryServer).GetUserByEmailKey(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AuthQuery_GetUserByEmailKey_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AuthQueryServer).GetUserByEmailKey(ctx, req.(*GetUserByEmailKeyReq))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _AuthQuery_GetUserByEmail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -815,14 +747,6 @@ var AuthQuery_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*AuthQueryServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "ListUsersWithoutEmailKey",
-			Handler:    _AuthQuery_ListUsersWithoutEmailKey_Handler,
-		},
-		{
-			MethodName: "GetUserByEmailKey",
-			Handler:    _AuthQuery_GetUserByEmailKey_Handler,
-		},
-		{
 			MethodName: "GetUserByEmail",
 			Handler:    _AuthQuery_GetUserByEmail_Handler,
 		},
@@ -891,4 +815,4 @@ var AuthQuery_ServiceDesc = grpc.ServiceDesc{
 	Metadata: "queries/auth_query.proto",
 }
 
-// emit-sha256: f4657e864cd9073025c8eaec789c3809a17953c8ee7143e9e746db3dcf6e36bb
+// emit-sha256: 536247d07e0f319cd1a248007225b03c744d53a5512fba4f2fcc021283cfd4aa

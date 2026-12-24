@@ -5,10 +5,11 @@ import (
 	"errors"
 
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
 	pb "github.com/wandering-compiler/plugins/auth/gen/pb"
-	"github.com/wandering-compiler/sdk/go/lib/reqmeta/authority"
+	"github.com/wandering-compiler/sdk/go/lib/principal"
 )
 
 // errResolveUserID is ResolveUser's refusal of a request that names nobody.
@@ -66,7 +67,11 @@ func (h *AuthServiceHandler) ResolveUser(ctx context.Context, req *pb.ResolveUse
 	if err != nil {
 		return nil, err
 	}
-	ctx = authority.WithoutOrgSelector(ctx)
+	if in, ok := metadata.FromIncomingContext(ctx); ok {
+		in = in.Copy()
+		in.Delete(principal.OrgScopeHeader)
+		ctx = metadata.NewIncomingContext(ctx, in)
+	}
 	resp, err := h.principalResp(ctx, &authPrincipal{
 		userID: userID,
 		realm:  pb.TokenType_TOKEN_TYPE_SESSION,

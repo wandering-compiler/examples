@@ -10,15 +10,14 @@ package clients.quotes;
 import "w17/egress.proto";
 import "w17/lock.proto";
 
-option (w17.lock_checksum) = "sha256:8f8274b97021d6108bc376c7c3937fa9a79e3e120aae580fb273aa3e253c9ad0";
-option (w17.lock_signature) = "ed25519/v1:5d98897dd8f5e012fc50372622c16481ad1f8d26e79b7bdc9c910d1f015bba1759100af637595b292843c0c0faf01eb1049eaecf4b6b113920616d3f860b7603";
+option (w17.lock_checksum) = "sha256:62a12f7b5b253fc287ee133f24207f068a8cae4b01cc74fa5ffac964df8a81f2";
+option (w17.lock_signature) = "ed25519/v1:132010084803e65d39bb203f320771cee262d7c614ae7dd9e6869617562f544117427e7b4f0184b4be3421dd463cbaf6351aefd6bb17c68f0fa6b8e6b0dd6909";
 option (w17.egress_client) = {
   name: "quotes"
   title: "Quotes"
   api_version: "1"
   openapi_version: "3.0.3"
   server_url: "https://quotes.example"
-  kind: EGRESS_KIND_OPENAPI
 };
 
 // Quotes

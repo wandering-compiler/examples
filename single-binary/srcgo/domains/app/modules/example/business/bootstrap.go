@@ -9,8 +9,6 @@
 package business
 
 import (
-	"context"
-
 	appbiz "github.com/wandering-compiler/examples/single-binary/w17/stubs/business/app"
 )
 
@@ -20,25 +18,23 @@ import (
 // request/response facade (NotesFacade) and the eventbus handler
 // (NotesEvents) the subscriber runner dispatches onto. Both delegate to
 // the storage NoteMutation.
-func RegisterBusiness(_ context.Context, _ *appbiz.EnvConfig, registry appbiz.HandlerRegistry, clients appbiz.ClientSet) error {
-	// No env declared for this example, and nothing to start at boot.
-	// AppUploadsNoteAttachments is a READER of the `app-uploads` store's
-	// note-attachments namespace — injected like any other client, resolved
-	// by the binary from the same store the gateway writes into. Building a
-	// driver here by hand would mean this file naming a filesystem path,
-	// which is exactly what the store declaration exists to avoid.
+func RegisterBusiness(cfg *appbiz.EnvConfig, registry appbiz.HandlerRegistry, clients appbiz.ClientSet) error {
+	_ = cfg // no env declared for this example
+	// AppUploadsStore is the read-only half of the `app-uploads` kvfs
+	// connection — injected like any other client, resolved by the bundle
+	// from the same bucket root the gateway writes into. Building a driver
+	// here by hand would mean this file naming a filesystem path, which is
+	// exactly what the connection declaration exists to avoid.
 	//
 	// The facade keeps the server the registry returns: that is the one
 	// served, wrapped by the emit wrapper, and composing through it is what
 	// keeps CreateNoteChecked's NoteChecked when another facade method reuses
 	// it (CreateNoteCheckedComposed, CreateNoteCheckedInTx).
 	//
-	// AppExportsNoteExports is a WRITER of the `app-exports` store's
-	// note-exports namespace: its fields declare `upload.writer:
-	// WRITER_BUSINESS`, so this tier is its one writer.
-	stores := clients.Stores()
-	facade := NewNotesFacadeServer(clients.ExampleNoteMutation(), clients.ExampleNoteQuery(), stores.AppUploadsNoteAttachments(), stores.AppExportsNoteExports(), clients.DistributedTransaction())
+	// AppExportsStore is the WRITABLE `app-exports` connection: its fields
+	// declare `upload.writer: BUSINESS`, so this tier is its one writer.
+	facade := NewNotesFacadeServer(clients.NoteMutation(), clients.NoteQuery(), clients.AppUploadsStore(), clients.AppExportsStore(), clients.DistributedTransaction())
 	facade.self = registry.RegisterNotesFacadeServer(facade)
-	registry.RegisterNotesEventsServer(NewNotesEventsServer(clients.ExampleNoteMutation(), clients.ExampleNoteQuery()))
+	registry.RegisterNotesEventsServer(NewNotesEventsServer(clients.NoteMutation(), clients.NoteQuery()))
 	return nil
 }

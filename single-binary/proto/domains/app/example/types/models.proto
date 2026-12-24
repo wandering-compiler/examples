@@ -79,8 +79,8 @@ message NoteAttachment {
     type: UPLOADED_FILE,
     extensions: ["txt", "md"],
     upload: {
-      store:            "app-uploads",
-      path:             "note-attachments",
+      connection:       "app-uploads",
+      bucket_path:      "/note-attachments",
       expected_objects: 10000,
       max_per_bucket:   100,
       max_size_bytes:   65536
@@ -91,12 +91,12 @@ message NoteAttachment {
 }
 
 // NoteExport — a file the BUSINESS tier made from a note
-// (NotesFacade.ExportNote) and put on its own store.
+// (NotesFacade.ExportNote) and put on its own connection.
 //
-// `file` is the storage handle `PutPlaced` returned. `writer: WRITER_BUSINESS` is
+// `file` is the storage handle `kvfs.Put` returned. `writer: BUSINESS` is
 // what gives the facade a WRITABLE store for `app-exports` and the
-// placement it puts with (the field's own path and sub-bucketing),
-// and what keeps the gateway from ever writing the store: no upload
+// placement it puts with (the field's own bucket_path and sub-bucketing),
+// and what keeps the gateway from ever writing the connection: no upload
 // may target the field. The download endpoint serves it like any upload.
 message NoteExport {
   option (w17.db.table) = { name: "note_exports" };
@@ -108,12 +108,12 @@ message NoteExport {
   string file = 3 [(w17.field) = {
     type: UPLOADED_FILE,
     upload: {
-      store:            "app-exports",
-      path:             "note-exports",
+      connection:       "app-exports",
+      bucket_path:      "/note-exports",
       expected_objects: 10000,
       max_per_bucket:   100,
       max_size_bytes:   65536,
-      writer:           WRITER_BUSINESS
+      writer:           BUSINESS
     }
   }];
 

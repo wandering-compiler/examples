@@ -9,10 +9,10 @@ import (
 	"strings"
 
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
 	"github.com/wandering-compiler/sdk/go/lib/principal"
-	"github.com/wandering-compiler/sdk/go/lib/reqmeta"
 
 	pb "github.com/wandering-compiler/plugins/auth/gen/pb"
 )
@@ -142,7 +142,8 @@ func answerProductRoles(ctx context.Context, h *AuthServiceHandler, prin *authPr
 	// for itself: its private gateway admitted the calling domain by its
 	// certificate and says which one it was. Anything else — a product
 	// dialing this domain's tiers, one product asking as another — is refused.
-	if caller := reqmeta.From(ctx).CallerDomain(); caller != product {
+	md, _ := metadata.FromIncomingContext(ctx)
+	if caller := firstMeta(md, callerDomainKey); caller != product {
 		return status.Errorf(codes.PermissionDenied, "product_roles: %q may ask only through the identity's private surface, as itself (the private gateway admitted %q)", product, caller)
 	}
 	c, err := h.productRoleCatalogue()
@@ -280,7 +281,7 @@ func (h *AuthServiceHandler) ListProductRoles(ctx context.Context, req *pb.ListP
 			return nil, err
 		}
 		for _, d := range defs {
-			out.Roles = append(out.Roles, roleInfo(identityRoleProduct, d.GetKey(), roleGrant{id: d.GetId(), orgScoped: d.GetOrgScoped(), perms: decodeRolePermissions(d.GetPermissions()), orgID: d.GetOrgId(), name: d.GetName()}))
+			out.Roles = append(out.Roles, roleInfo(identityRoleProduct, d.GetKey(), roleGrant{orgScoped: d.GetOrgScoped(), perms: decodeRolePermissions(d.GetPermissions()), orgID: d.GetOrgId(), name: d.GetName()}))
 		}
 	}
 	return out, nil
@@ -447,7 +448,7 @@ func (h *AuthServiceHandler) orgProductRoleRefs(ctx context.Context, orgID, call
 		if err := h.checkProductRoleInPlan(ctx, orgID, r.GetProduct(), r.GetRoleKey()); err != nil {
 			return "", err
 		}
-		if caller != "" && !isBackofficeCall(ctx) {
+		if caller != "" {
 			if err := h.checkProductRoleCeiling(ctx, c, caller, orgID, r.GetProduct(), r.GetRoleKey()); err != nil {
 				return "", err
 			}
@@ -516,18 +517,13 @@ func (h *AuthServiceHandler) ListProductRoleGrants(ctx context.Context, req *pb.
 }
 
 // AssignProductRole is the backoffice's grant: in an organization (org_id) or
-// realm-wide — a role held in an organization only in one, a role held
-// realm-wide only realm-wide. No ceiling — the endpoint ACL decides who is
-// the backoffice.
+// realm-wide. No ceiling — the endpoint ACL decides who is the backoffice.
 func (h *AuthServiceHandler) AssignProductRole(ctx context.Context, req *pb.ProductRoleReq) (*pb.ProductRoleChangeResp, error) {
 	if resp, done, err := underOrgLock(ctx, h, req.GetOrgId(), req, h.AssignProductRole); done {
 		return resp, err
 	}
 	caller, err := h.backofficeProductRoleCall(ctx, "AssignProductRole", req)
 	if err != nil {
-		return nil, err
-	}
-	if err := h.refuseOrgRoleRealmWide(ctx, req); err != nil {
 		return nil, err
 	}
 	if err := h.grantProductRole(ctx, caller, req.GetUserId(), req.GetOrgId(), req.GetProduct(), req.GetRoleKey()); err != nil {
@@ -572,69 +568,6 @@ func (h *AuthServiceHandler) backofficeProductRoleCall(ctx context.Context, meth
 			CodeProductRoleRealmHeld, "role_key", MsgProductRoleRealmHeld, nil)
 	}
 	return caller, nil
-}
-
-// refuseOrgRoleRealmWide refuses a role held in an organization given with
-// no organization: held realm-wide it would count in every organization, and
-// no organization's plan would bound it. Only a grant is refused — a revoke
-// still ends such a grant written before.
-func (h *AuthServiceHandler) refuseOrgRoleRealmWide(ctx context.Context, req *pb.ProductRoleReq) error {
-	if req.GetOrgId() != "" {
-		return nil
-	}
-	c, err := h.productRoleCatalogue()
-	if err != nil {
-		return err
-	}
-	entry, err := h.lookupRole(ctx, c, "", req.GetProduct(), req.GetRoleKey())
-	if err != nil {
-		return err
-	}
-	if entry.orgScoped {
-		return refusal(ctx, codes.InvalidArgument, "product_roles: the role is held in an organization — name the organization",
-			CodeProductRoleOrgHeld, "org_id", MsgProductRoleOrgHeld, nil)
-	}
-	return nil
-}
-
-// RevokeProductRoles ends the grants the backoffice picked by their row ids —
-// what an admin row action sends, where RevokeProductRole's (user, org,
-// product, role) key is one a page cannot stamp. Realm-wide only and gated by
-// the endpoint ACL, as RevokeProductRole is; a grant held in an organization
-// is ended under that organization's lock. An id no longer live is skipped.
-func (h *AuthServiceHandler) RevokeProductRoles(ctx context.Context, req *pb.RevokeProductRolesReq) (*pb.ProductRoleChangeResp, error) {
-	caller, err := callerUserID(ctx)
-	if err != nil {
-		return nil, Unauthenticated(err)
-	}
-	if err := h.refuseProductRolesInsideOrg(ctx, "RevokeProductRoles"); err != nil {
-		return nil, err
-	}
-	for _, id := range req.GetIds() {
-		g, err := h.Query.GetProductRoleGrant(ctx, &pb.GetProductRoleGrantReq{Id: id})
-		if status.Code(err) == codes.NotFound {
-			continue
-		}
-		if err != nil {
-			return nil, err
-		}
-		end := func(txCtx context.Context) error {
-			_, err := h.Mutation.EndProductRoleGrantRow(txCtx, &pb.EndProductRoleGrantRowReq{Id: id, EndedBy: caller})
-			if status.Code(err) == codes.NotFound {
-				return nil // ended since it was read
-			}
-			return err
-		}
-		if g.GetOrgId() != "" {
-			err = h.withOrgLock(ctx, g.GetOrgId(), end)
-		} else {
-			err = end(ctx)
-		}
-		if err != nil {
-			return nil, err
-		}
-	}
-	return &pb.ProductRoleChangeResp{}, nil
 }
 
 // refuseProductRolesInsideOrg holds the backoffice's calls to the realm, and

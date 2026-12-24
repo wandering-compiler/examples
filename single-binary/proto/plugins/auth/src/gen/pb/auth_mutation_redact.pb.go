@@ -12,10 +12,6 @@ import (
 // may write: the fields left out of a record (sensitive by label or type).
 func init() {
 	redact.Register(map[string]redact.Plan{
-		"w17.contrib.auth.SetUserEmailKeyReq":           {},
-		"w17.contrib.auth.SetUserEmailKeyResp":          {},
-		"w17.contrib.auth.MoveUserEmailKeyReq":          {},
-		"w17.contrib.auth.MoveUserEmailKeyResp":         {},
 		"w17.contrib.auth.CreateUserReq":                {Skip: []protowire.Number{2 /* password_hash */}},
 		"w17.contrib.auth.CreateUserResp":               {},
 		"w17.contrib.auth.IssueTokenReq":                {},
@@ -65,4 +61,4 @@ func init() {
 	})
 }
 
-// emit-sha256: e4cc3011312eafca123b28420410b361376eb4a8738827e175b8027bf611b91c
+// emit-sha256: 576931369d8f4366e89cc41d55c531140a532fcde751ce22cfc82bc2eef20f09
