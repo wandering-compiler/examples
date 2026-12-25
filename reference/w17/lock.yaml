@@ -1,7 +1,7 @@
 admin_languages:
     - cs
     - en
-codegen_version: v0.3.0-rc.8
+codegen_version: v0.3
 connections:
     - default: true
       name: app-postgres
@@ -54,10 +54,10 @@ plugins:
       version: 0.3.0-rc.1
 project: examples-reference
 project_id: dceefc0e-edfb-477a-a230-ed461733de9a
-sdk_version: v0.3.0-rc.8
+sdk_version: v0.3.0
 signature:
     alg: ed25519/v2
-    body: f25c0b9e14f9fcf89680b038252eb9acfc30ad874667cd08c4f2c952ffa9e024cb0bfdfdb994c50a7362917e9ad48c745e5e6b0f230d2ee4a7172cfb5e3fb108
+    body: 34d6f588b87618b6490d6788aa90d23990457dc3e79552f00e624043c475774753392d15f13aa911e3cef536ed247c0890fe09b133bc946937b629cdd889d103
     key_id: ed25519:d1f1f31adf965af1
 sources:
     languages_dir: w17/languages

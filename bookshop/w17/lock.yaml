@@ -1,4 +1,4 @@
-codegen_version: v0.3.0-rc.8
+codegen_version: v0.3
 connections:
     - default: true
       name: catalog-postgres
@@ -25,10 +25,10 @@ plugins:
       version: 0.1.1
 project: examples-bookshop
 project_id: 1b17ac89-ad36-42b1-912c-8f87457fddd7
-sdk_version: v0.3.0-rc.8
+sdk_version: v0.3.0
 signature:
     alg: ed25519/v2
-    body: 0d7dcc688f0aa86350dadf146a5e6bc4ddcc655a04f05706733129548f207d1ac307d995e7e4bacd5329b97c3c49770aede2603e2a28738e89fdea7568ce6102
+    body: e50455af5d4661be46c68d556ed49902deb04d006cbae9279c4e1a08536b0851c71073f978cc86b0106c883e716d686c5375b1e7bd52f41180566c56cf8d1505
     key_id: ed25519:d1f1f31adf965af1
 sources:
     languages_dir: w17/languages
