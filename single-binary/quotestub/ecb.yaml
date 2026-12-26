@@ -1,0 +1,83 @@
+openapi: 3.1.0
+info:
+  title: ECB euro foreign exchange reference rates
+  version: "1.0"
+  description: The daily reference rates file, plain XML (no SOAP).
+servers:
+  - url: https://www.ecb.europa.eu/stats
+paths:
+  /eurofxref/eurofxref-daily.xml:
+    get:
+      operationId: getDaily
+      summary: Today's reference rates
+      responses:
+        "200":
+          description: The rates of the latest working day.
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/Envelope"
+  /eurofxref/eurofxref-hist-90d.xml:
+    get:
+      operationId: getLast90Days
+      summary: The last 90 days
+      responses:
+        "200":
+          description: One Cube per working day.
+          content:
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/Envelope"
+components:
+  schemas:
+    Envelope:
+      type: object
+      xml:
+        name: Envelope
+        namespace: http://www.gesmes.org/xml/2002-08-01
+        prefix: gesmes
+      properties:
+        subject:
+          type: string
+          xml:
+            namespace: http://www.gesmes.org/xml/2002-08-01
+        cube:
+          $ref: "#/components/schemas/Days"
+          xml:
+            name: Cube
+            namespace: http://www.ecb.int/vocabulary/2002-08-01/eurofxref
+    Days:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/Day"
+            xml:
+              name: Cube
+    Day:
+      type: object
+      properties:
+        time:
+          type: string
+          format: date
+          xml:
+            attribute: true
+        rates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Rate"
+            xml:
+              name: Cube
+    Rate:
+      type: object
+      properties:
+        currency:
+          type: string
+          xml:
+            attribute: true
+        rate:
+          type: number
+          format: double
+          xml:
+            attribute: true
