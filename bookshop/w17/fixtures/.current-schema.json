@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "seeds": {
+    "catalog/acl-roles": {
+      "schema": {
+        "renderer": "1",
+        "tables": {
+          "auth.Role": "3c363ae32bf907fd1bd87c17ca7cb84eb26acaaebcaa72c49c1f2b9520237b2a",
+          "auth.RolePermission": "4e671a5475f5e577d3c1242ee41da4a63b85ae1058eb24ee8fa09366747ba2e2",
+          "auth.RolePermissionChange": "be9e6d0731d3638fb5a5e2910c7a9d8f56ad2654d53954f886216152eb1442ac",
+          "auth.User": "0a992a7e0d7e500de137b30bc6907249971814788fb4f023e8d9600ae0180d89",
+          "auth.UserRole": "2bce9d606ea1cb4d49a5d1ce54cc6ae41c622e737184289c03693fb87dbe976b"
+        }
+      }
+    }
+  }
+}
