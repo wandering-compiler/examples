@@ -35,10 +35,10 @@ plugins:
       version: 0.3.0-rc.1
 project: examples-single-binary
 project_id: d1ef82a1-ffe4-4220-af2e-2bdeb3c99889
-sdk_version: v0.3.3
+sdk_version: v0.3.4
 signature:
     alg: ed25519/v2
-    body: 39ef565fd03d68589013d3b19e1dec6495ef2c7f324b6b4da3011c7805f2e649cc7b4e242db94d208cd5faf2e970a8b9e3eb3bb4c3ec9474d2c809645c29e709
+    body: e739d16744a413a4397001737b1273daf7b09191a34d9f4c6bff9342efd2624b2a2b55f8eec55ef72e3824794fd403056a707e80bdfea4844747c72401e20701
     key_id: ed25519:d1f1f31adf965af1
 sources:
     languages_dir: w17/languages
