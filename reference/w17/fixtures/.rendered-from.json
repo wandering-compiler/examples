@@ -2,6 +2,27 @@
   "version": 2,
   "source_root": "../../fixtures",
   "seeds": {
+    "app/acl-roles": {
+      "source": "app/acl-roles.json",
+      "sha256": "23088874455e8bd5933329f0f42dbe7a40f8944efbcc0c24991858eb5eb71aab",
+      "schema": {
+        "renderer": "1",
+        "tables": {
+          "admin_auth.Organization": "26be350c2a0a2e082a6273f4411a52c81fbabcb95e7fd983f89046ba9723d72c",
+          "admin_auth.Role": "7b8f982c3a6adcc51f63e4b8110a87d27016498bf74d1e619db2effd5287cfe5",
+          "admin_auth.RolePermission": "b5a9ada613c111455537ebe55374216a36cac516587540ea47032205cbf6e6a6",
+          "admin_auth.RolePermissionChange": "6ece2a6d9396d024646da1435274c440d5d460dee0b2a89dbf829541a906f374",
+          "admin_auth.User": "d9ce44627516cc48a040b7e300eb47d5011f3db450a0a6e989322d4d8d3e6580",
+          "admin_auth.UserRole": "130f1b7801061f6f320f3d41f5fc7c108999fd7f987e4c75c7ceedba85e9c240",
+          "auth.Organization": "2af1d6fc779546fbfd2e6b3458c64ec64b3dc594e298ab4dbc31b818e92768b2",
+          "auth.Role": "daede4c64e507a8dbb127b2fe59ab2ffb96a9d5856564d918285e46cb05c1564",
+          "auth.RolePermission": "e207a57f6a2684fa4d57b0f8bf61c157cf43abe941e1d1c47d15006d2475cc41",
+          "auth.RolePermissionChange": "a938f501af1a14fa3a882570d1199c614ba175ebff9c9fbe24116972936f3201",
+          "auth.User": "0816deaf77e1d29602b627c04aa73f5b93bb16118d806aa4beae30bc6cea02ce",
+          "auth.UserRole": "8464980c255d1ee6c7423f66028a4943f92227aab55683abad2b5a98c076cf51"
+        }
+      }
+    },
     "app/test": {
       "source": "app/test.json",
       "sha256": "f6e1062ceae15a50a6e897f7ace869e3672e0f57df008641e8f84c276ad98579",
