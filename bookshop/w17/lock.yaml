@@ -25,10 +25,10 @@ plugins:
       version: 0.1.1
 project: examples-bookshop
 project_id: 1b17ac89-ad36-42b1-912c-8f87457fddd7
-sdk_version: v0.3.1
+sdk_version: v0.3.2
 signature:
     alg: ed25519/v2
-    body: 16686b5040c87f0a71b6666f54a1d0bd4d3befba811b18faa9823790b96280b68aaad5a04fe771107ceda41a3ad9f690e4c6e88bbbc6846ed1ee9a173f98f109
+    body: 3f84b46c206a4bb5dd324ef1598512abf966201c20863931e8fca5b87b628bba0f40d4dd2b788ea358888f2ced75f943b7dff4ed02bcb7d707288f55cfc7740e
     key_id: ed25519:d1f1f31adf965af1
 sources:
     languages_dir: w17/languages
