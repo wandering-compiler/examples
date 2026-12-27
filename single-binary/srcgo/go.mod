@@ -3,7 +3,7 @@ module github.com/wandering-compiler/examples/single-binary
 go 1.27.0
 
 require (
-	github.com/wandering-compiler/sdk/go v0.3.0-rc.3
+	github.com/wandering-compiler/sdk/go v0.3.1
 	google.golang.org/grpc v1.83.2
 	google.golang.org/protobuf v1.36.12
 )

@@ -1,0 +1,23 @@
+{
+  "connection": "catalog-postgres",
+  "statements": [
+    {
+      "sql": "DO $w17_warn$ DECLARE r record; BEGIN FOR r IN SELECT o.\"preset_key\" AS k, count(*) AS n FROM \"auth_role\" o JOIN \"auth_userrole\" h ON h.\"role_id\" = o.\"id\" WHERE o.\"preset_key\" IS NOT NULL AND o.\"deleted_at\" IS NULL AND h.\"revoked_at\" IS NULL GROUP BY o.\"preset_key\" ORDER BY o.\"preset_key\" LOOP RAISE WARNING '%: % (% live holder(s))', 'w17 fixtures: a preset role no longer declared in (w17.acl_roles) is withdrawn (grants ended, sign-up flags cleared) while accounts still hold it. A renamed key withdraws the old role — keep `key`, change `name`. Preset key', r.k, r.n; END LOOP; END $w17_warn$"
+    },
+    {
+      "args": [
+        null,
+        2
+      ],
+      "sql": "WITH \"ended\" AS (UPDATE \"auth_rolepermission\" SET \"removed_at\" = CURRENT_TIMESTAMP WHERE \"role_id\" IN (SELECT \"id\" FROM \"auth_role\" WHERE \"preset_key\" IS NOT NULL AND \"deleted_at\" IS NULL) AND \"removed_at\" IS NULL RETURNING \"auth_rolepermission\".\"permission_id\", \"auth_rolepermission\".\"role_id\") INSERT INTO \"auth_rolepermissionchange\" (\"changed_by\", \"kind\", \"permission_id\", \"role_id\") SELECT $1, $2, \"ended\".\"permission_id\", \"ended\".\"role_id\" FROM \"ended\""
+    },
+    {
+      "args": [
+        false,
+        false,
+        false
+      ],
+      "sql": "UPDATE \"auth_role\" SET \"all_permissions\" = $1, \"assign_default\" = $2, \"assign_first_user\" = $3 WHERE \"id\" IN (SELECT \"id\" FROM \"auth_role\" WHERE \"preset_key\" IS NOT NULL AND \"deleted_at\" IS NULL) AND ((\"all_permissions\" IS NULL OR \"all_permissions\" \u003c\u003e $1) OR (\"assign_default\" IS NULL OR \"assign_default\" \u003c\u003e $2) OR (\"assign_first_user\" IS NULL OR \"assign_first_user\" \u003c\u003e $3))"
+    }
+  ]
+}
