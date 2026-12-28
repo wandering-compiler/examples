@@ -1,6 +1,6 @@
-# A cover whose bytes ARE an image: `image:` makes the runner generate a
-# 900×600 PNG, which inline text cannot be. 0820's text cover proves the
-# upload binding; this one is what the variants below render from.
+# A cover larger than its variants' boxes: `image:` makes the runner generate
+# a 900×600 PNG. 0820 proves the upload binding; this one is what the variants
+# below render from.
 method: tasks.TaskMutation.UploadTaskCover
 pre:
     - auth/auth.yaml
