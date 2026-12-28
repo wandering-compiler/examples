@@ -54,10 +54,10 @@ plugins:
       version: 0.3.0-rc.1
 project: examples-reference
 project_id: dceefc0e-edfb-477a-a230-ed461733de9a
-sdk_version: v0.3.4
+sdk_version: v0.3.5
 signature:
     alg: ed25519/v2
-    body: bac5e4cc91680d5b22d458e08aad4d3ac77d48607948da85ead786352bc1aa86f59ab1ce4341f1238601e3ff0286cc5d73b725bd102c003f32cc7bda1ba13202
+    body: cb48d2a0d2569c49a4ea8d1a08eea1aca6afd8d4f920a3546e5520fb043399c64408f4d6f1a129a964526792b48d279e800fe328e9c24d1102da7f2fc6df110d
     key_id: ed25519:d1f1f31adf965af1
 sources:
     languages_dir: w17/languages
