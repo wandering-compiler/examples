@@ -144,16 +144,17 @@ func TestCoverVariants_AMissingOneIsRenderedOnTheSpot(t *testing.T) {
 }
 
 // Only declared names exist: anything else is a 400, so no URL makes the
-// server render and store an image of a size nobody declared. A file that
-// is not an image has no variants: 415.
+// server render and store an image of a size nobody declared. A file no
+// decoder reads has no variants: 415. It carries PNG's signature, because an
+// upload whose bytes do not match its extension is refused.
 func TestCoverVariants_RefusesAnUndeclaredVariantAndANonImage(t *testing.T) {
 	token := signUp(t)
 	key := uploadCover(t, token, pngOf(100, 100), "small.png")
 	download(t, key, "huge", http.StatusBadRequest)
 
-	text := uploadCover(t, token, []byte("this is not an image"), "fake.png")
-	download(t, text, "thumb", http.StatusUnsupportedMediaType)
-	if _, err := store.Stat(context.Background(), text+"~thumb"); !errors.Is(err, kvfs.ErrNotFound) {
+	broken := uploadCover(t, token, []byte("\x89PNG\r\n\x1a\nthis is not an image"), "broken.png")
+	download(t, broken, "thumb", http.StatusUnsupportedMediaType)
+	if _, err := store.Stat(context.Background(), broken+"~thumb"); !errors.Is(err, kvfs.ErrNotFound) {
 		t.Errorf("a variant of a non-image was stored (stat: %v)", err)
 	}
 }
