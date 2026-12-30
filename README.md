@@ -71,3 +71,11 @@ jobs:
 ```
 
 Every night the examples also run against the `main` branches of both.
+
+## No internal references
+
+`scripts/check-leaks.sh` (CI, every push) refuses an internal reference: a
+private host, a ticket, a project's name. Its patterns are a CI secret, so a
+fork's pull request fails it and a maintainer checks it. Maintainers with the
+platform's checkout beside this one enable the same check before a push, which
+also shows the text: `git config core.hooksPath .githooks`.
