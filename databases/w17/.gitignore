@@ -50,3 +50,6 @@ certs/private/
 
 # Codegen's record of the files it wrote — describes this checkout's disk.
 /.codegen-manifest.json
+
+# The update lock w17ctl holds while it rewrites lock.yaml — an empty sidecar.
+/lock.yaml.lock
