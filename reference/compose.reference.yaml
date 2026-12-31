@@ -20,7 +20,7 @@ services:
     restart: "no"
     volumes:
       - ./w17/fixtures:/w17/fixtures:ro
-      - ./fixtures/app/test.json:/fixtures/app/test.json:ro
+      - ./fixtures:/fixtures:ro
     depends_on:
       app-postgres: { condition: service_healthy }
 

@@ -10,8 +10,8 @@ package clients.ecb;
 import "w17/egress.proto";
 import "w17/lock.proto";
 
-option (w17.lock_checksum) = "sha256:3c0da438ae5374197fb4e6f9fa4d38d6b7c9b8f65d056427dc9e9bf675695e2c";
-option (w17.lock_signature) = "ed25519/v1:fc6ae8fbc56ac7269314e8083f79e6534726fe3a04b3d6b40e86f3215fd6ced127a6db955c1d639a559eaa403ad05b14ecd18e113959979bb91298af8be75a0e";
+option (w17.lock_checksum) = "sha256:cc0208e53fc46bdf886806d8ee9c160f15e5bea419eb75851d13941f9af9702d";
+option (w17.lock_signature) = "ed25519/v1:07a4ef5176f3d94fec07082bdaaa4890dd46a48a879cee78590f6a86da98995339941700cf8d0faba0e9fef869ab8a763e110712e7d8df387adc3aa533bbb606";
 option (w17.egress_client) = {
   name: "ecb"
   title: "ECB euro foreign exchange reference rates"
