@@ -16,7 +16,7 @@
 // hand-written, sharing types over the wire (srcgo/pb ↔ w17/stubs/pb,
 // wire-compatible) only.
 //
-// Boilerplate (observability, otelgrpc span, listen / signal / graceful
+// Boilerplate (observability, listen / signal / graceful
 // shutdown / reflection / health) is delegated to one
 // `sdk/go/service/runtime`.Serve call.
 package main
@@ -51,7 +51,6 @@ const (
 	envServiceVersion = "W17_SERVICE_VERSION"
 	envEnvironment    = "W17_ENV"
 	envSentryDSN      = "W17_SENTRY_DSN"
-	envOTelEndpoint   = "W17_OTEL_ENDPOINT"
 	defaultAddr       = ":50052"
 	serviceName       = "app-business"
 )
@@ -99,7 +98,7 @@ func main() {
 
 	// Downstream clients off the project's generated per-domain/tier
 	// `clients` packages: each dials a single deployment bundle off a
-	// shared grpcx pool (conns lazy + cached per address, otelgrpc trace
+	// shared grpcx pool (conns lazy + cached per address, with trace
 	// propagation). A domain's client package never reaches across its
 	// boundary; the facade pulls the specific clients it needs.
 	pool := grpcx.NewPool()
@@ -152,7 +151,6 @@ func main() {
 		ServiceVersion:  os.Getenv(envServiceVersion),
 		Environment:     os.Getenv(envEnvironment),
 		SentryDSN:       os.Getenv(envSentryDSN),
-		OTelEndpoint:    os.Getenv(envOTelEndpoint),
 		Addr:            addr,
 		ShutdownTimeout: 10 * time.Second,
 		RegisterServices: func(s *grpc.Server) error {
