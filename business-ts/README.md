@@ -62,16 +62,16 @@ to TypeScript: the same protos, the same suite.
   - `Quote` calls the third-party Quotes API through the generated egress
     client `proto/clients/quotes` (`clients.egress("quotes")`). The
     companion makes the HTTP request with the credential from
-    `W17_CLIENT_QUOTES_DSN` and codes the API's errors for the caller: an
+    `W17_EGRESS_QUOTES_DSN` and codes the API's errors for the caller: an
     unknown quote is `NOT_FOUND`. `quotestub/` stands in for the API in
     `compose.yaml`.
   - `ExportNote` renders a note as a text file, puts it on its own
-    connection `notes-exports` (`clients.store("notes-exports")`, the
-    placement of the `writer: BUSINESS` field `NoteExport.file`) and
+    store `notes-exports` (`clients.objectAlias("notes-exports:note-exports")`, the
+    placement of the `writer: WRITER_BUSINESS` field `NoteExport.file`) and
     records the handle through a storage mutation. The gateway serves it
     back through the `/files` download route. Gateway and companion are
     separate containers, so the generated composes mount one volume,
-    `notes-uploads-notes-exports`, into both: one connection is one store.
+    `w17-store-notes-exports`, into both: one store, one volume.
 - **REST** for all of it (`proto/domains/notes/rest.proto`), without
   authentication.
 

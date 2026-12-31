@@ -23,12 +23,12 @@ message RecordNoteExportReq {
   string file    = 2 [(w17.field) = {
     type: UPLOADED_FILE,
     upload: {
-      connection:       "notes-exports",
-      bucket_path:      "/note-exports",
+      store:            "notes-exports",
+      path:             "note-exports",
       expected_objects: 10000,
       max_per_bucket:   100,
       max_size_bytes:   65536,
-      writer:           BUSINESS
+      writer:           WRITER_BUSINESS
     }
   }];
 }

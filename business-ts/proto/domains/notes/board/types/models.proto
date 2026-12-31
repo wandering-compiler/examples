@@ -46,13 +46,13 @@ message NoteMark {
 }
 
 // NoteExport — a file the TypeScript business tier made from a note
-// (NotesService.ExportNote) and put on its own connection, notes-exports,
+// (NotesService.ExportNote) and put in its own store, notes-exports,
 // through the business companion.
 //
 // `file` is the handle the companion's put returned — byte for byte what a
-// Go tier's kvfs.Put returns. `writer: BUSINESS` is what gives the business
+// Go tier's PutPlaced returns. `writer: WRITER_BUSINESS` is what gives the business
 // tier a WRITABLE store for notes-exports and the placement it puts with,
-// and what keeps the gateway from ever writing the connection. The download
+// and what keeps the gateway from ever writing the store. The download
 // route serves it like an upload.
 message NoteExport {
   option (w17.db.table) = { name: "note_exports" };
@@ -64,12 +64,12 @@ message NoteExport {
   string file = 3 [(w17.field) = {
     type: UPLOADED_FILE,
     upload: {
-      connection:       "notes-exports",
-      bucket_path:      "/note-exports",
+      store:            "notes-exports",
+      path:             "note-exports",
       expected_objects: 10000,
       max_per_bucket:   100,
       max_size_bytes:   65536,
-      writer:           BUSINESS
+      writer:           WRITER_BUSINESS
     }
   }];
 

@@ -1,45 +1,29 @@
-admin_languages: []
-admin_wire: CLIENT_WIRE_UNSPECIFIED
-codegen_version: v0.2
+codegen_version: v0.3
 connections:
     - default: true
       name: notes-postgres
-      target_content_sha256: ""
-      target_migration_id: ""
-formats: {}
 generated_code:
-    binaries: []
     business_bundles:
         - domain: notes
-          env: []
           language: typescript
           register: business/notes
-    ci_configs: []
-    clients: []
-    deploy_targets: []
     e2e: true
-    grpc_clients: []
     pb_stubs:
         - language: go
-          output_root: ""
-          package: ""
-    proto_dir: proto
-    replicas: []
     stubs: srcgo/gen
-infra: null
 languages:
     - cs
     - en
-languages_dir: w17/languages
 org_id: 0ad10000-0000-7000-8000-0000000000b1
 org_slug: test
-plugins: []
 project: examples-business-ts
 project_id: 3bfa54ca-2292-4e77-9aec-3af50e681a81
-sdk_version: v0.2.5
-secrets: null
+sdk_version: v0.3.13
 signature:
-    alg: ed25519/v1
-    body: 348bb2dba6fe11ea529e54036f13b87263672d25533eec0caa65670bc778b181bfbf5fd78c833d644d780b7acc539e92c7f17734743d88d6b086020d1121ad09
+    alg: ed25519/v2
+    body: b2bd6f2375b1f99d7780302174a4dc807ea0622b48c6d9c96e786d893d0c239bdf215e170d3f4b7ee4c8d661b0c7d4563c3e39b261826771f6293372e9d12c01
     key_id: ed25519:8615f4d3cb13e7f2
+sources:
+    languages_dir: w17/languages
+    proto_dir: proto
 w17_url: localhost:13444

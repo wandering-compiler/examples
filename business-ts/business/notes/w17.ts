@@ -16,9 +16,9 @@
 // transaction.
 //
 // What a Go tier runs in-process — the egress clients of proto/clients/ and
-// the upload file stores — this tier reaches through the business companion,
+// the named stores — this tier reaches through the business companion,
 // a generated Go process beside it: `clients.egress("quotes")` and
-// `clients.store("notes-exports")`.
+// `clients.objectAlias("notes-exports:note-exports")`.
 
 import { Code, distx, onCommit, paging, userError } from "@w17/business";
 import type {
@@ -26,8 +26,8 @@ import type {
   Clients,
   Config,
   Context,
-  FileStore,
   MessageType,
+  ObjectAlias,
   Registry,
   ServiceClient,
   TxCoordinator,
@@ -49,7 +49,7 @@ const MSG_ROLLED_BACK = "The note in batch {batch} was written and rolled back, 
 
 // The table field ExportNote's file is for, by full proto name: it names the
 // placement (bucket path, sub-bucketing, size cap) and, through it, the
-// connection (notes-exports).
+// store (notes-exports).
 const EXPORT_FIELD = PKG + "NoteExport.file";
 
 // A note rendered as the text file ExportNote stores.
@@ -63,7 +63,7 @@ class NotesService {
   mutation: ServiceClient;
   tx: TxCoordinator;
   quotes: ServiceClient;
-  exports: FileStore;
+  exports: ObjectAlias;
   CreateNoteReq: MessageType;
   RecordMarkReq: MessageType;
   RecordNoteExportReq: MessageType;
@@ -79,9 +79,10 @@ class NotesService {
     this.mutation = clients.service(MUTATION);
     this.tx = clients.distributedTransaction();
     // The business companion: the egress client proto/clients/quotes and the
-    // file store of notes-exports, the connection this tier writes.
+    // place NoteExport.file is written to, named `<store>:<path>` as its
+    // (w17.field).upload does.
     this.quotes = clients.egress("quotes");
-    this.exports = clients.store("notes-exports");
+    this.exports = clients.objectAlias("notes-exports:note-exports");
     const msg = (name: string) => registry.pool.message(PKG + name);
     this.CreateNoteReq = msg("CreateNoteReq");
     this.RecordMarkReq = msg("RecordMarkReq");
@@ -138,13 +139,13 @@ class NotesService {
   }
 
   async ExportNote(ctx: Context, req: AnyMessage): Promise<AnyMessage> {
-    // Renders the note as a text file, PUTS it on this tier's own connection
+    // Renders the note as a text file, PUTS it in this tier's own store
     // and records the handle. The companion derives the key from
     // NoteExport.file's placement (its (w17.field).upload), so nothing here
     // names a bucket path: the handle is what a Go tier's kvfs.Put would
     // return.
     const note = await this.query.GetNote(ctx, this.GetNoteReq({ noteId: req.noteId }));
-    const handle = await this.exports.put(ctx, EXPORT_FIELD, noteText(note));
+    const handle = await this.exports.putField(ctx, EXPORT_FIELD, noteText(note));
     try {
       return await this.mutation.RecordNoteExport(ctx, this.RecordNoteExportReq({ noteId: note.id, file: handle }));
     } catch (err) {
@@ -160,7 +161,7 @@ class NotesService {
 
   async Quote(ctx: Context, req: AnyMessage): Promise<AnyMessage> {
     // An ordinary gRPC call: the companion makes the HTTP request with the
-    // credential from W17_CLIENT_QUOTES_DSN, retries what is safe to retry
+    // credential from W17_EGRESS_QUOTES_DSN, retries what is safe to retry
     // and codes the API's errors for this caller. An unknown quote comes back
     // NOT_FOUND and passes through as it is.
     const q = await this.quotes.GetQuote(ctx, this.GetQuoteRequest({ id: req.id }));
