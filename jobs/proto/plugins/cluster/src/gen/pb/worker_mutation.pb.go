@@ -272,13 +272,17 @@ const file_mutations_worker_mutation_proto_rawDesc = "" +
 	"\x02at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x02at\"\x13\n" +
 	"\x11DecideWorkersResp2\xee\a\n" +
 	"\x0eWorkerMutation\x12\xb9\x04\n" +
-	"\fRecordWorker\x12$.w17.contrib.cluster.RecordWorkerReq\x1a%.w17.contrib.cluster.RecordWorkerResp\"\xdb\x03\xf2\xf3\x18\xd6\x03B\xf7\x01\n" +
-	"\x05relay\x12_UPDATE @module.Relay SET id = id WHERE id = :relay_id AND removed_at IS NULL RETURNING id AS id\x1a\x8c\x01\b\x02\x12\vRELAY_ENDED\x1aqNo live relay {relay_id} is registered: it was never registered, or it was deleted. Its workers are not recorded.\"\brelay_idB\xd9\x01\n" +
+	"\fRecordWorker\x12$.w17.contrib.cluster.RecordWorkerReq\x1a%.w17.contrib.cluster.RecordWorkerResp\"\xdb\x03\xf2\xf3\x18\xd6\x03\n" +
+	"\xf7\x01\n" +
+	"\x05relay\x12_UPDATE @module.Relay SET id = id WHERE id = :relay_id AND removed_at IS NULL RETURNING id AS id\x1a\x8c\x01\b\x02\x12\vRELAY_ENDED\x1aqNo live relay {relay_id} is registered: it was never registered, or it was deleted. Its workers are not recorded.\"\brelay_id\n" +
+	"\xd9\x01\n" +
 	"\x04main\x12\xd0\x01UPSERT INTO @module.Worker SET cert_fingerprint = :cert_fingerprint, name = :name,     device_id = :device_id, relay_id = :relay.id, state = 1 ON CONFLICT (cert_fingerprint) DO UPDATE SET relay_id = :relay.id\x12\xcd\x01\n" +
 	"\n" +
-	"BanWorkers\x12%.w17.contrib.cluster.DecideWorkersReq\x1a&.w17.contrib.cluster.DecideWorkersResp\"p\xf2\xf3\x18lBj\n" +
+	"BanWorkers\x12%.w17.contrib.cluster.DecideWorkersReq\x1a&.w17.contrib.cluster.DecideWorkersResp\"p\xf2\xf3\x18l\n" +
+	"j\n" +
 	"\x04main\x12bUPDATE @module.Worker SET state = 2, decided_at = :at, decided_by = :decided_by WHERE id IN (:ids)\x12\xcf\x01\n" +
-	"\fUnbanWorkers\x12%.w17.contrib.cluster.DecideWorkersReq\x1a&.w17.contrib.cluster.DecideWorkersResp\"p\xf2\xf3\x18lBj\n" +
+	"\fUnbanWorkers\x12%.w17.contrib.cluster.DecideWorkersReq\x1a&.w17.contrib.cluster.DecideWorkersResp\"p\xf2\xf3\x18l\n" +
+	"j\n" +
 	"\x04main\x12bUPDATE @module.Worker SET state = 1, decided_at = :at, decided_by = :decided_by WHERE id IN (:ids)B\xd2\x01\n" +
 	"\x17com.w17.contrib.clusterB\x13WorkerMutationProtoP\x01Z4github.com/wandering-compiler/plugins/cluster/gen/pb\xa2\x02\x03WCC\xaa\x02\x13W17.Contrib.Cluster\xca\x02\x13W17\\Contrib\\Cluster\xe2\x02\x1fW17\\Contrib\\Cluster\\GPBMetadata\xea\x02\x15W17::Contrib::Clusterb\x06proto3"
 
@@ -341,4 +345,4 @@ func file_mutations_worker_mutation_proto_init() {
 	file_mutations_worker_mutation_proto_depIdxs = nil
 }
 
-// emit-sha256: 859abb8510070159db7fa5cc8bb183cddcc80aac618aae753ee134260da08adb
+// emit-sha256: e0ec058cdb413586e3f6c64e4fbaae36a393916a807f68d75d93b43d9589fdba

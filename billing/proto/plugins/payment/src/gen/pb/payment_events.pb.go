@@ -1216,7 +1216,7 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\vcustomer_id\x18\x02 \x01(\tR\n" +
 	"customerId\x12.\n" +
 	"\x13provider_payment_id\x18\x03 \x01(\tR\x11providerPaymentId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12=\n" +
 	"\fsucceeded_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\vsucceededAt:'\x92\xbd\x18#\n" +
 	"\x06events\x12\x19payment.payment.succeeded\"\xde\x01\n" +
@@ -1234,7 +1234,7 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\vcustomer_id\x18\x02 \x01(\tR\n" +
 	"customerId\x12.\n" +
 	"\x13provider_payment_id\x18\x03 \x01(\tR\x11providerPaymentId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12;\n" +
 	"\vrefunded_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"refundedAt:&\x92\xbd\x18\"\n" +
@@ -1245,7 +1245,7 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\vcustomer_id\x18\x02 \x01(\tR\n" +
 	"customerId\x12.\n" +
 	"\x13provider_payment_id\x18\x03 \x01(\tR\x11providerPaymentId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12;\n" +
 	"\vreversed_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"reversedAt:-\x92\xbd\x18)\n" +
@@ -1261,9 +1261,9 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\x06events\x12\x18payment.payment.canceled\"\xf9\x01\n" +
 	"\rCreditApplied\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1f\n" +
-	"\x05delta\x18\x02 \x01(\x03B\t\xca\xf3\x18\x05\b\r\x90\x01\x04R\x05delta\x12\x16\n" +
+	"\x05delta\x18\x02 \x01(\x03B\t\xca\xf3\x18\x05\b\r\xb0\x01\x04R\x05delta\x12\x16\n" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\x12*\n" +
-	"\vnew_balance\x18\x04 \x01(\x03B\t\xca\xf3\x18\x05\b\r\x90\x01\x04R\n" +
+	"\vnew_balance\x18\x04 \x01(\x03B\t\xca\xf3\x18\x05\b\r\xb0\x01\x04R\n" +
 	"newBalance\x129\n" +
 	"\n" +
 	"applied_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tappliedAt:/\x92\xbd\x18 \n" +
@@ -1274,7 +1274,7 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\vcustomer_id\x18\x02 \x01(\tR\n" +
 	"customerId\x12.\n" +
 	"\x13provider_payment_id\x18\x03 \x01(\tR\x11providerPaymentId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12;\n" +
 	"\x06status\x18\x06 \x01(\x0e2#.w17.contrib.payment.Payment.StatusR\x06status\x12 \n" +
 	"\vdescription\x18\a \x01(\tR\vdescription\x129\n" +
@@ -1286,7 +1286,7 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\tR\tpaymentId\x12,\n" +
 	"\x12provider_refund_id\x18\x03 \x01(\tR\x10providerRefundId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12:\n" +
 	"\x06status\x18\x06 \x01(\x0e2\".w17.contrib.payment.Refund.StatusR\x06status\x129\n" +
 	"\n" +
@@ -1297,7 +1297,7 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\tR\tpaymentId\x12,\n" +
 	"\x12provider_refund_id\x18\x03 \x01(\tR\x10providerRefundId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12:\n" +
 	"\x06status\x18\x06 \x01(\x0e2\".w17.contrib.payment.Refund.StatusR\x06status\x129\n" +
 	"\n" +
@@ -1308,7 +1308,7 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\tR\tpaymentId\x12,\n" +
 	"\x12provider_refund_id\x18\x03 \x01(\tR\x10providerRefundId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12:\n" +
 	"\x06status\x18\x06 \x01(\x0e2\".w17.contrib.payment.Refund.StatusR\x06status:+\x92\xbd\x18'\n" +
 	"\x06events\x12\x1dpayment.refund.status_changed\"\xf6\x02\n" +
@@ -1318,7 +1318,7 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\tR\tpaymentId\x12.\n" +
 	"\x13provider_dispute_id\x18\x03 \x01(\tR\x11providerDisputeId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12;\n" +
 	"\x06status\x18\x06 \x01(\x0e2#.w17.contrib.payment.Dispute.StatusR\x06status\x127\n" +
 	"\topened_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\bopenedAt:7\x92\xbd\x18 \n" +
@@ -1329,7 +1329,7 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\tR\tpaymentId\x12.\n" +
 	"\x13provider_dispute_id\x18\x03 \x01(\tR\x11providerDisputeId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12;\n" +
 	"\x06status\x18\x06 \x01(\x0e2#.w17.contrib.payment.Dispute.StatusR\x06status\x127\n" +
 	"\tclosed_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\bclosedAt:7\x92\xbd\x18 \n" +
@@ -1340,9 +1340,9 @@ const file_events_payment_events_proto_rawDesc = "" +
 	"\vcustomer_id\x18\x02 \x01(\tR\n" +
 	"customerId\x12.\n" +
 	"\x13provider_payment_id\x18\x03 \x01(\tR\x11providerPaymentId\x12,\n" +
-	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x1a\n" +
+	"\x06amount\x18\x04 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12F\n" +
-	"\x0freceived_amount\x18\x06 \x01(\x03B\x1d\xca\xf3\x18\x19\b\r\x90\x01\x04\xb2\x02\x11received_currencyR\x0ereceivedAmount\x12+\n" +
+	"\x0freceived_amount\x18\x06 \x01(\x03B\x1d\xca\xf3\x18\x19\b\r\xb0\x01\x04\xc2\x01\x11received_currencyR\x0ereceivedAmount\x12+\n" +
 	"\x11received_currency\x18\a \x01(\tR\x10receivedCurrency\x12;\n" +
 	"\vdetected_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"detectedAt:-\x92\xbd\x18)\n" +
@@ -1432,4 +1432,4 @@ func file_events_payment_events_proto_init() {
 	file_events_payment_events_proto_depIdxs = nil
 }
 
-// emit-sha256: bf20f869d18a94ea6c4a7f940b3f40f34d02eb64cdb66f5cd58c48b1dbc95f2b
+// emit-sha256: a278e7364f979398721eb33a898f722550f8fac8218414cf9a1c5b91e8027c38

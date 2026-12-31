@@ -1,56 +1,39 @@
-admin_languages: []
-admin_wire: CLIENT_WIRE_UNSPECIFIED
-codegen_version: v0.2
+codegen_version: v0.3
 connections:
     - default: true
       name: billing-postgres
-      target_content_sha256: ""
-      target_migration_id: ""
-formats: {}
 generated_code:
-    binaries: []
-    business_bundles: []
-    ci_configs: []
-    clients: []
-    deploy_targets: []
     e2e: true
-    grpc_clients: []
-    pb_stubs:
-        - language: go
-          output_root: ""
-          package: ""
-    proto_dir: proto
-    replicas: []
     stubs: srcgo/gen
-infra: null
 languages:
     - en
-languages_dir: w17/languages
 org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 plugins:
     - git:
-        commit: 20d49f7b67067c874187489d1fa2fac2ef03eb14
-        digest: b248024b719a06e9c1a76b5d3d42009d60da06fea0931654c6415786d9e55e90
-        ref: auth/v0.1.1
+        commit: 3ae759a8071bc2f811f7a5a373fe9acf1875c87f
+        digest: 40083bd4bedcc8acfef570c445af63dce19d6ea8c57d7698ddc85adf21dcffdd
+        ref: auth/v0.3.2
         repo: https://github.com/wandering-compiler/plugins
       name: auth
       source: git
-      version: 0.1.1
+      version: 0.3.2
     - git:
-        commit: 219f649229c278665cbb9d9169b964d6284d27fc
-        digest: 31783b0d36d339bb75969e87da954e64d5108950492ff9d608efca5eb24c377b
-        ref: payment/v0.1.0
+        commit: b3edd8e6892ced7b3a24b7fe35aa2cab8d4dd291
+        digest: ab64806ad33c36c59a93b7e122aa1568f791d830a7fb1dfcc2910fa9a9e2ad45
+        ref: payment/v0.3.0
         repo: https://github.com/wandering-compiler/plugins
       name: payment
       source: git
-      version: 0.1.0
+      version: 0.3.0
 project: examples-billing
 project_id: 514a5b95-afaf-4e9a-8730-5e172520c3a2
-sdk_version: v0.2.5
-secrets: null
+sdk_version: v0.3.15
 signature:
-    alg: ed25519/v1
-    body: 7241dd8f4471c6c33078209000ce4d5e495c9a5f1ccaa75a1e55f7e034aa39b0564d3515c5d9112e6ff3105456ee3b0a589e40e393c1ca7a27893a5a8dbd1d05
+    alg: ed25519/v2
+    body: 12e8277020fa7ac78fb719c57fc37cbe2b059effac58a2b6616ab77cc291633081a3a0f44242ea5f1e611e1d96b80f68cb1946dd23ea59c164ef74986c41a50b
     key_id: ed25519:d1f1f31adf965af1
+sources:
+    languages_dir: w17/languages
+    proto_dir: proto
 w17_url: grpcs://api.w17.app:50051

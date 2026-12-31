@@ -875,11 +875,11 @@ const file_mutations_usage_mutation_proto_rawDesc = "" +
 	"\n" +
 	"valid_from\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tvalidFrom\x12M\n" +
 	"\x17input_per_million_minor\x18\x03 \x01(\x03B\x11\xca\xf3\x18\r\b\n" +
-	"(\x01Y\x00\x00\x00\x00\x00\x00\x00\x00H\x00R\x14inputPerMillionMinor\x88\x01\x01\x12O\n" +
+	" \x01Y\x00\x00\x00\x00\x00\x00\x00\x00H\x00R\x14inputPerMillionMinor\x88\x01\x01\x12O\n" +
 	"\x18output_per_million_minor\x18\x04 \x01(\x03B\x11\xca\xf3\x18\r\b\n" +
-	"(\x01Y\x00\x00\x00\x00\x00\x00\x00\x00H\x01R\x15outputPerMillionMinor\x88\x01\x01\x12Z\n" +
+	" \x01Y\x00\x00\x00\x00\x00\x00\x00\x00H\x01R\x15outputPerMillionMinor\x88\x01\x01\x12Z\n" +
 	"\x1ecached_input_per_million_minor\x18\x05 \x01(\x03B\x11\xca\xf3\x18\r\b\n" +
-	"(\x01Y\x00\x00\x00\x00\x00\x00\x00\x00H\x02R\x1acachedInputPerMillionMinor\x88\x01\x01\x12$\n" +
+	" \x01Y\x00\x00\x00\x00\x00\x00\x00\x00H\x02R\x1acachedInputPerMillionMinor\x88\x01\x01\x12$\n" +
 	"\bcurrency\x18\x06 \x01(\tB\b\xca\xf3\x18\x04\b\x01@\x03R\bcurrency:\x15\xfa\xf4\x18\x11usage_persistenceB\x1a\n" +
 	"\x18_input_per_million_minorB\x1b\n" +
 	"\x19_output_per_million_minorB!\n" +
@@ -899,19 +899,26 @@ const file_mutations_usage_mutation_proto_rawDesc = "" +
 	"\x11SetScopeLimitResp\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id:\x15\xfa\xf4\x18\x11usage_persistence2\x9b\x10\n" +
 	"\rUsageMutation\x12\xf6\x01\n" +
-	"\vInternScope\x12!.w17.contrib.agent.InternScopeReq\x1a\".w17.contrib.agent.InternScopeResp\"\x9f\x01\xf2\xf3\x18\x9a\x01B\x97\x01\n" +
+	"\vInternScope\x12!.w17.contrib.agent.InternScopeReq\x1a\".w17.contrib.agent.InternScopeResp\"\x9f\x01\xf2\xf3\x18\x9a\x01\n" +
+	"\x97\x01\n" +
 	"\x04main\x12\x8e\x01UPSERT INTO @module.Scope SET external_id = :external_id ON CONFLICT (external_id) DO UPDATE SET external_id = :external_id RETURNING id AS id\x12\xcf\x01\n" +
-	"\vInternModel\x12!.w17.contrib.agent.InternModelReq\x1a\".w17.contrib.agent.InternModelResp\"y\xf2\xf3\x18uBs\n" +
+	"\vInternModel\x12!.w17.contrib.agent.InternModelReq\x1a\".w17.contrib.agent.InternModelResp\"y\xf2\xf3\x18u\n" +
+	"s\n" +
 	"\x04main\x12kUPSERT INTO @module.Model SET name = :name ON CONFLICT (name) DO UPDATE SET name = :name RETURNING id AS id\x12\xe4\x01\n" +
-	"\vInternLabel\x12!.w17.contrib.agent.InternLabelReq\x1a\".w17.contrib.agent.InternLabelResp\"\x8d\x01\xf2\xf3\x18\x88\x01B\x85\x01\n" +
+	"\vInternLabel\x12!.w17.contrib.agent.InternLabelReq\x1a\".w17.contrib.agent.InternLabelResp\"\x8d\x01\xf2\xf3\x18\x88\x01\n" +
+	"\x85\x01\n" +
 	"\x04main\x12}UPSERT INTO @module.Label SET key = :key, value = :value ON CONFLICT (key, value) DO UPDATE SET key = :key RETURNING id AS id\x12\xb1\x03\n" +
-	"\vRecordUsage\x12!.w17.contrib.agent.RecordUsageReq\x1a\".w17.contrib.agent.RecordUsageResp\"\xda\x02\xf2\xf3\x18\xd5\x02B\xd2\x02\n" +
+	"\vRecordUsage\x12!.w17.contrib.agent.RecordUsageReq\x1a\".w17.contrib.agent.RecordUsageResp\"\xda\x02\xf2\xf3\x18\xd5\x02\n" +
+	"\xd2\x02\n" +
 	"\x04main\x12\xc9\x02INSERT INTO @module.Usage SET scope_id = :scope_id, model_id = :model_id, measured = :measured, input_tokens = :input_tokens, output_tokens = :output_tokens, cached_input_tokens = :cached_input_tokens, reasoning_tokens = :reasoning_tokens, status = :status, started_at = :started_at, duration_ms = :duration_ms RETURNING id AS id\x12\xd3\x01\n" +
-	"\x10AttachUsageLabel\x12&.w17.contrib.agent.AttachUsageLabelReq\x1a'.w17.contrib.agent.AttachUsageLabelResp\"n\xf2\xf3\x18jBh\n" +
+	"\x10AttachUsageLabel\x12&.w17.contrib.agent.AttachUsageLabelReq\x1a'.w17.contrib.agent.AttachUsageLabelResp\"n\xf2\xf3\x18j\n" +
+	"h\n" +
 	"\x04main\x12`INSERT INTO @module.UsageLabel SET usage_id = :usage_id, label_id = :label_id RETURNING id AS id\x12\x9d\x03\n" +
-	"\x10RecordModelPrice\x12&.w17.contrib.agent.RecordModelPriceReq\x1a'.w17.contrib.agent.RecordModelPriceResp\"\xb7\x02\xf2\xf3\x18\xb2\x02B\xaf\x02\n" +
+	"\x10RecordModelPrice\x12&.w17.contrib.agent.RecordModelPriceReq\x1a'.w17.contrib.agent.RecordModelPriceResp\"\xb7\x02\xf2\xf3\x18\xb2\x02\n" +
+	"\xaf\x02\n" +
 	"\x04main\x12\xa6\x02INSERT INTO @module.ModelPrice SET model_id = :model_id, valid_from = :valid_from, input_per_million_minor = :input_per_million_minor, output_per_million_minor = :output_per_million_minor, cached_input_per_million_minor = :cached_input_per_million_minor, currency = :currency RETURNING id AS id\x12\x96\x02\n" +
-	"\rSetScopeLimit\x12#.w17.contrib.agent.SetScopeLimitReq\x1a$.w17.contrib.agent.SetScopeLimitResp\"\xb9\x01\xf2\xf3\x18\xb4\x01B\xb1\x01\n" +
+	"\rSetScopeLimit\x12#.w17.contrib.agent.SetScopeLimitReq\x1a$.w17.contrib.agent.SetScopeLimitResp\"\xb9\x01\xf2\xf3\x18\xb4\x01\n" +
+	"\xb1\x01\n" +
 	"\x04main\x12\xa8\x01INSERT INTO @module.ScopeLimit SET scope_id = :scope_id, window = :window, limit_minor = :limit_minor, currency = :currency, valid_from = :valid_from RETURNING id AS id\x1a\x15\x82\xf5\x18\x11usage_persistenceB\xc5\x01\n" +
 	"\x15com.w17.contrib.agentB\x12UsageMutationProtoP\x01Z2github.com/wandering-compiler/plugins/agent/gen/pb\xa2\x02\x03WCA\xaa\x02\x11W17.Contrib.Agent\xca\x02\x11W17\\Contrib\\Agent\xe2\x02\x1dW17\\Contrib\\Agent\\GPBMetadata\xea\x02\x13W17::Contrib::Agentb\x06proto3"
 
@@ -1000,4 +1007,4 @@ func file_mutations_usage_mutation_proto_init() {
 	file_mutations_usage_mutation_proto_depIdxs = nil
 }
 
-// emit-sha256: bea31dde8d110cb848f9b7c3b0cf2742f716eaee83d1bab413e3fba3e1c10928
+// emit-sha256: e6dd0ec24fafdc05ef073aaecebbc69d46685b5b098a4c91bcbd6c7376f975cc

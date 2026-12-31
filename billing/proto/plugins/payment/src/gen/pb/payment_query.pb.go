@@ -1605,16 +1605,16 @@ const file_queries_payment_query_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\tpaymentId\"b\n" +
 	"\x18SumRefundsForPaymentResp\x12*\n" +
-	"\x05total\x18\x01 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x05total\x12\x1a\n" +
+	"\x05total\x18\x01 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x05total\x12\x1a\n" +
 	"\bcurrency\x18\x02 \x01(\tR\bcurrency\"1\n" +
 	"\x17LockPaymentForRefundReq\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x02id\"\x8b\x02\n" +
 	"\x18LockPaymentForRefundResp\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12,\n" +
-	"\x06amount\x18\x02 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x06amount\x12\x16\n" +
+	"\x06amount\x18\x02 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x06amount\x12\x16\n" +
 	"\x06status\x18\x03 \x01(\x05R\x06status\x12H\n" +
-	"\x0freceived_amount\x18\x04 \x01(\x03B\x1f\xca\xf3\x18\x1b\b\r(\x01\x90\x01\x04\xb2\x02\x11received_currencyR\x0ereceivedAmount\x123\n" +
-	"\x11received_currency\x18\x05 \x01(\tB\x06\xca\xf3\x18\x02(\x01R\x10receivedCurrency\x12\x1a\n" +
+	"\x0freceived_amount\x18\x04 \x01(\x03B\x1f\xca\xf3\x18\x1b\b\r \x01\xb0\x01\x04\xc2\x01\x11received_currencyR\x0ereceivedAmount\x123\n" +
+	"\x11received_currency\x18\x05 \x01(\tB\x06\xca\xf3\x18\x02 \x01R\x10receivedCurrency\x12\x1a\n" +
 	"\bcurrency\x18\x06 \x01(\tR\bcurrency\"i\n" +
 	"\x1bGetProcessedWebhookEventReq\x125\n" +
 	"\x11provider_event_id\x18\x01 \x01(\tB\t\xca\xf3\x18\x05\b\x01@\xff\x01R\x0fproviderEventId:\x13\xfa\xf4\x18\x0fstripe_webhooks\"u\n" +
@@ -1628,7 +1628,7 @@ const file_queries_payment_query_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\tpaymentId:\x13\xfa\xf4\x18\x0fstripe_webhooks\"|\n" +
 	"\x1dSumLostDisputesForPaymentResp\x12*\n" +
-	"\x05total\x18\x01 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\x90\x01\x04\xb2\x02\bcurrencyR\x05total\x12\x1a\n" +
+	"\x05total\x18\x01 \x01(\x03B\x14\xca\xf3\x18\x10\b\r\xb0\x01\x04\xc2\x01\bcurrencyR\x05total\x12\x1a\n" +
 	"\bcurrency\x18\x02 \x01(\tR\bcurrency:\x13\xfa\xf4\x18\x0fstripe_webhooks\"\xe8\x02\n" +
 	"\x11SumTopupCreditReq\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId\x12(\n" +
@@ -1640,7 +1640,7 @@ const file_queries_payment_query_proto_rawDesc = "" +
 	"\x0ereason_refused\x18\x06 \x01(\tB\b\xca\xf3\x18\x04\b\x06@@R\rreasonRefused\x123\n" +
 	"\x10reason_reconcile\x18\a \x01(\tB\b\xca\xf3\x18\x04\b\x06@@R\x0freasonReconcile:\v\xfa\xf4\x18\aprepaid\"B\n" +
 	"\x12SumTopupCreditResp\x12\x1f\n" +
-	"\x05total\x18\x01 \x01(\x03B\t\xca\xf3\x18\x05\b\r\x90\x01\x04R\x05total:\v\xfa\xf4\x18\aprepaid\"C\n" +
+	"\x05total\x18\x01 \x01(\x03B\t\xca\xf3\x18\x05\b\r\xb0\x01\x04R\x05total:\v\xfa\xf4\x18\aprepaid\"C\n" +
 	"\x13GetCreditBalanceReq\x12\x1f\n" +
 	"\auser_id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x06userId:\v\xfa\xf4\x18\aprepaid\"a\n" +
 	"\x14GetCreditBalanceResp\x12<\n" +
@@ -1654,40 +1654,56 @@ const file_queries_payment_query_proto_rawDesc = "" +
 	"\x1eGetCreditTopupByProviderIdResp\x126\n" +
 	"\x05topup\x18\x01 \x01(\v2 .w17.contrib.payment.CreditTopupR\x05topup:\v\xfa\xf4\x18\aprepaid2\xdc=\n" +
 	"\fPaymentQuery\x12\x85\x03\n" +
-	"\x13GetCustomerByUserId\x12+.w17.contrib.payment.GetCustomerByUserIdReq\x1a,.w17.contrib.payment.GetCustomerByUserIdResp\"\x92\x02\xf2\xf3\x18\x8d\x02B\x8a\x02\n" +
+	"\x13GetCustomerByUserId\x12+.w17.contrib.payment.GetCustomerByUserIdReq\x1a,.w17.contrib.payment.GetCustomerByUserIdResp\"\x92\x02\xf2\xf3\x18\x8d\x02\n" +
+	"\x8a\x02\n" +
 	"\x04main\x12\x81\x02SELECT c.id AS customer.id,        c.user_id AS customer.user_id,        c.provider_customer_id AS customer.provider_customer_id,        c.email AS customer.email,        c.created_at AS customer.created_at FROM @module.Customer c WHERE c.user_id = :user_id\x12\xab\x03\n" +
-	"\x17GetCustomerByProviderId\x12/.w17.contrib.payment.GetCustomerByProviderIdReq\x1a0.w17.contrib.payment.GetCustomerByProviderIdResp\"\xac\x02\xf2\xf3\x18\xa7\x02B\xa4\x02\n" +
+	"\x17GetCustomerByProviderId\x12/.w17.contrib.payment.GetCustomerByProviderIdReq\x1a0.w17.contrib.payment.GetCustomerByProviderIdResp\"\xac\x02\xf2\xf3\x18\xa7\x02\n" +
+	"\xa4\x02\n" +
 	"\x04main\x12\x9b\x02SELECT c.id AS customer.id,        c.user_id AS customer.user_id,        c.provider_customer_id AS customer.provider_customer_id,        c.email AS customer.email,        c.created_at AS customer.created_at FROM @module.Customer c WHERE c.provider_customer_id = :provider_customer_id\x12\xa7\x05\n" +
 	"\n" +
-	"GetPayment\x12\".w17.contrib.payment.GetPaymentReq\x1a#.w17.contrib.payment.GetPaymentResp\"\xcf\x04\xf2\xf3\x18\xca\x04B\xc7\x04\n" +
+	"GetPayment\x12\".w17.contrib.payment.GetPaymentReq\x1a#.w17.contrib.payment.GetPaymentResp\"\xcf\x04\xf2\xf3\x18\xca\x04\n" +
+	"\xc7\x04\n" +
 	"\x04main\x12\xbe\x04SELECT p.id AS payment.id,        p.customer_id AS payment.customer_id,        p.provider_payment_id AS payment.provider_payment_id,        p.amount AS payment.amount,        p.currency AS payment.currency,        p.status AS payment.status,        p.idempotency_key AS payment.idempotency_key,        p.description AS payment.description,        p.created_at AS payment.created_at,        p.updated_at AS payment.updated_at,        p.received_amount AS payment.received_amount,        p.received_currency AS payment.received_currency FROM @module.Payment p WHERE p.id = :id\x12\xed\x05\n" +
-	"\x16GetPaymentByProviderId\x12..w17.contrib.payment.GetPaymentByProviderIdReq\x1a/.w17.contrib.payment.GetPaymentByProviderIdResp\"\xf1\x04\xf2\xf3\x18\xec\x04B\xe9\x04\n" +
+	"\x16GetPaymentByProviderId\x12..w17.contrib.payment.GetPaymentByProviderIdReq\x1a/.w17.contrib.payment.GetPaymentByProviderIdResp\"\xf1\x04\xf2\xf3\x18\xec\x04\n" +
+	"\xe9\x04\n" +
 	"\x04main\x12\xe0\x04SELECT p.id AS payment.id,        p.customer_id AS payment.customer_id,        p.provider_payment_id AS payment.provider_payment_id,        p.amount AS payment.amount,        p.currency AS payment.currency,        p.status AS payment.status,        p.idempotency_key AS payment.idempotency_key,        p.description AS payment.description,        p.created_at AS payment.created_at,        p.updated_at AS payment.updated_at,        p.received_amount AS payment.received_amount,        p.received_currency AS payment.received_currency FROM @module.Payment p WHERE p.provider_payment_id = :provider_payment_id\x12\xf1\x05\n" +
-	"\x1aGetPaymentByIdempotencyKey\x122.w17.contrib.payment.GetPaymentByIdempotencyKeyReq\x1a3.w17.contrib.payment.GetPaymentByIdempotencyKeyResp\"\xe9\x04\xf2\xf3\x18\xe4\x04B\xe1\x04\n" +
+	"\x1aGetPaymentByIdempotencyKey\x122.w17.contrib.payment.GetPaymentByIdempotencyKeyReq\x1a3.w17.contrib.payment.GetPaymentByIdempotencyKeyResp\"\xe9\x04\xf2\xf3\x18\xe4\x04\n" +
+	"\xe1\x04\n" +
 	"\x04main\x12\xd8\x04SELECT p.id AS payment.id,        p.customer_id AS payment.customer_id,        p.provider_payment_id AS payment.provider_payment_id,        p.amount AS payment.amount,        p.currency AS payment.currency,        p.status AS payment.status,        p.idempotency_key AS payment.idempotency_key,        p.description AS payment.description,        p.created_at AS payment.created_at,        p.updated_at AS payment.updated_at,        p.received_amount AS payment.received_amount,        p.received_currency AS payment.received_currency FROM @module.Payment p WHERE p.idempotency_key = :idempotency_key\x12\x95\x04\n" +
-	"\x15GetRefundByProviderId\x12-.w17.contrib.payment.GetRefundByProviderIdReq\x1a..w17.contrib.payment.GetRefundByProviderIdResp\"\x9c\x03\xf2\xf3\x18\x97\x03B\x94\x03\n" +
+	"\x15GetRefundByProviderId\x12-.w17.contrib.payment.GetRefundByProviderIdReq\x1a..w17.contrib.payment.GetRefundByProviderIdResp\"\x9c\x03\xf2\xf3\x18\x97\x03\n" +
+	"\x94\x03\n" +
 	"\x04main\x12\x8b\x03SELECT r.id AS refund.id,        r.payment_id AS refund.payment_id,        r.provider_refund_id AS refund.provider_refund_id,        r.amount AS refund.amount,        r.currency AS refund.currency,        r.created_at AS refund.created_at,        r.idempotency_key AS refund.idempotency_key,        r.status AS refund.status FROM @module.Refund r WHERE r.provider_refund_id = :provider_refund_id\x12\xe1\x02\n" +
-	"\x14LockPaymentForRefund\x12,.w17.contrib.payment.LockPaymentForRefundReq\x1a-.w17.contrib.payment.LockPaymentForRefundResp\"\xeb\x01\xf2\xf3\x18\xd5\x01B\xd2\x01\n" +
+	"\x14LockPaymentForRefund\x12,.w17.contrib.payment.LockPaymentForRefundReq\x1a-.w17.contrib.payment.LockPaymentForRefundResp\"\xeb\x01\xf2\xf3\x18\xd5\x01\n" +
+	"\xd2\x01\n" +
 	"\x04main\x12\xc9\x01SELECT p.id AS id, p.amount AS amount, p.status AS status, p.received_amount AS received_amount, p.received_currency AS received_currency, p.currency AS currency FROM @module.Payment p WHERE p.id = :id\xfa\xf3\x18\r\n" +
 	"\v\n" +
 	"\aPayment\x10\x01\x12\xb7\x02\n" +
-	"\x14SumRefundsForPayment\x12,.w17.contrib.payment.SumRefundsForPaymentReq\x1a-.w17.contrib.payment.SumRefundsForPaymentResp\"\xc1\x01\xf2\xf3\x18\xbc\x01B\xb9\x01\n" +
+	"\x14SumRefundsForPayment\x12,.w17.contrib.payment.SumRefundsForPaymentReq\x1a-.w17.contrib.payment.SumRefundsForPaymentResp\"\xc1\x01\xf2\xf3\x18\xbc\x01\n" +
+	"\xb9\x01\n" +
 	"\x04main\x12\xb0\x01SELECT COALESCE(SUM(r.amount), 0) AS total, COALESCE(MIN(r.currency), '') AS currency FROM @module.Refund r WHERE r.payment_id = :payment_id AND r.status <> 3 AND r.status <> 4\x12\x9b\x04\n" +
-	"\x19GetRefundByIdempotencyKey\x121.w17.contrib.payment.GetRefundByIdempotencyKeyReq\x1a2.w17.contrib.payment.GetRefundByIdempotencyKeyResp\"\x96\x03\xf2\xf3\x18\x91\x03B\x8e\x03\n" +
+	"\x19GetRefundByIdempotencyKey\x121.w17.contrib.payment.GetRefundByIdempotencyKeyReq\x1a2.w17.contrib.payment.GetRefundByIdempotencyKeyResp\"\x96\x03\xf2\xf3\x18\x91\x03\n" +
+	"\x8e\x03\n" +
 	"\x04main\x12\x85\x03SELECT r.id AS refund.id,        r.payment_id AS refund.payment_id,        r.provider_refund_id AS refund.provider_refund_id,        r.amount AS refund.amount,        r.currency AS refund.currency,        r.created_at AS refund.created_at,        r.idempotency_key AS refund.idempotency_key,        r.status AS refund.status FROM @module.Refund r WHERE r.idempotency_key = :idempotency_key\x12\x83\x03\n" +
-	"\x18GetProcessedWebhookEvent\x120.w17.contrib.payment.GetProcessedWebhookEventReq\x1a1.w17.contrib.payment.GetProcessedWebhookEventResp\"\x81\x02\xf2\xf3\x18\xe9\x01B\xe6\x01\n" +
+	"\x18GetProcessedWebhookEvent\x120.w17.contrib.payment.GetProcessedWebhookEventReq\x1a1.w17.contrib.payment.GetProcessedWebhookEventResp\"\x81\x02\xf2\xf3\x18\xe9\x01\n" +
+	"\xe6\x01\n" +
 	"\x04main\x12\xdd\x01SELECT e.provider_event_id AS event.provider_event_id,        e.event_type AS event.event_type,        e.received_at AS event.received_at FROM @module.ProcessedWebhookEvent e WHERE e.provider_event_id = :provider_event_id\x8a\xf5\x18\x0fstripe_webhooks\x12\x90\x05\n" +
-	"\x16GetDisputeByProviderId\x12..w17.contrib.payment.GetDisputeByProviderIdReq\x1a/.w17.contrib.payment.GetDisputeByProviderIdResp\"\x94\x04\xf2\xf3\x18\xfc\x03B\xf9\x03\n" +
+	"\x16GetDisputeByProviderId\x12..w17.contrib.payment.GetDisputeByProviderIdReq\x1a/.w17.contrib.payment.GetDisputeByProviderIdResp\"\x94\x04\xf2\xf3\x18\xfc\x03\n" +
+	"\xf9\x03\n" +
 	"\x04main\x12\xf0\x03SELECT d.id AS dispute.id,        d.payment_id AS dispute.payment_id,        d.provider_dispute_id AS dispute.provider_dispute_id,        d.amount AS dispute.amount,        d.currency AS dispute.currency,        d.status AS dispute.status,        d.provider_event_at AS dispute.provider_event_at,        d.created_at AS dispute.created_at,        d.updated_at AS dispute.updated_at,        d.closed_at AS dispute.closed_at FROM @module.Dispute d WHERE d.provider_dispute_id = :provider_dispute_id\x8a\xf5\x18\x0fstripe_webhooks\x12\xc7\x02\n" +
-	"\x19SumLostDisputesForPayment\x121.w17.contrib.payment.SumLostDisputesForPaymentReq\x1a2.w17.contrib.payment.SumLostDisputesForPaymentResp\"\xc2\x01\xf2\xf3\x18\xaa\x01B\xa7\x01\n" +
+	"\x19SumLostDisputesForPayment\x121.w17.contrib.payment.SumLostDisputesForPaymentReq\x1a2.w17.contrib.payment.SumLostDisputesForPaymentResp\"\xc2\x01\xf2\xf3\x18\xaa\x01\n" +
+	"\xa7\x01\n" +
 	"\x04main\x12\x9e\x01SELECT COALESCE(SUM(d.amount), 0) AS total, COALESCE(MIN(d.currency), '') AS currency FROM @module.Dispute d WHERE d.payment_id = :payment_id AND d.status = 6\x8a\xf5\x18\x0fstripe_webhooks\x12\x94\x03\n" +
-	"\x0eSumTopupCredit\x12&.w17.contrib.payment.SumTopupCreditReq\x1a'.w17.contrib.payment.SumTopupCreditResp\"\xb0\x02\xf2\xf3\x18\xa0\x02B\x9d\x02\n" +
+	"\x0eSumTopupCredit\x12&.w17.contrib.payment.SumTopupCreditReq\x1a'.w17.contrib.payment.SumTopupCreditResp\"\xb0\x02\xf2\xf3\x18\xa0\x02\n" +
+	"\x9d\x02\n" +
 	"\x04main\x12\x94\x02SELECT COALESCE(SUM(l.delta), 0) AS total FROM @module.CreditLedger l WHERE l.user_id = :user_id AND (l.ref = :payment_id OR l.ref = :provider_payment_id) AND (l.reason = :reason_grant OR l.reason = :reason_refund OR l.reason = :reason_refused OR l.reason = :reason_reconcile)\x8a\xf5\x18\aprepaid\x12\xb1\x02\n" +
-	"\x10GetCreditBalance\x12(.w17.contrib.payment.GetCreditBalanceReq\x1a).w17.contrib.payment.GetCreditBalanceResp\"\xc7\x01\xf2\xf3\x18\xb7\x01B\xb4\x01\n" +
+	"\x10GetCreditBalance\x12(.w17.contrib.payment.GetCreditBalanceReq\x1a).w17.contrib.payment.GetCreditBalanceResp\"\xc7\x01\xf2\xf3\x18\xb7\x01\n" +
+	"\xb4\x01\n" +
 	"\x04main\x12\xab\x01SELECT b.user_id AS balance.user_id,        b.balance AS balance.balance,        b.updated_at AS balance.updated_at FROM @module.CreditBalance b WHERE b.user_id = :user_id\x8a\xf5\x18\aprepaid\x12\xca\x03\n" +
-	"\x14GetCreditLedgerByKey\x12,.w17.contrib.payment.GetCreditLedgerByKeyReq\x1a-.w17.contrib.payment.GetCreditLedgerByKeyResp\"\xd4\x02\xf2\xf3\x18\xc4\x02B\xc1\x02\n" +
+	"\x14GetCreditLedgerByKey\x12,.w17.contrib.payment.GetCreditLedgerByKeyReq\x1a-.w17.contrib.payment.GetCreditLedgerByKeyResp\"\xd4\x02\xf2\xf3\x18\xc4\x02\n" +
+	"\xc1\x02\n" +
 	"\x04main\x12\xb8\x02SELECT l.id AS entry.id,        l.user_id AS entry.user_id,        l.delta AS entry.delta,        l.reason AS entry.reason,        l.ref AS entry.ref,        l.idempotency_key AS entry.idempotency_key,        l.created_at AS entry.created_at FROM @module.CreditLedger l WHERE l.idempotency_key = :idempotency_key\x8a\xf5\x18\aprepaid\x12\xb8\x04\n" +
-	"\x1aGetCreditTopupByProviderId\x122.w17.contrib.payment.GetCreditTopupByProviderIdReq\x1a3.w17.contrib.payment.GetCreditTopupByProviderIdResp\"\xb0\x03\xf2\xf3\x18\xa0\x03B\x9d\x03\n" +
+	"\x1aGetCreditTopupByProviderId\x122.w17.contrib.payment.GetCreditTopupByProviderIdReq\x1a3.w17.contrib.payment.GetCreditTopupByProviderIdResp\"\xb0\x03\xf2\xf3\x18\xa0\x03\n" +
+	"\x9d\x03\n" +
 	"\x04main\x12\x94\x03SELECT t.id AS topup.id,        t.provider_payment_id AS topup.provider_payment_id,        t.user_id AS topup.user_id,        t.amount AS topup.amount,        t.granted_at AS topup.granted_at,        t.created_at AS topup.created_at,        t.credit_owed AS topup.credit_owed,        t.reconciled_step AS topup.reconciled_step FROM @module.CreditTopup t WHERE t.provider_payment_id = :provider_payment_id\x8a\xf5\x18\aprepaidB\xd0\x01\n" +
 	"\x17com.w17.contrib.paymentB\x11PaymentQueryProtoP\x01Z4github.com/wandering-compiler/plugins/payment/gen/pb\xa2\x02\x03WCP\xaa\x02\x13W17.Contrib.Payment\xca\x02\x13W17\\Contrib\\Payment\xe2\x02\x1fW17\\Contrib\\Payment\\GPBMetadata\xea\x02\x15W17::Contrib::Paymentb\x06proto3"
 
@@ -1823,4 +1839,4 @@ func file_queries_payment_query_proto_init() {
 	file_queries_payment_query_proto_depIdxs = nil
 }
 
-// emit-sha256: 2abe06d2c96f7b97a5e83e6838f57ddd284a20078ed5f53d66ca6db8d6f4d22c
+// emit-sha256: e288d1e97339cade74da6f4c99f395492999647c51fd19b0b3252ad33f963211

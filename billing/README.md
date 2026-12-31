@@ -17,9 +17,8 @@ hand-written Go: both plugins are activated in
 - **Webhooks** (`POST /api/v1/webhooks/stripe`): no account, but every delivery
   must carry the provider's signature over the exact body.
 
-Like `assistant`, and unlike `bookshop`, this one pins its plugins to a commit on the
-plugins repository's `main` (`w17/lock.yaml`), not a release, until a
-release carries the fixes it needs.
+The plugins are pinned to released versions (`w17/lock.yaml`);
+`w17ctl plugin update <name>` moves one.
 
 ## The provider
 

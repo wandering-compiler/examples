@@ -12,14 +12,13 @@ import "w17/rpc.proto";
 // with the backend's message types, and runs the gateway's own steps (auth,
 // intent events) between the public call and the backend.
 //
-// A method is picked in one of two ways, and this example uses both:
+// A method is picked in `groups` below, by reference, the way rest.proto
+// files pick. The group's name is the public service: it gathers methods of
+// several backend services under one name, or splits one backend service
+// across several (CreateJob and CancelJob are both on `JobMutation`).
 //
-//   * `groups` below, by reference, the way rest.proto files pick;
-//   * `(w17.rpc)` (and `(w17.rpc_service)`) on the method itself, the way
-//     `(w17.mcp)` does; see jobs/mutations/job_mutation.proto.
-//
-// `jobs.JobQuery.CountJobs` is picked by neither, so it is not on the
-// public surface: the surface is the methods picked, not whole services.
+// `jobs.JobQuery.CountJobs` is in no group, so it is not on the public
+// surface: the surface is the methods picked, not whole services.
 //
 // Options only, no messages.
 option (w17.rpc_api) = {
@@ -58,6 +57,18 @@ option (w17.rpc_api) = {
         "jobs.JobQuery.GetJob",
         "jobs.JobQuery.ListJobs"
       ]
+    },
+    {
+      // Served as `JobAdmin.CreateJob`, not `JobMutation.CreateJob`.
+      name:        "JobAdmin",
+      description: "Creating jobs, under a public service of its own.",
+      refs: [ "jobs.JobMutation.CreateJob" ]
+    },
+    {
+      // The group carries the backend service's own name.
+      name:        "JobMutation",
+      description: "Cancelling jobs.",
+      refs: [ "jobs.JobMutation.CancelJob" ]
     }
   ]
 };

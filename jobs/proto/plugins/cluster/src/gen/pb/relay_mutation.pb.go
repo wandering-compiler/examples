@@ -525,18 +525,18 @@ var File_mutations_relay_mutation_proto protoreflect.FileDescriptor
 
 const file_mutations_relay_mutation_proto_rawDesc = "" +
 	"\n" +
-	"\x1emutations/relay_mutation.proto\x12\x13w17.contrib.cluster\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11w17/contrib.proto\x1a\fw17/db.proto\x1a\x0fw17/field.proto\"\xf0\x03\n" +
+	"\x1emutations/relay_mutation.proto\x12\x13w17.contrib.cluster\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11w17/contrib.proto\x1a\fw17/db.proto\x1a\x0fw17/field.proto\"\xf2\x03\n" +
 	"\x0eCreateRelayReq\x12\x1c\n" +
-	"\x04name\x18\x01 \x01(\tB\b\xca\xf3\x18\x04\b\x06@@R\x04name\x12\xa1\x02\n" +
-	"\x03url\x18\x02 \x01(\tB\x8e\x02\xca\xf3\x18\x89\x02\b\x01@\xff\x01r\x9b\x01^([A-Za-z0-9_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?\\.?|\\[[0-9A-Fa-f:.]+\\]):([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$\xea\x01c\b\x05\x12_a relay address is host:port with no scheme, e.g. relay.example.com:13444 or clusterrelay:13444R\x03url\x12\x9b\x01\n" +
-	"\x10cert_fingerprint\x18\x03 \x01(\tBp\xca\xf3\x18l\b\x01@@r\x0e^[0-9a-f]{64}$\xea\x01U\b\x05\x12Qa certificate fingerprint is 64 lowercase hex characters, as relay mint prints itR\x0fcertFingerprint\")\n" +
+	"\x04name\x18\x01 \x01(\tB\b\xca\xf3\x18\x04\b\x06@@R\x04name\x12\xa2\x02\n" +
+	"\x03url\x18\x02 \x01(\tB\x8f\x02\xca\xf3\x18\x8a\x02\b\x01@\xff\x01\x82\x01\x9b\x01^([A-Za-z0-9_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?\\.?|\\[[0-9A-Fa-f:.]+\\]):([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$\x9a\x02c\b\x05\x12_a relay address is host:port with no scheme, e.g. relay.example.com:13444 or clusterrelay:13444R\x03url\x12\x9c\x01\n" +
+	"\x10cert_fingerprint\x18\x03 \x01(\tBq\xca\xf3\x18m\b\x01@@\x82\x01\x0e^[0-9a-f]{64}$\x9a\x02U\b\x05\x12Qa certificate fingerprint is 64 lowercase hex characters, as relay mint prints itR\x0fcertFingerprint\")\n" +
 	"\x0fCreateRelayResp\x12\x16\n" +
-	"\x02id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x02id\"\xa2\x04\n" +
+	"\x02id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x02id\"\xa4\x04\n" +
 	"\x0eUpdateRelayReq\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\tB\x06\xca\xf3\x18\x02\b\x03R\x02id\x12\x1c\n" +
-	"\x04name\x18\x02 \x01(\tB\b\xca\xf3\x18\x04\b\x06@@R\x04name\x12\xa1\x02\n" +
-	"\x03url\x18\x03 \x01(\tB\x8e\x02\xca\xf3\x18\x89\x02\b\x01@\xff\x01r\x9b\x01^([A-Za-z0-9_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?\\.?|\\[[0-9A-Fa-f:.]+\\]):([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$\xea\x01c\b\x05\x12_a relay address is host:port with no scheme, e.g. relay.example.com:13444 or clusterrelay:13444R\x03url\x12\x9b\x01\n" +
-	"\x10cert_fingerprint\x18\x04 \x01(\tBp\xca\xf3\x18l\b\x01@@r\x0e^[0-9a-f]{64}$\xea\x01U\b\x05\x12Qa certificate fingerprint is 64 lowercase hex characters, as relay mint prints itR\x0fcertFingerprint\x12\x18\n" +
+	"\x04name\x18\x02 \x01(\tB\b\xca\xf3\x18\x04\b\x06@@R\x04name\x12\xa2\x02\n" +
+	"\x03url\x18\x03 \x01(\tB\x8f\x02\xca\xf3\x18\x8a\x02\b\x01@\xff\x01\x82\x01\x9b\x01^([A-Za-z0-9_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?\\.?|\\[[0-9A-Fa-f:.]+\\]):([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$\x9a\x02c\b\x05\x12_a relay address is host:port with no scheme, e.g. relay.example.com:13444 or clusterrelay:13444R\x03url\x12\x9c\x01\n" +
+	"\x10cert_fingerprint\x18\x04 \x01(\tBq\xca\xf3\x18m\b\x01@@\x82\x01\x0e^[0-9a-f]{64}$\x9a\x02U\b\x05\x12Qa certificate fingerprint is 64 lowercase hex characters, as relay mint prints itR\x0fcertFingerprint\x12\x18\n" +
 	"\aenabled\x18\x05 \x01(\bR\aenabled\"\x11\n" +
 	"\x0fUpdateRelayResp\"(\n" +
 	"\x0eDeleteRelayReq\x12\x16\n" +
@@ -551,15 +551,20 @@ const file_mutations_relay_mutation_proto_rawDesc = "" +
 	"\x05error\x18\x02 \x01(\tB\x06\xca\xf3\x18\x02\b\x02R\x05error\"\x17\n" +
 	"\x15RecordRelayFailedResp2\xea\b\n" +
 	"\rRelayMutation\x12\xd7\x01\n" +
-	"\vCreateRelay\x12#.w17.contrib.cluster.CreateRelayReq\x1a$.w17.contrib.cluster.CreateRelayResp\"}\xf2\xf3\x18yBw\n" +
+	"\vCreateRelay\x12#.w17.contrib.cluster.CreateRelayReq\x1a$.w17.contrib.cluster.CreateRelayResp\"}\xf2\xf3\x18y\n" +
+	"w\n" +
 	"\x04main\x12oINSERT INTO @module.Relay SET name = :name, url = :url, cert_fingerprint = :cert_fingerprint RETURNING id AS id\x12\x81\x02\n" +
-	"\vUpdateRelay\x12#.w17.contrib.cluster.UpdateRelayReq\x1a$.w17.contrib.cluster.UpdateRelayResp\"\xa6\x01\xf2\xf3\x18\xa1\x01B\x9e\x01\n" +
+	"\vUpdateRelay\x12#.w17.contrib.cluster.UpdateRelayReq\x1a$.w17.contrib.cluster.UpdateRelayResp\"\xa6\x01\xf2\xf3\x18\xa1\x01\n" +
+	"\x9e\x01\n" +
 	"\x04main\x12\x95\x01UPDATE @module.Relay SET name = :name, url = :url,     cert_fingerprint = :cert_fingerprint, enabled = :enabled WHERE id = :id AND removed_at IS NULL\x12\xc9\x01\n" +
-	"\vDeleteRelay\x12#.w17.contrib.cluster.DeleteRelayReq\x1a$.w17.contrib.cluster.DeleteRelayResp\"o\xf2\xf3\x18kBi\n" +
+	"\vDeleteRelay\x12#.w17.contrib.cluster.DeleteRelayReq\x1a$.w17.contrib.cluster.DeleteRelayResp\"o\xf2\xf3\x18k\n" +
+	"i\n" +
 	"\x04main\x12aUPDATE @module.Relay SET removed_at = NOW(), ended_key = id WHERE id = :id AND removed_at IS NULL\x12\xdf\x01\n" +
-	"\x12RecordRelayReached\x12*.w17.contrib.cluster.RecordRelayReachedReq\x1a+.w17.contrib.cluster.RecordRelayReachedResp\"p\xf2\xf3\x18lBj\n" +
+	"\x12RecordRelayReached\x12*.w17.contrib.cluster.RecordRelayReachedReq\x1a+.w17.contrib.cluster.RecordRelayReachedResp\"p\xf2\xf3\x18l\n" +
+	"j\n" +
 	"\x04main\x12bUPDATE @module.Relay SET last_seen_at = :at, last_error = '' WHERE id = :id AND removed_at IS NULL\x12\xcc\x01\n" +
-	"\x11RecordRelayFailed\x12).w17.contrib.cluster.RecordRelayFailedReq\x1a*.w17.contrib.cluster.RecordRelayFailedResp\"`\xf2\xf3\x18\\BZ\n" +
+	"\x11RecordRelayFailed\x12).w17.contrib.cluster.RecordRelayFailedReq\x1a*.w17.contrib.cluster.RecordRelayFailedResp\"`\xf2\xf3\x18\\\n" +
+	"Z\n" +
 	"\x04main\x12RUPDATE @module.Relay SET last_error = :error WHERE id = :id AND removed_at IS NULLB\xd1\x01\n" +
 	"\x17com.w17.contrib.clusterB\x12RelayMutationProtoP\x01Z4github.com/wandering-compiler/plugins/cluster/gen/pb\xa2\x02\x03WCC\xaa\x02\x13W17.Contrib.Cluster\xca\x02\x13W17\\Contrib\\Cluster\xe2\x02\x1fW17\\Contrib\\Cluster\\GPBMetadata\xea\x02\x15W17::Contrib::Clusterb\x06proto3"
 
@@ -632,4 +637,4 @@ func file_mutations_relay_mutation_proto_init() {
 	file_mutations_relay_mutation_proto_depIdxs = nil
 }
 
-// emit-sha256: 324deae59e6de20b7aeedcb1f0c189578cb513af5e520b63fa9b37313cecfcdb
+// emit-sha256: 058e0cefa9740019788c9f100309aba1e36112476077d3386d3e82ea0b01e9d4

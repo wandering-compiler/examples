@@ -130,6 +130,56 @@ func (Role) EnumDescriptor() ([]byte, []int) {
 	return file_types_models_proto_rawDescGZIP(), []int{1}
 }
 
+// ImageDetail is the resolution a model reads an image at.
+type ImageDetail int32
+
+const (
+	ImageDetail_IMAGE_DETAIL_UNSPECIFIED ImageDetail = 0
+	ImageDetail_IMAGE_DETAIL_LOW         ImageDetail = 1
+	ImageDetail_IMAGE_DETAIL_HIGH        ImageDetail = 2
+)
+
+// Enum value maps for ImageDetail.
+var (
+	ImageDetail_name = map[int32]string{
+		0: "IMAGE_DETAIL_UNSPECIFIED",
+		1: "IMAGE_DETAIL_LOW",
+		2: "IMAGE_DETAIL_HIGH",
+	}
+	ImageDetail_value = map[string]int32{
+		"IMAGE_DETAIL_UNSPECIFIED": 0,
+		"IMAGE_DETAIL_LOW":         1,
+		"IMAGE_DETAIL_HIGH":        2,
+	}
+)
+
+func (x ImageDetail) Enum() *ImageDetail {
+	p := new(ImageDetail)
+	*p = x
+	return p
+}
+
+func (x ImageDetail) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ImageDetail) Descriptor() protoreflect.EnumDescriptor {
+	return file_types_models_proto_enumTypes[2].Descriptor()
+}
+
+func (ImageDetail) Type() protoreflect.EnumType {
+	return &file_types_models_proto_enumTypes[2]
+}
+
+func (x ImageDetail) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ImageDetail.Descriptor instead.
+func (ImageDetail) EnumDescriptor() ([]byte, []int) {
+	return file_types_models_proto_rawDescGZIP(), []int{2}
+}
+
 // Status is the provider's own word for how a response ended.
 //
 // It replaces a finish reason rather than renaming it: "stop" and "tool_calls"
@@ -169,11 +219,11 @@ func (x Status) String() string {
 }
 
 func (Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_types_models_proto_enumTypes[2].Descriptor()
+	return file_types_models_proto_enumTypes[3].Descriptor()
 }
 
 func (Status) Type() protoreflect.EnumType {
-	return &file_types_models_proto_enumTypes[2]
+	return &file_types_models_proto_enumTypes[3]
 }
 
 func (x Status) Number() protoreflect.EnumNumber {
@@ -182,7 +232,7 @@ func (x Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Status.Descriptor instead.
 func (Status) EnumDescriptor() ([]byte, []int) {
-	return file_types_models_proto_rawDescGZIP(), []int{2}
+	return file_types_models_proto_rawDescGZIP(), []int{3}
 }
 
 type IncompleteReason int32
@@ -194,6 +244,10 @@ const (
 	IncompleteReason_INCOMPLETE_REASON_MAX_OUTPUT_TOKENS IncompleteReason = 1
 	// The provider's content filter objected.
 	IncompleteReason_INCOMPLETE_REASON_CONTENT_FILTER IncompleteReason = 2
+	// RunAgent: the run spent its tool-call budget (`Limits.max_tool_calls`).
+	// The calls of the round that would have gone over were NOT run — the model
+	// was told so and answered once more without tools, with what it had.
+	IncompleteReason_INCOMPLETE_REASON_TOOL_BUDGET_EXHAUSTED IncompleteReason = 3
 )
 
 // Enum value maps for IncompleteReason.
@@ -202,11 +256,13 @@ var (
 		0: "INCOMPLETE_REASON_UNSPECIFIED",
 		1: "INCOMPLETE_REASON_MAX_OUTPUT_TOKENS",
 		2: "INCOMPLETE_REASON_CONTENT_FILTER",
+		3: "INCOMPLETE_REASON_TOOL_BUDGET_EXHAUSTED",
 	}
 	IncompleteReason_value = map[string]int32{
-		"INCOMPLETE_REASON_UNSPECIFIED":       0,
-		"INCOMPLETE_REASON_MAX_OUTPUT_TOKENS": 1,
-		"INCOMPLETE_REASON_CONTENT_FILTER":    2,
+		"INCOMPLETE_REASON_UNSPECIFIED":           0,
+		"INCOMPLETE_REASON_MAX_OUTPUT_TOKENS":     1,
+		"INCOMPLETE_REASON_CONTENT_FILTER":        2,
+		"INCOMPLETE_REASON_TOOL_BUDGET_EXHAUSTED": 3,
 	}
 )
 
@@ -221,11 +277,11 @@ func (x IncompleteReason) String() string {
 }
 
 func (IncompleteReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_types_models_proto_enumTypes[3].Descriptor()
+	return file_types_models_proto_enumTypes[4].Descriptor()
 }
 
 func (IncompleteReason) Type() protoreflect.EnumType {
-	return &file_types_models_proto_enumTypes[3]
+	return &file_types_models_proto_enumTypes[4]
 }
 
 func (x IncompleteReason) Number() protoreflect.EnumNumber {
@@ -234,7 +290,7 @@ func (x IncompleteReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use IncompleteReason.Descriptor instead.
 func (IncompleteReason) EnumDescriptor() ([]byte, []int) {
-	return file_types_models_proto_rawDescGZIP(), []int{3}
+	return file_types_models_proto_rawDescGZIP(), []int{4}
 }
 
 // ModelSpec is what to ask and how hard to think.
@@ -280,7 +336,21 @@ type ModelSpec struct {
 	// Sampling temperature. Optional because a reasoning model rejects any value
 	// but the default — absent means "the provider's default", which is the only
 	// legal value there.
-	Temperature   *float64 `protobuf:"fixed64,4,opt,name=temperature,proto3,oneof" json:"temperature,omitempty"`
+	Temperature *float64 `protobuf:"fixed64,4,opt,name=temperature,proto3,oneof" json:"temperature,omitempty"`
+	// Models to try, in order, when a call on this one fails at the PROVIDER:
+	// rate-limited (429), failing (5xx, or a response it marked `server_error`
+	// / `rate_limit_exceeded`), or unreachable (a dropped connection). Not when
+	// it REFUSED the request (another 4xx — the next model would refuse it
+	// too), not on a preflight refusal, and not when the caller's own context
+	// ended. The SDK has already retried the same model by then.
+	//
+	// Each is a model spec of its own (id, max_tokens, effort, temperature); a
+	// fallback's own `fallbacks` are refused. Complete tries the next one in
+	// place. CompleteStream and RunAgent first send a `Restart` event — the
+	// partial output of the failed attempt is void — and RunAgent stays on the
+	// model it fell back to for the rest of the run. Every attempt is a model
+	// call: each is recorded under its own model, the failed ones included.
+	Fallbacks     []*ModelSpec `protobuf:"bytes,6,rep,name=fallbacks,proto3" json:"fallbacks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -343,12 +413,33 @@ func (x *ModelSpec) GetTemperature() float64 {
 	return 0
 }
 
-// Message is one thing somebody said. Text only, deliberately: the engine
-// carries no attachments and no tool-call records across a turn.
+func (x *ModelSpec) GetFallbacks() []*ModelSpec {
+	if x != nil {
+		return x.Fallbacks
+	}
+	return nil
+}
+
+// Message is one thing somebody said: text, and on a user message of
+// Complete / CompleteStream the pictures and PDF documents they show the
+// model. The engine carries no tool-call records across a turn, and RunAgent
+// takes no attachments.
 type Message struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Role          Role                   `protobuf:"varint,1,opt,name=role,proto3,enum=w17.contrib.agent.Role" json:"role,omitempty"`
-	Text          string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Role  Role                   `protobuf:"varint,1,opt,name=role,proto3,enum=w17.contrib.agent.Role" json:"role,omitempty"`
+	Text  string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	// images — pictures a USER message shows a vision-capable model, after its
+	// text. Complete and CompleteStream only (RunAgent refuses them), at most
+	// 50 per message. Their tokens are counted in ModelUsage.input_tokens like
+	// the text's, so usage accounting and scope limits apply unchanged.
+	Images []*Image `protobuf:"bytes,3,rep,name=images,proto3" json:"images,omitempty"`
+	// documents — PDF documents a USER message gives the model, after its
+	// images: a PDF with text, a scan, a photographed page turned into a PDF.
+	// Complete and CompleteStream only (RunAgent refuses them), at most 50 per
+	// message. One document is at most 20 MiB, and the images and documents of
+	// one request together at most 50 MiB. Their tokens are counted in
+	// ModelUsage.input_tokens like the text's.
+	Documents     []*Document `protobuf:"bytes,4,rep,name=documents,proto3" json:"documents,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -397,6 +488,195 @@ func (x *Message) GetText() string {
 	return ""
 }
 
+func (x *Message) GetImages() []*Image {
+	if x != nil {
+		return x.Images
+	}
+	return nil
+}
+
+func (x *Message) GetDocuments() []*Document {
+	if x != nil {
+		return x.Documents
+	}
+	return nil
+}
+
+// Document is one PDF document a model reads: its bytes. The plugin checks
+// what the bytes ARE (a PDF), not what media_type says.
+type Document struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// data — the document itself, at most 20 MiB.
+	Data []byte `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
+	// media_type — application/pdf, or empty. Anything else is refused: the
+	// content decides the type, and a PDF is the only one read.
+	MediaType string `protobuf:"bytes,2,opt,name=media_type,json=mediaType,proto3" json:"media_type,omitempty"`
+	// filename — shown to the model with the document (its path is dropped);
+	// empty gives document-<n>.pdf.
+	Filename      string `protobuf:"bytes,3,opt,name=filename,proto3" json:"filename,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Document) Reset() {
+	*x = Document{}
+	mi := &file_types_models_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Document) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Document) ProtoMessage() {}
+
+func (x *Document) ProtoReflect() protoreflect.Message {
+	mi := &file_types_models_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Document.ProtoReflect.Descriptor instead.
+func (*Document) Descriptor() ([]byte, []int) {
+	return file_types_models_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *Document) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *Document) GetMediaType() string {
+	if x != nil {
+		return x.MediaType
+	}
+	return ""
+}
+
+func (x *Document) GetFilename() string {
+	if x != nil {
+		return x.Filename
+	}
+	return ""
+}
+
+// Image is one picture: its bytes, or an https URL the model provider
+// fetches (the plugin never does).
+type Image struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Source:
+	//
+	//	*Image_Data
+	//	*Image_Url
+	Source isImage_Source `protobuf_oneof:"source"`
+	// media_type of data: image/jpeg, image/png, image/webp or image/gif.
+	// Ignored for a url.
+	MediaType string `protobuf:"bytes,3,opt,name=media_type,json=mediaType,proto3" json:"media_type,omitempty"`
+	// detail — how closely the model looks: LOW is cheaper and enough to
+	// classify a picture; HIGH reads fine detail. UNSPECIFIED is the
+	// provider's own choice.
+	Detail        ImageDetail `protobuf:"varint,4,opt,name=detail,proto3,enum=w17.contrib.agent.ImageDetail" json:"detail,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Image) Reset() {
+	*x = Image{}
+	mi := &file_types_models_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Image) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Image) ProtoMessage() {}
+
+func (x *Image) ProtoReflect() protoreflect.Message {
+	mi := &file_types_models_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Image.ProtoReflect.Descriptor instead.
+func (*Image) Descriptor() ([]byte, []int) {
+	return file_types_models_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Image) GetSource() isImage_Source {
+	if x != nil {
+		return x.Source
+	}
+	return nil
+}
+
+func (x *Image) GetData() []byte {
+	if x != nil {
+		if x, ok := x.Source.(*Image_Data); ok {
+			return x.Data
+		}
+	}
+	return nil
+}
+
+func (x *Image) GetUrl() string {
+	if x != nil {
+		if x, ok := x.Source.(*Image_Url); ok {
+			return x.Url
+		}
+	}
+	return ""
+}
+
+func (x *Image) GetMediaType() string {
+	if x != nil {
+		return x.MediaType
+	}
+	return ""
+}
+
+func (x *Image) GetDetail() ImageDetail {
+	if x != nil {
+		return x.Detail
+	}
+	return ImageDetail_IMAGE_DETAIL_UNSPECIFIED
+}
+
+type isImage_Source interface {
+	isImage_Source()
+}
+
+type Image_Data struct {
+	// data — the picture itself, at most 20 MiB; media_type says which
+	// format.
+	Data []byte `protobuf:"bytes,1,opt,name=data,proto3,oneof"`
+}
+
+type Image_Url struct {
+	// url — an https URL of the picture, fetched by the model provider.
+	Url string `protobuf:"bytes,2,opt,name=url,proto3,oneof"`
+}
+
+func (*Image_Data) isImage_Source() {}
+
+func (*Image_Url) isImage_Source() {}
+
 // ModelUsage is what a call cost in TOKENS. It is deliberately not money.
 //
 // Prices change without the code changing, differ per deployment and per
@@ -427,7 +707,7 @@ type ModelUsage struct {
 
 func (x *ModelUsage) Reset() {
 	*x = ModelUsage{}
-	mi := &file_types_models_proto_msgTypes[2]
+	mi := &file_types_models_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -439,7 +719,7 @@ func (x *ModelUsage) String() string {
 func (*ModelUsage) ProtoMessage() {}
 
 func (x *ModelUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_types_models_proto_msgTypes[2]
+	mi := &file_types_models_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -452,7 +732,7 @@ func (x *ModelUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelUsage.ProtoReflect.Descriptor instead.
 func (*ModelUsage) Descriptor() ([]byte, []int) {
-	return file_types_models_proto_rawDescGZIP(), []int{2}
+	return file_types_models_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ModelUsage) GetModel() string {
@@ -504,21 +784,107 @@ func (x *ModelUsage) GetReasoningTokens() int32 {
 	return 0
 }
 
+// Restart: the call is being tried again — on the next of the model spec's
+// `fallbacks`, after the provider failed. Everything streamed since the
+// previous Restart (or since the start of the attempt that failed) is VOID:
+// a client that shows deltas as they arrive drops them and shows what comes
+// next instead. A RunAgent tool call already answered in an earlier turn is
+// not repeated.
+type Restart struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 1 for the first retry, 2 for the second, …
+	Attempt int32 `protobuf:"varint,1,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	// Why the previous attempt failed, as the provider classified it
+	// ("HTTP 503", "rate limited", "response failed, code server_error",
+	// "connection failed"). Display-safe: no body, no prompt.
+	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// The model this attempt runs on.
+	Model         string `protobuf:"bytes,3,opt,name=model,proto3" json:"model,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Restart) Reset() {
+	*x = Restart{}
+	mi := &file_types_models_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Restart) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Restart) ProtoMessage() {}
+
+func (x *Restart) ProtoReflect() protoreflect.Message {
+	mi := &file_types_models_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Restart.ProtoReflect.Descriptor instead.
+func (*Restart) Descriptor() ([]byte, []int) {
+	return file_types_models_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Restart) GetAttempt() int32 {
+	if x != nil {
+		return x.Attempt
+	}
+	return 0
+}
+
+func (x *Restart) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *Restart) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
 var File_types_models_proto protoreflect.FileDescriptor
 
 const file_types_models_proto_rawDesc = "" +
 	"\n" +
-	"\x12types/models.proto\x12\x11w17.contrib.agent\x1a\x11w17/contrib.proto\"\xa4\x01\n" +
+	"\x12types/models.proto\x12\x11w17.contrib.agent\x1a\x11w17/contrib.proto\"\xe0\x01\n" +
 	"\tModelSpec\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
 	"max_tokens\x18\x02 \x01(\x05R\tmaxTokens\x121\n" +
 	"\x06effort\x18\x03 \x01(\x0e2\x19.w17.contrib.agent.EffortR\x06effort\x12%\n" +
-	"\vtemperature\x18\x04 \x01(\x01H\x00R\vtemperature\x88\x01\x01B\x0e\n" +
-	"\f_temperature\"J\n" +
+	"\vtemperature\x18\x04 \x01(\x01H\x00R\vtemperature\x88\x01\x01\x12:\n" +
+	"\tfallbacks\x18\x06 \x03(\v2\x1c.w17.contrib.agent.ModelSpecR\tfallbacksB\x0e\n" +
+	"\f_temperature\"\xb7\x01\n" +
 	"\aMessage\x12+\n" +
 	"\x04role\x18\x01 \x01(\x0e2\x17.w17.contrib.agent.RoleR\x04role\x12\x12\n" +
-	"\x04text\x18\x02 \x01(\tR\x04text\"\x84\x02\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\x120\n" +
+	"\x06images\x18\x03 \x03(\v2\x18.w17.contrib.agent.ImageR\x06images\x129\n" +
+	"\tdocuments\x18\x04 \x03(\v2\x1b.w17.contrib.agent.DocumentR\tdocuments\"Y\n" +
+	"\bDocument\x12\x12\n" +
+	"\x04data\x18\x01 \x01(\fR\x04data\x12\x1d\n" +
+	"\n" +
+	"media_type\x18\x02 \x01(\tR\tmediaType\x12\x1a\n" +
+	"\bfilename\x18\x03 \x01(\tR\bfilename\"\x92\x01\n" +
+	"\x05Image\x12\x14\n" +
+	"\x04data\x18\x01 \x01(\fH\x00R\x04data\x12\x12\n" +
+	"\x03url\x18\x02 \x01(\tH\x00R\x03url\x12\x1d\n" +
+	"\n" +
+	"media_type\x18\x03 \x01(\tR\tmediaType\x126\n" +
+	"\x06detail\x18\x04 \x01(\x0e2\x1e.w17.contrib.agent.ImageDetailR\x06detailB\b\n" +
+	"\x06source\"\x84\x02\n" +
 	"\n" +
 	"ModelUsage\x12\x14\n" +
 	"\x05model\x18\x01 \x01(\tR\x05model\x12\x1a\n" +
@@ -527,7 +893,11 @@ const file_types_models_proto_rawDesc = "" +
 	"\routput_tokens\x18\x04 \x01(\x05R\foutputTokens\x12!\n" +
 	"\ftotal_tokens\x18\x05 \x01(\x05R\vtotalTokens\x12.\n" +
 	"\x13cached_input_tokens\x18\x06 \x01(\x05R\x11cachedInputTokens\x12)\n" +
-	"\x10reasoning_tokens\x18\a \x01(\x05R\x0freasoningTokens*e\n" +
+	"\x10reasoning_tokens\x18\a \x01(\x05R\x0freasoningTokens\"Q\n" +
+	"\aRestart\x12\x18\n" +
+	"\aattempt\x18\x01 \x01(\x05R\aattempt\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x14\n" +
+	"\x05model\x18\x03 \x01(\tR\x05model*e\n" +
 	"\x06Effort\x12\x16\n" +
 	"\x12EFFORT_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vEFFORT_NONE\x10\x01\x12\x0e\n" +
@@ -538,15 +908,20 @@ const file_types_models_proto_rawDesc = "" +
 	"\x04Role\x12\x14\n" +
 	"\x10ROLE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tROLE_USER\x10\x01\x12\x12\n" +
-	"\x0eROLE_ASSISTANT\x10\x02*M\n" +
+	"\x0eROLE_ASSISTANT\x10\x02*X\n" +
+	"\vImageDetail\x12\x1c\n" +
+	"\x18IMAGE_DETAIL_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10IMAGE_DETAIL_LOW\x10\x01\x12\x15\n" +
+	"\x11IMAGE_DETAIL_HIGH\x10\x02*M\n" +
 	"\x06Status\x12\x16\n" +
 	"\x12STATUS_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10STATUS_COMPLETED\x10\x01\x12\x15\n" +
-	"\x11STATUS_INCOMPLETE\x10\x02*\x84\x01\n" +
+	"\x11STATUS_INCOMPLETE\x10\x02*\xb1\x01\n" +
 	"\x10IncompleteReason\x12!\n" +
 	"\x1dINCOMPLETE_REASON_UNSPECIFIED\x10\x00\x12'\n" +
 	"#INCOMPLETE_REASON_MAX_OUTPUT_TOKENS\x10\x01\x12$\n" +
-	" INCOMPLETE_REASON_CONTENT_FILTER\x10\x02B\xbe\x01\n" +
+	" INCOMPLETE_REASON_CONTENT_FILTER\x10\x02\x12+\n" +
+	"'INCOMPLETE_REASON_TOOL_BUDGET_EXHAUSTED\x10\x03B\xbe\x01\n" +
 	"\x15com.w17.contrib.agentB\vModelsProtoP\x01Z2github.com/wandering-compiler/plugins/agent/gen/pb\xa2\x02\x03WCA\xaa\x02\x11W17.Contrib.Agent\xca\x02\x11W17\\Contrib\\Agent\xe2\x02\x1dW17\\Contrib\\Agent\\GPBMetadata\xea\x02\x13W17::Contrib::Agentb\x06proto3"
 
 var (
@@ -561,25 +936,33 @@ func file_types_models_proto_rawDescGZIP() []byte {
 	return file_types_models_proto_rawDescData
 }
 
-var file_types_models_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_types_models_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_types_models_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_types_models_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_types_models_proto_goTypes = []any{
 	(Effort)(0),           // 0: w17.contrib.agent.Effort
 	(Role)(0),             // 1: w17.contrib.agent.Role
-	(Status)(0),           // 2: w17.contrib.agent.Status
-	(IncompleteReason)(0), // 3: w17.contrib.agent.IncompleteReason
-	(*ModelSpec)(nil),     // 4: w17.contrib.agent.ModelSpec
-	(*Message)(nil),       // 5: w17.contrib.agent.Message
-	(*ModelUsage)(nil),    // 6: w17.contrib.agent.ModelUsage
+	(ImageDetail)(0),      // 2: w17.contrib.agent.ImageDetail
+	(Status)(0),           // 3: w17.contrib.agent.Status
+	(IncompleteReason)(0), // 4: w17.contrib.agent.IncompleteReason
+	(*ModelSpec)(nil),     // 5: w17.contrib.agent.ModelSpec
+	(*Message)(nil),       // 6: w17.contrib.agent.Message
+	(*Document)(nil),      // 7: w17.contrib.agent.Document
+	(*Image)(nil),         // 8: w17.contrib.agent.Image
+	(*ModelUsage)(nil),    // 9: w17.contrib.agent.ModelUsage
+	(*Restart)(nil),       // 10: w17.contrib.agent.Restart
 }
 var file_types_models_proto_depIdxs = []int32{
 	0, // 0: w17.contrib.agent.ModelSpec.effort:type_name -> w17.contrib.agent.Effort
-	1, // 1: w17.contrib.agent.Message.role:type_name -> w17.contrib.agent.Role
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	5, // 1: w17.contrib.agent.ModelSpec.fallbacks:type_name -> w17.contrib.agent.ModelSpec
+	1, // 2: w17.contrib.agent.Message.role:type_name -> w17.contrib.agent.Role
+	8, // 3: w17.contrib.agent.Message.images:type_name -> w17.contrib.agent.Image
+	7, // 4: w17.contrib.agent.Message.documents:type_name -> w17.contrib.agent.Document
+	2, // 5: w17.contrib.agent.Image.detail:type_name -> w17.contrib.agent.ImageDetail
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_types_models_proto_init() }
@@ -588,13 +971,17 @@ func file_types_models_proto_init() {
 		return
 	}
 	file_types_models_proto_msgTypes[0].OneofWrappers = []any{}
+	file_types_models_proto_msgTypes[3].OneofWrappers = []any{
+		(*Image_Data)(nil),
+		(*Image_Url)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_types_models_proto_rawDesc), len(file_types_models_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   3,
+			NumEnums:      5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
@@ -608,4 +995,4 @@ func file_types_models_proto_init() {
 	file_types_models_proto_depIdxs = nil
 }
 
-// emit-sha256: 4344126ff79b3c92ef4e35f4e9438072565c7481ea852e9dbadcd032584c8b76
+// emit-sha256: a79311cadb68c3689ede98b4938b24f401b92f663bb23ca5492e25d3e4374a26

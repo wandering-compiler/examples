@@ -12,15 +12,15 @@ beside REST on :8080, under public service names of its own:
 | Public service | Method | Picked by |
 |---|---|---|
 | `JobRead` | `GetJob`, `ListJobs` | the `JobRead` group in `rpc.proto` (`refs`) |
-| `JobAdmin` | `CreateJob` | `(w17.rpc)` and `(w17.rpc_service) = "JobAdmin"` on the method |
-| `JobMutation` | `CancelJob` | `(w17.rpc)` on the method |
+| `JobAdmin` | `CreateJob` | the `JobAdmin` group |
+| `JobMutation` | `CancelJob` | the `JobMutation` group |
 | — | `CountJobs` | nothing |
 
 - The surface is the methods picked, not whole services: `CountJobs` is on
   the same backend service as `GetJob` and is not served.
 - `CreateJob` and `CancelJob` are on one backend service, `JobMutation`.
-  `(w17.rpc_service)` moves `CreateJob` to `JobAdmin`; `CancelJob` keeps
-  the backend's name.
+  The `JobAdmin` group gives `CreateJob` a public service of its own;
+  `CancelJob`'s group carries the backend's name.
 - The generated contract is `proto/domains/ops/w17.lock.rpc.proto`
   (package `w17lock.ops.rpc`). `public_fqn` gives `JobRead` a second name,
   `acme.ops.v1.JobRead`, for clients built from a contract published under

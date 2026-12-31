@@ -21,9 +21,8 @@ for the language-model calls (and for recording what each one cost), the
     finds the caller's own notes;
   - `GET /api/v1/assistant/spend` — what the caller's questions have cost.
 
-The plugins are pinned to a commit on the plugins repository's `main`
-(`w17/lock.yaml`), not a release, until a release carries what the example
-needs.
+The plugins are pinned to released versions (`w17/lock.yaml`);
+`w17ctl plugin update <name>` moves one.
 
 ## The provider
 
