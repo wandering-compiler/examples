@@ -27,10 +27,10 @@ option (w17.module) = {
       transport: TRANSPORT_NATS
       retry: {
         max_deliver: 5
-        ack_wait_seconds: 30
+        ack_wait: "30s"
         backoff: BACKOFF_EXPONENTIAL
       }
-      drain_timeout_seconds: 30
+      drain_timeout: "30s"
     }
   ]
 };

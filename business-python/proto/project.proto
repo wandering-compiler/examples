@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+// The project file (w17/project.proto): what the whole project shares.
+//
+// `notes-exports` is the file store behind NoteExport.file; every process
+// that opens it reads it from W17_STORE_NOTES_EXPORTS_DSN. The Python
+// business tier is its only writer: NotesService.ExportNote renders a note
+// and puts the file here (the field declares `upload.writer:
+// WRITER_BUSINESS`), through the business companion, which serves the store
+// over gRPC with the same Go code a Go tier runs in-process. The gateway
+// only reads it, for the download route.
+package business_python.project;
+
+import "w17/project.proto";
+
+option (w17.project) = {
+  stores: [
+    { name: "notes-exports", kind: KIND_OBJECT }
+  ]
+};

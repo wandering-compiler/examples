@@ -3,7 +3,7 @@
 // calls, so what it checks and answers is what the scenarios prove:
 //
 //   - every request must carry `Authorization: Bearer <QUOTES_TOKEN>` —
-//     the credential the client takes from W17_CLIENT_QUOTES_DSN — or it
+//     the credential the client takes from W17_EGRESS_QUOTES_DSN — or it
 //     answers 401;
 //   - GET /quotes/{id} answers the quote, or 404 for an unknown id;
 //   - the id `flaky` answers 503 to every first request of a run and the

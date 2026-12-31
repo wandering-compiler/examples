@@ -10,9 +10,9 @@ Every handler takes the request context first and passes it on to every call:
 it carries the caller's metadata, the deadline and the open transaction.
 
 What a Go tier runs in-process — the egress clients of proto/clients/ and the
-upload file stores — this tier reaches through the business companion, a
+named stores — this tier reaches through the business companion, a
 generated Go process beside it: `clients.egress("quotes")` and
-`clients.store("notes-exports")`.
+`clients.object_alias("notes-exports:note-exports")`.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ MSG_ROLLED_BACK = "The note in batch {batch} was written and rolled back, as its
 
 # The table field ExportNote's file is for, by full proto name: it names the
 # placement (bucket path, sub-bucketing, size cap) and, through it, the
-# connection (notes-exports).
+# store (notes-exports).
 EXPORT_FIELD = "business_python.notes.board.NoteExport.file"
 
 
@@ -52,9 +52,10 @@ class NotesService:
         self.mutation = clients.service(MUTATION)
         self.tx = clients.distributed_transaction()
         # The business companion: the egress client proto/clients/quotes and
-        # the file store of notes-exports, the connection this tier writes.
+        # the place NoteExport.file is written to, named `<store>:<path>` as
+        # its (w17.field).upload does.
         self.quotes = clients.egress("quotes")
-        self.exports = clients.store("notes-exports")
+        self.exports = clients.object_alias("notes-exports:note-exports")
         msg = registry.pool.message
         self.CreateNoteReq = msg("business_python.notes.board.CreateNoteReq")
         self.RecordMarkReq = msg("business_python.notes.board.RecordMarkReq")
@@ -113,13 +114,13 @@ class NotesService:
         return resp
 
     async def ExportNote(self, ctx, req):
-        # Renders the note as a text file, PUTS it on this tier's own
-        # connection and records the handle. The companion derives the key
+        # Renders the note as a text file, PUTS it in this tier's own
+        # store and records the handle. The companion derives the key
         # from NoteExport.file's placement (its (w17.field).upload), so
         # nothing here names a bucket path: the handle is what a Go tier's
-        # kvfs.Put would return.
+        # PutPlaced would return.
         note = await self.query.GetNote(ctx, self.GetNoteReq(note_id=req.note_id))
-        handle = await self.exports.put(ctx, EXPORT_FIELD, note_text(note))
+        handle = await self.exports.put_field(ctx, EXPORT_FIELD, note_text(note))
         try:
             return await self.mutation.RecordNoteExport(
                 ctx, self.RecordNoteExportReq(note_id=note.id, file=handle))
@@ -135,7 +136,7 @@ class NotesService:
 
     async def Quote(self, ctx, req):
         # An ordinary gRPC call: the companion makes the HTTP request with the
-        # credential from W17_CLIENT_QUOTES_DSN, retries what is safe to retry
+        # credential from W17_EGRESS_QUOTES_DSN, retries what is safe to retry
         # and codes the API's errors for this caller. An unknown quote comes
         # back NOT_FOUND and passes through as it is.
         q = await self.quotes.GetQuote(ctx, self.GetQuoteRequest(id=req.id))

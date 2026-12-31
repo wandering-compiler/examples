@@ -19,7 +19,7 @@ include:
 # What this example adds to the generated stack: the third-party API the
 # egress client calls. (The one store of notes-exports is the generated
 # composes': the companion writes it, the gateway reads it back for the
-# download route, and both mount the volume notes-uploads-notes-exports.)
+# download route, and both mount the volume w17-store-notes-exports.)
 services:
   # The business companion serves the TypeScript tier's egress clients and file
   # stores. Its egress client proto/clients/quotes calls the stand-in below:
@@ -27,7 +27,7 @@ services:
   # it through the secret chain, never from a compose file).
   notes-business-companion:
     environment:
-      W17_CLIENT_QUOTES_DSN: http://quotestub:8080?auth=bearer&token=test-token
+      W17_EGRESS_QUOTES_DSN: http://quotestub:8080?auth=bearer&token=test-token
     depends_on:
       quotestub: { condition: service_started }
 

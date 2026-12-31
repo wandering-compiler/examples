@@ -69,7 +69,7 @@ service NotesService {
 
   // ExportNote — the business tier MAKING a file and storing it: it renders
   // the note as text, puts it on notes-exports through the business
-  // companion (`clients.store("notes-exports")`, the placement of
+  // companion (`clients.objectAlias("notes-exports:note-exports")`, the placement of
   // NoteExport.file) and records the handle through the storage mutation.
   // The REST answer carries the download URL the gateway rewrote the handle
   // into.
@@ -78,7 +78,7 @@ service NotesService {
   // Quote — the business tier calling a third-party REST API through the
   // generated egress client proto/clients/quotes: `clients.egress("quotes")`
   // is the client's own gRPC service, served by the business companion, which
-  // makes the HTTP request with the credential from W17_CLIENT_QUOTES_DSN and
+  // makes the HTTP request with the credential from W17_EGRESS_QUOTES_DSN and
   // codes the API's errors for this caller (its 404 is NOT_FOUND).
   rpc Quote(QuoteReq) returns (QuoteResp);
 }
