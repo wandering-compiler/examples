@@ -1,60 +1,43 @@
-admin_languages: []
-admin_wire: CLIENT_WIRE_UNSPECIFIED
-codegen_version: v0.2
+codegen_version: v0.3
 connections:
     - default: true
       name: jobs-postgres
-      target_content_sha256: ""
-      target_migration_id: ""
-formats: {}
 generated_code:
-    binaries: []
     business_bundles:
         - domain: jobs
-          env: []
-          language: ""
-          register: domains/jobs/work/business
-    ci_configs: []
-    clients: []
-    deploy_targets: []
+          language: go
+          register: srcgo/domains/jobs/work/business
     e2e: true
-    grpc_clients: []
-    pb_stubs:
-        - language: go
-          output_root: ""
-          package: ""
-    proto_dir: proto
-    replicas: []
     stubs: srcgo/gen
-infra: null
 languages:
     - en
-languages_dir: w17/languages
 org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 plugins:
     - git:
-        commit: 20d49f7b67067c874187489d1fa2fac2ef03eb14
-        digest: b248024b719a06e9c1a76b5d3d42009d60da06fea0931654c6415786d9e55e90
-        ref: auth/v0.1.1
+        commit: 3ae759a8071bc2f811f7a5a373fe9acf1875c87f
+        digest: 40083bd4bedcc8acfef570c445af63dce19d6ea8c57d7698ddc85adf21dcffdd
+        ref: auth/v0.3.2
         repo: https://github.com/wandering-compiler/plugins
       name: auth
       source: git
-      version: 0.1.1
+      version: 0.3.2
     - git:
-        commit: f9263742857a9a12b45378ab093aeec446188160
-        digest: 4f9fb1e144badba9d829524d83e4121a2bbb32a77ef886dc670ad3c147c86430
-        ref: cluster/v0.1.1
+        commit: 3ae759a8071bc2f811f7a5a373fe9acf1875c87f
+        digest: 07e9ac5c8d3b0ef6166923521d38c17efd1c7ea969c6601c08a5e441d595e860
+        ref: cluster/v0.3.2
         repo: https://github.com/wandering-compiler/plugins
       name: cluster
       source: git
-      version: 0.1.1
+      version: 0.3.2
 project: examples-jobs
 project_id: 0e9d85e2-b985-4fea-9297-e721e9d2e520
-sdk_version: v0.2.5
-secrets: null
+sdk_version: v0.3.15
 signature:
-    alg: ed25519/v1
-    body: c19b28c8bc79af6bca480fd14b9b968b0b997c9379a204cc998e0731b7f168b7fc1af24df74141b22b990589db341cdcc96923c874a4ef8fff3adb2e1937f308
+    alg: ed25519/v2
+    body: 2b5b2a52b4d6ff50ea0bafcf7deab3efcbac89f119bc141c1bb0285df14a60bedee1ddf10b942d72163a4b2c2f27da5cf537ff3886e85124782e31ce3fe8ca06
     key_id: ed25519:d1f1f31adf965af1
+sources:
+    languages_dir: w17/languages
+    proto_dir: proto
 w17_url: grpcs://api.w17.app:50051

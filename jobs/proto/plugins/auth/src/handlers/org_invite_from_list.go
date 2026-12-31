@@ -11,6 +11,8 @@ import (
 
 // Staged with `invite_accept_from_list` (requires org_invite).
 
+func init() { inviteAcceptFromListStaged = true }
+
 // AcceptMyOrgInvite joins the caller from their own list (ListMyInvites),
 // without the link — the GitHub way: register first, accept later.
 //
@@ -38,9 +40,9 @@ func (h *AuthServiceHandler) AcceptMyOrgInvite(ctx context.Context, req *pb.Acce
 	}
 	// Found only if it is bound to the caller's address: another person's,
 	// an open one or an unknown id are the same opaque refusal.
-	found, err := h.Query.GetPendingOrgInviteForEmail(ctx, &pb.GetPendingOrgInviteForEmailReq{InviteId: req.GetInviteId(), Email: email})
+	found, err := h.Query.GetPendingOrgInviteForEmail(ctx, &pb.GetPendingOrgInviteForEmailReq{InviteId: req.GetInviteId(), Email: email, EmailKey: h.emailKeyFor(email)})
 	if status.Code(err) == codes.NotFound {
-		return nil, errInviteInvalid
+		return nil, inviteInvalid(ctx)
 	}
 	if err != nil {
 		return nil, err
@@ -57,6 +59,7 @@ func (h *AuthServiceHandler) AcceptMyOrgInvite(ctx context.Context, req *pb.Acce
 				TokenHash: tokenHash,
 				UserId:    userID,
 				Email:     email,
+				EmailKey:  h.emailKeyFor(email),
 			})
 		})
 		return txErr

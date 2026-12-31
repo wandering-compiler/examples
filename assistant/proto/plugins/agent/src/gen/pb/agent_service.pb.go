@@ -82,7 +82,8 @@ type CompleteReq struct {
 	// because it is not something anybody said.
 	Instructions string `protobuf:"bytes,2,opt,name=instructions,proto3" json:"instructions,omitempty"`
 	// The conversation so far, oldest first, ending with the turn to answer.
-	// Text only.
+	// A user message may carry images (Message.images) for a vision-capable
+	// model, and PDF documents (Message.documents).
 	Messages []*Message `protobuf:"bytes,3,rep,name=messages,proto3" json:"messages,omitempty"`
 	// What SHAPE the answer must take.
 	//
@@ -286,6 +287,7 @@ type CompleteEvent struct {
 	//
 	//	*CompleteEvent_Delta
 	//	*CompleteEvent_Finished
+	//	*CompleteEvent_Restart
 	Event         isCompleteEvent_Event `protobuf_oneof:"event"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -346,6 +348,15 @@ func (x *CompleteEvent) GetFinished() *Finished {
 	return nil
 }
 
+func (x *CompleteEvent) GetRestart() *Restart {
+	if x != nil {
+		if x, ok := x.Event.(*CompleteEvent_Restart); ok {
+			return x.Restart
+		}
+	}
+	return nil
+}
+
 type isCompleteEvent_Event interface {
 	isCompleteEvent_Event()
 }
@@ -360,9 +371,16 @@ type CompleteEvent_Finished struct {
 	Finished *Finished `protobuf:"bytes,2,opt,name=finished,proto3,oneof"`
 }
 
+type CompleteEvent_Restart struct {
+	// The call is tried again on a fallback model: drop the deltas so far.
+	Restart *Restart `protobuf:"bytes,3,opt,name=restart,proto3,oneof"`
+}
+
 func (*CompleteEvent_Delta) isCompleteEvent_Event() {}
 
 func (*CompleteEvent_Finished) isCompleteEvent_Event() {}
+
+func (*CompleteEvent_Restart) isCompleteEvent_Event() {}
 
 type TextDelta struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -1124,6 +1142,7 @@ type RunAgentEvent struct {
 	//	*RunAgentEvent_ToolCall
 	//	*RunAgentEvent_Activity
 	//	*RunAgentEvent_Finished
+	//	*RunAgentEvent_Restart
 	Event         isRunAgentEvent_Event `protobuf_oneof:"event"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1202,6 +1221,15 @@ func (x *RunAgentEvent) GetFinished() *Finished {
 	return nil
 }
 
+func (x *RunAgentEvent) GetRestart() *Restart {
+	if x != nil {
+		if x, ok := x.Event.(*RunAgentEvent_Restart); ok {
+			return x.Restart
+		}
+	}
+	return nil
+}
+
 type isRunAgentEvent_Event interface {
 	isRunAgentEvent_Event()
 }
@@ -1222,6 +1250,12 @@ type RunAgentEvent_Finished struct {
 	Finished *Finished `protobuf:"bytes,4,opt,name=finished,proto3,oneof"`
 }
 
+type RunAgentEvent_Restart struct {
+	// The current turn is tried again on a fallback model: drop the deltas
+	// since the turn began.
+	Restart *Restart `protobuf:"bytes,5,opt,name=restart,proto3,oneof"`
+}
+
 func (*RunAgentEvent_Delta) isRunAgentEvent_Event() {}
 
 func (*RunAgentEvent_ToolCall) isRunAgentEvent_Event() {}
@@ -1229,6 +1263,8 @@ func (*RunAgentEvent_ToolCall) isRunAgentEvent_Event() {}
 func (*RunAgentEvent_Activity) isRunAgentEvent_Event() {}
 
 func (*RunAgentEvent_Finished) isRunAgentEvent_Event() {}
+
+func (*RunAgentEvent_Restart) isRunAgentEvent_Event() {}
 
 // Start opens the run. Exactly one, first.
 type RunAgentReq_Start struct {
@@ -1431,10 +1467,11 @@ const file_business_agent_service_proto_rawDesc = "" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x121\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x19.w17.contrib.agent.StatusR\x06status\x12P\n" +
 	"\x11incomplete_reason\x18\x03 \x01(\x0e2#.w17.contrib.agent.IncompleteReasonR\x10incompleteReason\x123\n" +
-	"\x05usage\x18\x04 \x01(\v2\x1d.w17.contrib.agent.ModelUsageR\x05usage\"\x89\x01\n" +
+	"\x05usage\x18\x04 \x01(\v2\x1d.w17.contrib.agent.ModelUsageR\x05usage\"\xc1\x01\n" +
 	"\rCompleteEvent\x124\n" +
 	"\x05delta\x18\x01 \x01(\v2\x1c.w17.contrib.agent.TextDeltaH\x00R\x05delta\x129\n" +
-	"\bfinished\x18\x02 \x01(\v2\x1b.w17.contrib.agent.FinishedH\x00R\bfinishedB\a\n" +
+	"\bfinished\x18\x02 \x01(\v2\x1b.w17.contrib.agent.FinishedH\x00R\bfinished\x126\n" +
+	"\arestart\x18\x03 \x01(\v2\x1a.w17.contrib.agent.RestartH\x00R\arestartB\a\n" +
 	"\x05event\"\x1f\n" +
 	"\tTextDelta\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\"\x88\x02\n" +
@@ -1504,12 +1541,13 @@ const file_business_agent_service_proto_rawDesc = "" +
 	"\x12parent_activity_id\x18\x02 \x01(\tR\x10parentActivityId\x12\x12\n" +
 	"\x04text\x18\x03 \x01(\tR\x04text\x12\x1a\n" +
 	"\bfinished\x18\x04 \x01(\bR\bfinished\x12\x14\n" +
-	"\x05error\x18\x05 \x01(\tR\x05error\"\x80\x02\n" +
+	"\x05error\x18\x05 \x01(\tR\x05error\"\xb8\x02\n" +
 	"\rRunAgentEvent\x124\n" +
 	"\x05delta\x18\x01 \x01(\v2\x1c.w17.contrib.agent.TextDeltaH\x00R\x05delta\x12:\n" +
 	"\ttool_call\x18\x02 \x01(\v2\x1b.w17.contrib.agent.ToolCallH\x00R\btoolCall\x129\n" +
 	"\bactivity\x18\x03 \x01(\v2\x1b.w17.contrib.agent.ActivityH\x00R\bactivity\x129\n" +
-	"\bfinished\x18\x04 \x01(\v2\x1b.w17.contrib.agent.FinishedH\x00R\bfinishedB\a\n" +
+	"\bfinished\x18\x04 \x01(\v2\x1b.w17.contrib.agent.FinishedH\x00R\bfinished\x126\n" +
+	"\arestart\x18\x05 \x01(\v2\x1a.w17.contrib.agent.RestartH\x00R\arestartB\a\n" +
 	"\x05event*R\n" +
 	"\x0eResponseFormat\x12\x1f\n" +
 	"\x1bRESPONSE_FORMAT_UNSPECIFIED\x10\x00\x12\x1f\n" +
@@ -1560,6 +1598,7 @@ var file_business_agent_service_proto_goTypes = []any{
 	(Status)(0),                    // 22: w17.contrib.agent.Status
 	(IncompleteReason)(0),          // 23: w17.contrib.agent.IncompleteReason
 	(*ModelUsage)(nil),             // 24: w17.contrib.agent.ModelUsage
+	(*Restart)(nil),                // 25: w17.contrib.agent.Restart
 }
 var file_business_agent_service_proto_depIdxs = []int32{
 	20, // 0: w17.contrib.agent.CompleteReq.model:type_name -> w17.contrib.agent.ModelSpec
@@ -1572,33 +1611,35 @@ var file_business_agent_service_proto_depIdxs = []int32{
 	24, // 7: w17.contrib.agent.CompleteResp.usage:type_name -> w17.contrib.agent.ModelUsage
 	4,  // 8: w17.contrib.agent.CompleteEvent.delta:type_name -> w17.contrib.agent.TextDelta
 	8,  // 9: w17.contrib.agent.CompleteEvent.finished:type_name -> w17.contrib.agent.Finished
-	16, // 10: w17.contrib.agent.TextFilterReq.usage_labels:type_name -> w17.contrib.agent.TextFilterReq.UsageLabelsEntry
-	22, // 11: w17.contrib.agent.Finished.status:type_name -> w17.contrib.agent.Status
-	23, // 12: w17.contrib.agent.Finished.incomplete_reason:type_name -> w17.contrib.agent.IncompleteReason
-	24, // 13: w17.contrib.agent.Finished.usage:type_name -> w17.contrib.agent.ModelUsage
-	17, // 14: w17.contrib.agent.RunAgentReq.start:type_name -> w17.contrib.agent.RunAgentReq.Start
-	18, // 15: w17.contrib.agent.RunAgentReq.tool_result:type_name -> w17.contrib.agent.RunAgentReq.ToolResult
-	4,  // 16: w17.contrib.agent.RunAgentEvent.delta:type_name -> w17.contrib.agent.TextDelta
-	12, // 17: w17.contrib.agent.RunAgentEvent.tool_call:type_name -> w17.contrib.agent.ToolCall
-	13, // 18: w17.contrib.agent.RunAgentEvent.activity:type_name -> w17.contrib.agent.Activity
-	8,  // 19: w17.contrib.agent.RunAgentEvent.finished:type_name -> w17.contrib.agent.Finished
-	20, // 20: w17.contrib.agent.RunAgentReq.Start.model:type_name -> w17.contrib.agent.ModelSpec
-	21, // 21: w17.contrib.agent.RunAgentReq.Start.messages:type_name -> w17.contrib.agent.Message
-	9,  // 22: w17.contrib.agent.RunAgentReq.Start.tools:type_name -> w17.contrib.agent.ToolSpec
-	10, // 23: w17.contrib.agent.RunAgentReq.Start.limits:type_name -> w17.contrib.agent.Limits
-	19, // 24: w17.contrib.agent.RunAgentReq.Start.usage_labels:type_name -> w17.contrib.agent.RunAgentReq.Start.UsageLabelsEntry
-	7,  // 25: w17.contrib.agent.RunAgentReq.Start.final_text:type_name -> w17.contrib.agent.FinalText
-	1,  // 26: w17.contrib.agent.AgentService.Complete:input_type -> w17.contrib.agent.CompleteReq
-	1,  // 27: w17.contrib.agent.AgentService.CompleteStream:input_type -> w17.contrib.agent.CompleteReq
-	11, // 28: w17.contrib.agent.AgentService.RunAgent:input_type -> w17.contrib.agent.RunAgentReq
-	2,  // 29: w17.contrib.agent.AgentService.Complete:output_type -> w17.contrib.agent.CompleteResp
-	3,  // 30: w17.contrib.agent.AgentService.CompleteStream:output_type -> w17.contrib.agent.CompleteEvent
-	14, // 31: w17.contrib.agent.AgentService.RunAgent:output_type -> w17.contrib.agent.RunAgentEvent
-	29, // [29:32] is the sub-list for method output_type
-	26, // [26:29] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	25, // 10: w17.contrib.agent.CompleteEvent.restart:type_name -> w17.contrib.agent.Restart
+	16, // 11: w17.contrib.agent.TextFilterReq.usage_labels:type_name -> w17.contrib.agent.TextFilterReq.UsageLabelsEntry
+	22, // 12: w17.contrib.agent.Finished.status:type_name -> w17.contrib.agent.Status
+	23, // 13: w17.contrib.agent.Finished.incomplete_reason:type_name -> w17.contrib.agent.IncompleteReason
+	24, // 14: w17.contrib.agent.Finished.usage:type_name -> w17.contrib.agent.ModelUsage
+	17, // 15: w17.contrib.agent.RunAgentReq.start:type_name -> w17.contrib.agent.RunAgentReq.Start
+	18, // 16: w17.contrib.agent.RunAgentReq.tool_result:type_name -> w17.contrib.agent.RunAgentReq.ToolResult
+	4,  // 17: w17.contrib.agent.RunAgentEvent.delta:type_name -> w17.contrib.agent.TextDelta
+	12, // 18: w17.contrib.agent.RunAgentEvent.tool_call:type_name -> w17.contrib.agent.ToolCall
+	13, // 19: w17.contrib.agent.RunAgentEvent.activity:type_name -> w17.contrib.agent.Activity
+	8,  // 20: w17.contrib.agent.RunAgentEvent.finished:type_name -> w17.contrib.agent.Finished
+	25, // 21: w17.contrib.agent.RunAgentEvent.restart:type_name -> w17.contrib.agent.Restart
+	20, // 22: w17.contrib.agent.RunAgentReq.Start.model:type_name -> w17.contrib.agent.ModelSpec
+	21, // 23: w17.contrib.agent.RunAgentReq.Start.messages:type_name -> w17.contrib.agent.Message
+	9,  // 24: w17.contrib.agent.RunAgentReq.Start.tools:type_name -> w17.contrib.agent.ToolSpec
+	10, // 25: w17.contrib.agent.RunAgentReq.Start.limits:type_name -> w17.contrib.agent.Limits
+	19, // 26: w17.contrib.agent.RunAgentReq.Start.usage_labels:type_name -> w17.contrib.agent.RunAgentReq.Start.UsageLabelsEntry
+	7,  // 27: w17.contrib.agent.RunAgentReq.Start.final_text:type_name -> w17.contrib.agent.FinalText
+	1,  // 28: w17.contrib.agent.AgentService.Complete:input_type -> w17.contrib.agent.CompleteReq
+	1,  // 29: w17.contrib.agent.AgentService.CompleteStream:input_type -> w17.contrib.agent.CompleteReq
+	11, // 30: w17.contrib.agent.AgentService.RunAgent:input_type -> w17.contrib.agent.RunAgentReq
+	2,  // 31: w17.contrib.agent.AgentService.Complete:output_type -> w17.contrib.agent.CompleteResp
+	3,  // 32: w17.contrib.agent.AgentService.CompleteStream:output_type -> w17.contrib.agent.CompleteEvent
+	14, // 33: w17.contrib.agent.AgentService.RunAgent:output_type -> w17.contrib.agent.RunAgentEvent
+	31, // [31:34] is the sub-list for method output_type
+	28, // [28:31] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_business_agent_service_proto_init() }
@@ -1610,6 +1651,7 @@ func file_business_agent_service_proto_init() {
 	file_business_agent_service_proto_msgTypes[2].OneofWrappers = []any{
 		(*CompleteEvent_Delta)(nil),
 		(*CompleteEvent_Finished)(nil),
+		(*CompleteEvent_Restart)(nil),
 	}
 	file_business_agent_service_proto_msgTypes[10].OneofWrappers = []any{
 		(*RunAgentReq_Start_)(nil),
@@ -1620,6 +1662,7 @@ func file_business_agent_service_proto_init() {
 		(*RunAgentEvent_ToolCall)(nil),
 		(*RunAgentEvent_Activity)(nil),
 		(*RunAgentEvent_Finished)(nil),
+		(*RunAgentEvent_Restart)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1641,4 +1684,4 @@ func file_business_agent_service_proto_init() {
 	file_business_agent_service_proto_depIdxs = nil
 }
 
-// emit-sha256: 31b7bf024eab9db7767ba652eb89b385a7248b426162a750ec8cc36ee7456de6
+// emit-sha256: 541e6b45aa832424b41c9aafd67fed05316a09b374fd1c1973e61f2d6bef95dc

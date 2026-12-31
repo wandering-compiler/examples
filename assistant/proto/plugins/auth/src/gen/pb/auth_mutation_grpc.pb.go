@@ -29,6 +29,8 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	AuthMutation_CreateUser_FullMethodName               = "/w17.contrib.auth.AuthMutation/CreateUser"
+	AuthMutation_SetUserEmailKey_FullMethodName          = "/w17.contrib.auth.AuthMutation/SetUserEmailKey"
+	AuthMutation_MoveUserEmailKey_FullMethodName         = "/w17.contrib.auth.AuthMutation/MoveUserEmailKey"
 	AuthMutation_IssueToken_FullMethodName               = "/w17.contrib.auth.AuthMutation/IssueToken"
 	AuthMutation_RevokeToken_FullMethodName              = "/w17.contrib.auth.AuthMutation/RevokeToken"
 	AuthMutation_UpgradeTokenHash_FullMethodName         = "/w17.contrib.auth.AuthMutation/UpgradeTokenHash"
@@ -64,6 +66,19 @@ type AuthMutationClient interface {
 	// duplicate email (unique violation surfaces as
 	// AlreadyExists via the storage DB-error classification).
 	CreateUser(ctx context.Context, in *CreateUserReq, opts ...grpc.CallOption) (*CreateUserResp, error)
+	// SetUserEmailKey — the boot backfill (backfillEmailKeys) gives an account
+	// written before User.email_key its key. Only while it has none, so a
+	// replica that got there first wins and this one matches nothing
+	// (NotFound). Another account holding the key is the unique index's
+	// refusal (AlreadyExists): the collision rule decides, never this.
+	SetUserEmailKey(ctx context.Context, in *SetUserEmailKeyReq, opts ...grpc.CallOption) (*SetUserEmailKeyResp, error)
+	// MoveUserEmailKey — the collision rule when the key's holder is the
+	// NEWER account (it signed up between the deploy and the backfill reaching
+	// the older one): the key moves to the older account, the holder keeps a
+	// NULL key and its own address. One transaction, both guarded, so a holder
+	// that changed meanwhile moves nothing (NotFound) and the backfill reads
+	// again. Never a merge: both accounts stay as they are otherwise.
+	MoveUserEmailKey(ctx context.Context, in *MoveUserEmailKeyReq, opts ...grpc.CallOption) (*MoveUserEmailKeyResp, error)
 	// IssueToken — INSERT UserToken. The handler mints the token and
 	// passes only its sha256 (token_hash); the token itself is never
 	// stored.
@@ -311,6 +326,26 @@ func (c *authMutationClient) CreateUser(ctx context.Context, in *CreateUserReq, 
 	return out, nil
 }
 
+func (c *authMutationClient) SetUserEmailKey(ctx context.Context, in *SetUserEmailKeyReq, opts ...grpc.CallOption) (*SetUserEmailKeyResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetUserEmailKeyResp)
+	err := c.cc.Invoke(ctx, AuthMutation_SetUserEmailKey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *authMutationClient) MoveUserEmailKey(ctx context.Context, in *MoveUserEmailKeyReq, opts ...grpc.CallOption) (*MoveUserEmailKeyResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MoveUserEmailKeyResp)
+	err := c.cc.Invoke(ctx, AuthMutation_MoveUserEmailKey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authMutationClient) IssueToken(ctx context.Context, in *IssueTokenReq, opts ...grpc.CallOption) (*IssueTokenResp, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(IssueTokenResp)
@@ -542,6 +577,19 @@ type AuthMutationServer interface {
 	// duplicate email (unique violation surfaces as
 	// AlreadyExists via the storage DB-error classification).
 	CreateUser(context.Context, *CreateUserReq) (*CreateUserResp, error)
+	// SetUserEmailKey — the boot backfill (backfillEmailKeys) gives an account
+	// written before User.email_key its key. Only while it has none, so a
+	// replica that got there first wins and this one matches nothing
+	// (NotFound). Another account holding the key is the unique index's
+	// refusal (AlreadyExists): the collision rule decides, never this.
+	SetUserEmailKey(context.Context, *SetUserEmailKeyReq) (*SetUserEmailKeyResp, error)
+	// MoveUserEmailKey — the collision rule when the key's holder is the
+	// NEWER account (it signed up between the deploy and the backfill reaching
+	// the older one): the key moves to the older account, the holder keeps a
+	// NULL key and its own address. One transaction, both guarded, so a holder
+	// that changed meanwhile moves nothing (NotFound) and the backfill reads
+	// again. Never a merge: both accounts stay as they are otherwise.
+	MoveUserEmailKey(context.Context, *MoveUserEmailKeyReq) (*MoveUserEmailKeyResp, error)
 	// IssueToken — INSERT UserToken. The handler mints the token and
 	// passes only its sha256 (token_hash); the token itself is never
 	// stored.
@@ -781,6 +829,12 @@ type UnimplementedAuthMutationServer struct{}
 func (UnimplementedAuthMutationServer) CreateUser(context.Context, *CreateUserReq) (*CreateUserResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateUser not implemented")
 }
+func (UnimplementedAuthMutationServer) SetUserEmailKey(context.Context, *SetUserEmailKeyReq) (*SetUserEmailKeyResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetUserEmailKey not implemented")
+}
+func (UnimplementedAuthMutationServer) MoveUserEmailKey(context.Context, *MoveUserEmailKeyReq) (*MoveUserEmailKeyResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method MoveUserEmailKey not implemented")
+}
 func (UnimplementedAuthMutationServer) IssueToken(context.Context, *IssueTokenReq) (*IssueTokenResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method IssueToken not implemented")
 }
@@ -881,6 +935,42 @@ func _AuthMutation_CreateUser_Handler(srv interface{}, ctx context.Context, dec 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AuthMutationServer).CreateUser(ctx, req.(*CreateUserReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthMutation_SetUserEmailKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetUserEmailKeyReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthMutationServer).SetUserEmailKey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthMutation_SetUserEmailKey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthMutationServer).SetUserEmailKey(ctx, req.(*SetUserEmailKeyReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AuthMutation_MoveUserEmailKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MoveUserEmailKeyReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthMutationServer).MoveUserEmailKey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthMutation_MoveUserEmailKey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthMutationServer).MoveUserEmailKey(ctx, req.(*MoveUserEmailKeyReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1293,6 +1383,14 @@ var AuthMutation_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AuthMutation_CreateUser_Handler,
 		},
 		{
+			MethodName: "SetUserEmailKey",
+			Handler:    _AuthMutation_SetUserEmailKey_Handler,
+		},
+		{
+			MethodName: "MoveUserEmailKey",
+			Handler:    _AuthMutation_MoveUserEmailKey_Handler,
+		},
+		{
 			MethodName: "IssueToken",
 			Handler:    _AuthMutation_IssueToken_Handler,
 		},
@@ -1385,4 +1483,4 @@ var AuthMutation_ServiceDesc = grpc.ServiceDesc{
 	Metadata: "mutations/auth_mutation.proto",
 }
 
-// emit-sha256: 227d0f14e51de8c5ae44c707448335d7f369df86be3a8574dd751effff9d0cf2
+// emit-sha256: 2da568d50e20a9d86dfaafe8142a560343d2defd5a819bae22887267d2a5f3a8

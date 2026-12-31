@@ -168,6 +168,17 @@ message ReserveTaskReq {
   // `w17-cluster-engine` header names another engine than this. Empty binds
   // nothing, as before the field existed.
   string engine = 2 [(w17.field) = { type: CHAR, max_len: 128, blank: true }];
+  // run is what the work's caller chose for this run, handed to the worker
+  // with it: the relay forwards each entry as the custom value
+  // `w17-cluster-run-<key>` on the call that redeems the grant, and drops
+  // any such value the caller sent itself — so the worker reads the word of
+  // whoever reserved (the console, for a codegen run), never the ticket
+  // holder's. Only the keys a relay knows are accepted (cache-versions,
+  // cache-ttl: the codegen output cache's bounds); a reservation naming any
+  // other is refused, so a setting is never silently dropped. Values are
+  // opaque to the pool, at most 64 bytes each. Empty: none, as before the
+  // field existed.
+  map<string, string> run = 3;
 }
 
 message GetReservationReq {
@@ -400,6 +411,18 @@ message TaskGranted {
   // local configuration on the relay — the one place that can be told the
   // truth about it.
   string address = 2;
+
+  // `host:port` of the same endpoint on the relay's own network: how a caller
+  // running beside the relay (another service of the same stack) reaches it
+  // without leaving the host. Empty when the relay was not told one.
+  //
+  // Dial it FIRST and fall back to `address` (lib/relaydial.DialGranted does
+  // both, pinned). A caller inside the stack that dials the public address
+  // dials its own host's public IP: Docker does not translate that hairpin,
+  // the packet lands in the host firewall's INPUT chain, and a default-deny
+  // host drops it. Outside the stack the name does not resolve and the dial
+  // moves on at once. Same certificate either way, so the same pin.
+  string internal_address = 6;
 
   // Lowercase hex SHA-256 of the certificate the relay's WORK endpoint
   // presents, so the caller can pin what answers at `address`.

@@ -1,4 +1,4 @@
-codegen_version: v0.3.0-rc.8
+codegen_version: v0.3
 connections:
     - default: true
       name: ops-postgres
@@ -6,8 +6,6 @@ generated_code:
     e2e: true
     extra_manifests:
         - target: kubernetes
-    pb_stubs:
-        - language: go
     stubs: srcgo/gen
 languages:
     - en
@@ -15,10 +13,10 @@ org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 project: examples-rpc-cli
 project_id: 2634d995-9103-44d3-90e4-d312721f21b0
-sdk_version: v0.3.0-rc.8
+sdk_version: v0.3.15
 signature:
     alg: ed25519/v2
-    body: 53174b48994552d89c65d5e487d18d6304d9d3f08dfc7ae602354f240d8936f415dda49abaedabc8d4941fbe889d6c4c8f2aa5b4d35e333f6a5f1bcf02091d06
+    body: 6c40522abe2a916ba5703e43695abbdfda9ea3f1ed956c96862923905e8a220db0f56145a8f061a7366174d05cd6a94803b84c48f9596f7099850dfd2be48a06
     key_id: ed25519:d1f1f31adf965af1
 sources:
     languages_dir: w17/languages

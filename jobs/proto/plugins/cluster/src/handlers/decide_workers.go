@@ -6,6 +6,7 @@ import (
 	"log"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -32,7 +33,7 @@ func (h *ClusterServiceHandler) UnbanWorkers(ctx context.Context, req *pb.Decide
 // name anyone.
 func (h *ClusterServiceHandler) decide(ctx context.Context, req *pb.DecideWorkersActionReq, ban bool) (*pb.DecideWorkersActionResp, error) {
 	if len(req.GetIds()) == 0 {
-		return nil, status.Error(codes.InvalidArgument, "cluster: select at least one worker")
+		return nil, grpcerr.User(ctx, codes.InvalidArgument, CodeSelectWorker, MsgSelectWorker, grpcerr.WithDev("cluster: select at least one worker"))
 	}
 	var who pb.Caller
 	if err := principal.Envelope(ctx, &who); err != nil || who.GetUserId() == "" {
@@ -53,9 +54,8 @@ func (h *ClusterServiceHandler) decide(ctx context.Context, req *pb.DecideWorker
 		}
 	}
 	if len(unknown) > 0 {
-		return nil, status.Errorf(codes.NotFound,
-			"cluster: no worker %s is registered — nothing was decided; refresh the list and select again",
-			strings.Join(unknown, ", "))
+		return nil, grpcerr.User(ctx, codes.NotFound, CodeWorkerNotFound, MsgWorkerNotFound, grpcerr.WithDev(fmt.Sprintf("cluster: no worker %s is registered — nothing was decided; refresh the list and select again",
+			strings.Join(unknown, ", "))))
 	}
 	if err := h.Workers.Decide(ctx, req.GetIds(), ban, who.GetUserId()); err != nil {
 		return nil, err
@@ -83,9 +83,13 @@ func (h *ClusterServiceHandler) decide(ctx context.Context, req *pb.DecideWorker
 // with no deadline, so one statement that never returned — a database
 // stalled on a full disk — held this call, and with it every later periodic
 // delivery, for good: the loop waits for a delivery before the next.
-func (h *ClusterServiceHandler) pushBans(ctx context.Context, logFailures bool) {
+//
+// It reports whether every registered relay took the set: false when the
+// registry could not be read or any relay was not reached, so the periodic
+// delivery retries sooner than its interval (KeepBansDelivered).
+func (h *ClusterServiceHandler) pushBans(ctx context.Context, logFailures bool) (allTook bool) {
 	if h.Relays == nil || h.Dial == nil {
-		return
+		return true
 	}
 	base := context.WithoutCancel(ctx)
 	read, cancel := context.WithTimeout(base, h.banReadTimeout())
@@ -94,13 +98,13 @@ func (h *ClusterServiceHandler) pushBans(ctx context.Context, logFailures bool) 
 	if err != nil {
 		h.deliveryOutcome(registryKey, err, logFailures, "",
 			"cluster: cannot read the ban set, so no relay is handed one — a relay holding none refuses every worker")
-		return
+		return false
 	}
 	relays, err := h.Relays.ListAll(readCtx)
 	if err != nil {
 		h.deliveryOutcome(registryKey, err, logFailures, "",
 			"cluster: cannot list the relays to hand them the ban set")
-		return
+		return false
 	}
 	h.deliveryOutcome(registryKey, nil, logFailures, "", "cluster: the ban set and the relay list are read again")
 	h.forgetDeliveries(relays)
@@ -113,6 +117,7 @@ func (h *ClusterServiceHandler) pushBans(ctx context.Context, logFailures bool) 
 	// In parallel, so the operator waits at most one dial timeout however
 	// many relays there are, not one per unreachable relay.
 	var wg sync.WaitGroup
+	var missed atomic.Bool
 	for _, r := range relays {
 		wg.Add(1)
 		go func(r Relay) {
@@ -132,6 +137,7 @@ func (h *ClusterServiceHandler) pushBans(ctx context.Context, logFailures bool) 
 				}
 			}
 			if err != nil {
+				missed.Store(true)
 				h.deliveryOutcome(r.ID, err, logFailures, "",
 					fmt.Sprintf("cluster: relay %q did not take the ban set (it gets it with the next delivery)", r.Name))
 			} else {
@@ -142,6 +148,7 @@ func (h *ClusterServiceHandler) pushBans(ctx context.Context, logFailures bool) 
 		}(r)
 	}
 	wg.Wait()
+	return !missed.Load()
 }
 
 // registryKey is deliveryOutcome's key for the registry reads.
@@ -240,26 +247,47 @@ type delivery struct{ shape, text string }
 // by default), so this keeps an idle pool's renewals flowing.
 const BanRedeliveryInterval = 5 * time.Minute
 
-// KeepBansDelivered re-delivers the ban set to every registered relay every
-// interval until ctx ends.
+// KeepBansDelivered delivers the ban set to every registered relay at once,
+// then re-delivers it every interval until ctx ends.
 //
 // A decision is delivered when it is taken, but a relay unreachable at that
 // moment, or restarted without a saved set, would otherwise wait for a
 // placement — and a disabled relay gets none. Every replica runs this
 // without coordination: the set is versioned and a relay ignores an older
 // one, so two deliveries in any order leave the newest.
+//
+// The first delivery is made when the control plane starts, not one interval
+// later: a relay deployed beside it, with no set saved yet (a new
+// environment), refuses every worker until it holds one, and the deploy's
+// lease check (deploy.verify) waits minutes, not an interval. A round that
+// did not reach every relay — one still starting, the registry not yet
+// answering — is retried after a short pause that doubles up to the interval
+// (firstRetry), so a relay that comes up after the control plane holds the
+// set within seconds of answering.
 func (h *ClusterServiceHandler) KeepBansDelivered(ctx context.Context, interval time.Duration) {
 	if interval <= 0 {
 		interval = BanRedeliveryInterval
 	}
-	tick := time.NewTicker(interval)
-	defer tick.Stop()
+	retry := min(firstRetry, interval)
 	for {
+		wait := interval
+		if !h.pushBans(ctx, false) {
+			wait = retry
+			retry = min(retry*2, interval)
+		} else {
+			retry = min(firstRetry, interval)
+		}
+		t := time.NewTimer(wait)
 		select {
 		case <-ctx.Done():
+			t.Stop()
 			return
-		case <-tick.C:
-			h.pushBans(ctx, false)
+		case <-t.C:
 		}
 	}
 }
+
+// firstRetry is the pause before a delivery round that did not reach every
+// relay is tried again; it doubles on each round that still misses one, up
+// to the interval.
+var firstRetry = 2 * time.Second

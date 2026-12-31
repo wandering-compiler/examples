@@ -48,9 +48,8 @@ In a real pool a worker enrols with a one-time registration code the admin
 issues. The plugin's own dev sandbox (`clusterrelay`) is switched off, because
 this example builds the relay itself.
 
-The plugins are pinned to a commit on the plugins repository's `main`
-(`w17/lock.yaml`), not a release, until a release carries what the example
-needs.
+The plugins are pinned to released versions (`w17/lock.yaml`);
+`w17ctl plugin update <name>` moves one.
 
 ## Tests
 

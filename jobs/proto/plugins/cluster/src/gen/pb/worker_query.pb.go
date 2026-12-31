@@ -453,15 +453,20 @@ const file_queries_worker_query_proto_rawDesc = "" +
 	"\x17CountWorkersByStateResp\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total2\xec\v\n" +
 	"\vWorkerQuery\x12\xd7\x03\n" +
-	"\vListWorkers\x12#.w17.contrib.cluster.ListWorkersReq\x1a$.w17.contrib.cluster.ListWorkersResp\"\xfc\x02\xf2\xf3\x18\xf7\x02B\xf4\x02\n" +
+	"\vListWorkers\x12#.w17.contrib.cluster.ListWorkersReq\x1a$.w17.contrib.cluster.ListWorkersResp\"\xfc\x02\xf2\xf3\x18\xf7\x02\n" +
+	"\xf4\x02\n" +
 	"\x04main\x12\xeb\x02SELECT w.id AS id,        w.cert_fingerprint AS cert_fingerprint,        w.name AS name,        w.device_id AS device_id,        w.state AS state,        w.relay_id AS relay_id,        w.first_seen_at AS first_seen_at,        w.decided_at AS decided_at,        w.decided_by AS decided_by FROM @module.Worker w WHERE ?w.state = :state ORDER BY w.first_seen_at DESC\x12\xa5\x03\n" +
-	"\tGetWorker\x12!.w17.contrib.cluster.GetWorkerReq\x1a\x1b.w17.contrib.cluster.Worker\"\xd7\x02\xf2\xf3\x18\xd2\x02B\xcf\x02\n" +
+	"\tGetWorker\x12!.w17.contrib.cluster.GetWorkerReq\x1a\x1b.w17.contrib.cluster.Worker\"\xd7\x02\xf2\xf3\x18\xd2\x02\n" +
+	"\xcf\x02\n" +
 	"\x04main\x12\xc6\x02SELECT w.id AS id,        w.cert_fingerprint AS cert_fingerprint,        w.name AS name,        w.device_id AS device_id,        w.state AS state,        w.relay_id AS relay_id,        w.first_seen_at AS first_seen_at,        w.decided_at AS decided_at,        w.decided_by AS decided_by FROM @module.Worker w WHERE w.id = :id\x12\xa7\x01\n" +
-	"\rBanSetVersion\x12%.w17.contrib.cluster.BanSetVersionReq\x1a&.w17.contrib.cluster.BanSetVersionResp\"G\xf2\xf3\x18CBA\n" +
+	"\rBanSetVersion\x12%.w17.contrib.cluster.BanSetVersionReq\x1a&.w17.contrib.cluster.BanSetVersionResp\"G\xf2\xf3\x18C\n" +
+	"A\n" +
 	"\x04main\x129SELECT MAX(w.decided_at) AS version FROM @module.Worker w\x12\xe5\x01\n" +
-	"\x13FingerprintsByState\x12+.w17.contrib.cluster.FingerprintsByStateReq\x1a,.w17.contrib.cluster.FingerprintsByStateResp\"s\xf2\xf3\x18oBm\n" +
+	"\x13FingerprintsByState\x12+.w17.contrib.cluster.FingerprintsByStateReq\x1a,.w17.contrib.cluster.FingerprintsByStateResp\"s\xf2\xf3\x18o\n" +
+	"m\n" +
 	"\x04main\x12eSELECT ROWS_TO_ARRAY(w.cert_fingerprint) AS fingerprints FROM @module.Worker w WHERE w.state = :state\x12\xc8\x01\n" +
-	"\x13CountWorkersByState\x12+.w17.contrib.cluster.CountWorkersByStateReq\x1a,.w17.contrib.cluster.CountWorkersByStateResp\"V\xf2\xf3\x18RBP\n" +
+	"\x13CountWorkersByState\x12+.w17.contrib.cluster.CountWorkersByStateReq\x1a,.w17.contrib.cluster.CountWorkersByStateResp\"V\xf2\xf3\x18R\n" +
+	"P\n" +
 	"\x04main\x12HSELECT COUNT(w.id) AS total FROM @module.Worker w WHERE w.state = :stateB\xcf\x01\n" +
 	"\x17com.w17.contrib.clusterB\x10WorkerQueryProtoP\x01Z4github.com/wandering-compiler/plugins/cluster/gen/pb\xa2\x02\x03WCC\xaa\x02\x13W17.Contrib.Cluster\xca\x02\x13W17\\Contrib\\Cluster\xe2\x02\x1fW17\\Contrib\\Cluster\\GPBMetadata\xea\x02\x15W17::Contrib::Clusterb\x06proto3"
 
@@ -542,4 +547,4 @@ func file_queries_worker_query_proto_init() {
 	file_queries_worker_query_proto_depIdxs = nil
 }
 
-// emit-sha256: 94d583a9bac2185898a4c98b79427a8ea54c0f1536c1bca15b59947935ff8651
+// emit-sha256: c02084cc15d04ea8daf6f35bbc62b15e844be56afe4129fc395f6e74105856b6

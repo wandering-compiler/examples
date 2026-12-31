@@ -17,6 +17,17 @@ option (w17.domain) = {
       channels:   [ { key: "events", value: "events" } ]
       auth_input: { header_name: "Authorization", scheme: "Bearer" }
       features:   { names: [ "rbac", "authenticate_turnkey", "sign_up_turnkey", "sign_in_turnkey" ] }
+      // Anyone signs up and works with their own data only: no organizations,
+      // no operators, no programs with an account.
+      auth_model: {
+        tenancy: TENANCY_SINGLE
+        registration: REGISTRATION_OPEN
+        address_proof: ADDRESS_PROOF_NONE
+        operators: OPERATORS_NONE
+        org_admins: ORG_ADMINS_NONE
+        machine_accounts: MACHINE_ACCOUNTS_NONE
+        products: PRODUCTS_STANDALONE
+      }
     },
     {
       source_name:   "payment"
@@ -43,7 +54,7 @@ option (w17.module) = {
       transport: TRANSPORT_MEMORY
       buffer_size: 1024
       retry: { max_deliver: 1 }
-      drain_timeout_seconds: 5
+      drain_timeout: "5s"
     }
   ]
 };

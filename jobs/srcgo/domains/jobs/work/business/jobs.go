@@ -13,7 +13,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
 	workpb "github.com/wandering-compiler/examples/jobs/w17/stubs/pb/domains/jobs/work"
@@ -58,21 +57,32 @@ func (j *jobs) shoutOnce(ctx context.Context, req *workpb.ShoutReq) (*workpb.Sho
 		return nil, err
 	}
 	conn, err := grpc.NewClient(grant.GetAddress(),
-		grpc.WithTransportCredentials(credentials.NewTLS(pinned(grant.GetCertFingerprint()))))
+		grpc.WithTransportCredentials(credentials.NewTLS(pinned(grant.GetCertFingerprint()))),
+		// The ticket is the only thing that admits this call at the relay, and
+		// it works once: a retry needs a new slot.
+		grpc.WithPerRPCCredentials(ticket(grant.GetTicket())))
 	if err != nil {
 		return nil, status.Errorf(codes.Unavailable, "jobs: the relay cannot be reached: %v", err)
 	}
 	defer func() { _ = conn.Close() }()
 
-	// The ticket is the only thing that admits this call at the relay, and it
-	// works once: a retry needs a new slot.
-	call := metadata.AppendToOutgoingContext(ctx, ticketHeader, grant.GetTicket())
-	answer, worker, err := workapi.Shout(call, conn, req.GetText())
+	answer, worker, err := workapi.Shout(ctx, conn, req.GetText())
 	if err != nil {
 		return nil, err
 	}
 	return &workpb.ShoutResp{Text: answer, Worker: worker}, nil
 }
+
+// ticket is the credential of one call to a relay. A relay is not a tier of
+// this project, so the ticket is the connection's credential, not request
+// metadata; gRPC sends it over TLS only.
+type ticket string
+
+func (t ticket) GetRequestMetadata(context.Context, ...string) (map[string]string, error) {
+	return map[string]string{ticketHeader: string(t)}, nil
+}
+
+func (ticket) RequireTransportSecurity() bool { return true }
 
 // ticketNotRedeemable is the relay's reason for a ticket it no longer takes:
 // expired, already spent, or never issued.

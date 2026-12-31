@@ -17,17 +17,10 @@ import "domains/ops/jobs/types/models.proto";
 
 // Public gRPC surface for the ops domain — job reads, plus the two writes an operator drives remotely.
 service JobAdmin {
-  // Picked on the method, with a public service name: it is served as
-  // `JobAdmin.CreateJob`, not `JobMutation.CreateJob`. `(w17.rpc_service)`
-  // gathers methods of several backend services under one public name, or
-  // gives a backend service a different one.
   rpc CreateJob(.rpc_cli.ops.jobs.CreateJobReq) returns (.rpc_cli.ops.jobs.Job);
 }
 
 service JobMutation {
-  // Picked on the method, with no public name of its own, so it keeps its
-  // backend service's: `JobMutation.CancelJob`. One backend service is
-  // thus split across two public ones.
   rpc CancelJob(.rpc_cli.ops.jobs.CancelJobReq) returns (.rpc_cli.ops.jobs.Job);
 }
 

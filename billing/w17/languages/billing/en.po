@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: w17\n"
-"POT-Creation-Date: 2026-11-28 13:24+0000\n"
+"POT-Creation-Date: 2026-12-31 22:44+0000\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -9,6 +9,12 @@ msgstr ""
 
 msgid "A machine account is not a team member. Give it its roles directly."
 msgstr "A machine account is not a team member. Give it its roles directly."
+
+msgid "A machine account joins its organization when it is created, not by an invitation."
+msgstr "A machine account joins its organization when it is created, not by an invitation."
+
+msgid "A machine account joins its organization when it is created."
+msgstr "A machine account joins its organization when it is created."
 
 msgid "A plan with this name already exists. Choose another name."
 msgstr "A plan with this name already exists. Choose another name."
@@ -31,6 +37,9 @@ msgstr ""
 msgid "An account with this email address exists, and the sign-in provider has not verified the address. Sign in with your password instead."
 msgstr ""
 
+msgid "An organization with this slug already exists. Choose another slug."
+msgstr "An organization with this slug already exists. Choose another slug."
+
 msgid "An organization's plan is changed by the platform, not from inside the organization."
 msgstr "An organization's plan is changed by the platform, not from inside the organization."
 
@@ -42,6 +51,15 @@ msgstr ""
 
 msgid "Authenticator apps are not available here. Your sign-in codes arrive by message instead."
 msgstr ""
+
+msgid "Choose a role for the machine account. Without one, its token can do nothing."
+msgstr "Choose a role for the machine account. Without one, its token can do nothing."
+
+msgid "Choose an organization first: a machine account's token is issued inside one."
+msgstr "Choose an organization first: a machine account's token is issued inside one."
+
+msgid "Choose an organization first: machine accounts belong to one."
+msgstr "Choose an organization first: machine accounts belong to one."
 
 msgid "Choose at least one permission for the role."
 msgstr "Choose at least one permission for the role."
@@ -70,6 +88,21 @@ msgstr "Confirm it is you with your authenticator app or the code we email you."
 msgid "Confirm your email address before accepting this invitation."
 msgstr ""
 
+msgid "Credit can be topped up only in {currency}."
+msgstr "Credit can be topped up only in {currency}."
+
+msgid "Enter a valid e-mail address."
+msgstr "Enter a valid e-mail address."
+
+msgid "Enter an amount."
+msgstr "Enter an amount."
+
+msgid "Enter an email address for the machine account."
+msgstr "Enter an email address for the machine account."
+
+msgid "Enter the organization's name."
+msgstr "Enter the organization's name."
+
 msgid "Every organization has this package; it is not given or taken."
 msgstr "Every organization has this package; it is not given or taken."
 
@@ -88,8 +121,17 @@ msgstr "Give the role a name."
 msgid "Give the team a name."
 msgstr "Give the team a name."
 
+msgid "Invite either an email address or an existing account, not both."
+msgstr "Invite either an email address or an existing account, not both."
+
 msgid "Name the kind of membership this applies to."
 msgstr "Name the kind of membership this applies to."
+
+msgid "Name the organization."
+msgstr "Name the organization."
+
+msgid "No account exists for this sign-in, and this service does not create accounts through a sign-in provider. Ask an administrator for an account."
+msgstr "No account exists for this sign-in, and this service does not create accounts through a sign-in provider. Ask an administrator for an account."
 
 msgid "No file was attached."
 msgstr "No file was attached."
@@ -105,6 +147,9 @@ msgstr "Only a member of this organization can join one of its teams."
 
 msgid "Organizations are on this plan. Move them to another plan first."
 msgstr "Organizations are on this plan. Move them to another plan first."
+
+msgid "Payments are temporarily unavailable. Please try again in a moment."
+msgstr "Payments are temporarily unavailable. Please try again in a moment."
 
 msgid "Permission {permission} is not part of this deployment."
 msgstr "Permission {permission} is not part of this deployment."
@@ -123,6 +168,9 @@ msgstr ""
 
 msgid "Role {role} is not one this organization's teams can hold."
 msgstr "Role {role} is not one this organization's teams can hold."
+
+msgid "Select the rows to act on. This action does not apply to every row at once."
+msgstr "Select the rows to act on. This action does not apply to every row at once."
 
 msgid "Set up an authenticator app first. Recovery codes belong to it."
 msgstr ""
@@ -181,11 +229,23 @@ msgstr "That role does not exist, or it was deleted."
 msgid "That role is not one of this organization's own roles, so it cannot be changed here."
 msgstr "That role is not one of this organization's own roles, so it cannot be changed here."
 
+msgid "The amount must be greater than zero."
+msgstr "The amount must be greater than zero."
+
 msgid "The captcha could not be checked. Try again later."
 msgstr "The captcha could not be checked. Try again later."
 
 msgid "The captcha was not accepted. Solve it again."
 msgstr "The captcha was not accepted. Solve it again."
+
+msgid "The confirmation code is wrong or has expired. Register again to get a new code."
+msgstr "The confirmation code is wrong or has expired. Register again to get a new code."
+
+msgid "The currency must be a three-letter code, such as EUR."
+msgstr "The currency must be a three-letter code, such as EUR."
+
+msgid "The description can be at most {max} characters long."
+msgstr "The description can be at most {max} characters long."
 
 msgid "The file is too large."
 msgstr "The file is too large."
@@ -198,6 +258,9 @@ msgstr "The list is too long: at most {max} entries."
 
 msgid "The organization is taken from the address here, not chosen."
 msgstr "The organization is taken from the address here, not chosen."
+
+msgid "The payment could not be processed. Please check the details and try again."
+msgstr "The payment could not be processed. Please check the details and try again."
 
 msgid "The product has no such role."
 msgstr "The product has no such role."
@@ -214,11 +277,23 @@ msgstr ""
 msgid "The role already carries that permission."
 msgstr "The role already carries that permission."
 
+msgid "The role in this invitation has changed since it was sent. Ask for a new invitation."
+msgstr "The role in this invitation has changed since it was sent. Ask for a new invitation."
+
 msgid "The service is temporarily unavailable."
 msgstr ""
 
 msgid "There is no organization role named {role}."
 msgstr ""
+
+msgid "There is no organization {org}."
+msgstr "There is no organization {org}."
+
+msgid "There is no role {role}."
+msgstr "There is no role {role}."
+
+msgid "There is no such account."
+msgstr "There is no such account."
 
 msgid "There is no such package."
 msgstr "There is no such package."
@@ -235,8 +310,23 @@ msgstr "There is no such team in this organization."
 msgid "This API token expired on {date}. Create a new token."
 msgstr "This API token expired on {date}. Create a new token."
 
+msgid "This account already has a password, so it needs no setup link."
+msgstr "This account already has a password, so it needs no setup link."
+
 msgid "This account has been disabled."
 msgstr ""
+
+msgid "This account holds a role with permissions you do not have, so you cannot issue its setup link."
+msgstr "This account holds a role with permissions you do not have, so you cannot issue its setup link."
+
+msgid "This account is disabled or erased, so it cannot be invited."
+msgstr "This account is disabled or erased, so it cannot be invited."
+
+msgid "This account is disabled or erased, so it cannot become a member."
+msgstr "This account is disabled or erased, so it cannot become a member."
+
+msgid "This account is erased or a machine account, so its roles are not changed here."
+msgstr "This account is erased or a machine account, so its roles are not changed here."
 
 msgid "This address belongs to another organization than the one you chose."
 msgstr "This address belongs to another organization than the one you chose."
@@ -265,8 +355,14 @@ msgstr "This device was signed out for good. Sign in again to use it as a new de
 msgid "This email address cannot be used. Use another address."
 msgstr "This email address cannot be used. Use another address."
 
+msgid "This header must be sent only once."
+msgstr "This header must be sent only once."
+
 msgid "This host already serves another organization."
 msgstr "This host already serves another organization."
+
+msgid "This invitation cannot be used: it has expired, was already accepted, or is meant for another account. Ask for a new invitation."
+msgstr "This invitation cannot be used: it has expired, was already accepted, or is meant for another account. Ask for a new invitation."
 
 msgid "This invitation is for a different email address, or has already been used. Ask for a new invitation."
 msgstr ""
@@ -292,6 +388,9 @@ msgstr "This machine account already has a different key. Use that key, or revok
 msgid "This machine account holds a role with permissions you do not hold, so you cannot issue a token for it."
 msgstr ""
 
+msgid "This machine account is disabled. Enable it before issuing a token."
+msgstr "This machine account is disabled. Enable it before issuing a token."
+
 msgid "This member holds a role with permissions you do not have, so you cannot change or remove their membership."
 msgstr ""
 
@@ -313,6 +412,9 @@ msgstr "This part of the service is not open to you: none of your memberships is
 msgid "This password is too long. Use a shorter one."
 msgstr "This password is too long. Use a shorter one."
 
+msgid "This period is not valid."
+msgstr "This period is not valid."
+
 msgid "This person is already a member of the organization."
 msgstr "This person is already a member of the organization."
 
@@ -321,6 +423,9 @@ msgstr "This person is already in the team."
 
 msgid "This person is not a member of the organization."
 msgstr "This person is not a member of the organization."
+
+msgid "This plan is not available."
+msgstr "This plan is not available."
 
 msgid "This registration names another address than the one it arrived on."
 msgstr "This registration names another address than the one it arrived on."
@@ -331,11 +436,29 @@ msgstr ""
 msgid "This request needs a solved captcha."
 msgstr "This request needs a solved captcha."
 
+msgid "This request was already made with different details. Please start again."
+msgstr "This request was already made with different details. Please start again."
+
+msgid "This role is for machine accounts. A person's account cannot use it."
+msgstr "This role is for machine accounts. A person's account cannot use it."
+
+msgid "This role is for people who sign in. A machine account cannot have it."
+msgstr "This role is for people who sign in. A machine account cannot have it."
+
 msgid "This role is held across the whole platform, not in one organization."
 msgstr "This role is held across the whole platform, not in one organization."
 
+msgid "This role is held in an organization. Choose the organization."
+msgstr "This role is held in an organization. Choose the organization."
+
+msgid "This role is held in an organization. Give it through the organization's membership."
+msgstr "This role is held in an organization. Give it through the organization's membership."
+
 msgid "This service is not available in your location."
 msgstr "This service is not available in your location."
+
+msgid "This setup link no longer works. Ask the person who created your account for a new one."
+msgstr "This setup link no longer works. Ask the person who created your account for a new one."
 
 msgid "This sign-in request has expired or was already answered. Start again from the application."
 msgstr "This sign-in request has expired or was already answered. Start again from the application."
@@ -352,8 +475,14 @@ msgstr "This type of file is not accepted."
 msgid "This value is not in the expected format."
 msgstr ""
 
+msgid "This would exceed your usage limit, so nothing was recorded."
+msgstr "This would exceed your usage limit, so nothing was recorded."
+
 msgid "This would leave no active account able to administer the realm. Give someone else an administrator role first."
 msgstr "This would leave no active account able to administer the realm. Give someone else an administrator role first."
+
+msgid "Tokens can be issued only for the machine accounts of your organization."
+msgstr "Tokens can be issued only for the machine accounts of your organization."
 
 msgid "Too many requests. Please wait and try again."
 msgstr ""
@@ -370,6 +499,9 @@ msgstr "Too many wrong passwords. Wait a while and try again."
 msgid "Two-step sign-in is switched off here."
 msgstr "Two-step sign-in is switched off here."
 
+msgid "Use only lowercase letters, digits and single hyphens in the slug, starting and ending with a letter or digit."
+msgstr "Use only lowercase letters, digits and single hyphens in the slug, starting and ending with a letter or digit."
+
 msgid "Which organization a host serves is set by the platform, not from inside an organization."
 msgstr "Which organization a host serves is set by the platform, not from inside an organization."
 
@@ -379,11 +511,17 @@ msgstr "Who may register into an organization is set by the platform, not from i
 msgid "Wrong email or password."
 msgstr ""
 
+msgid "You are already subscribed to this plan."
+msgstr "You are already subscribed to this plan."
+
 msgid "You are not a member of the organization this request names. The W17-Org header takes the organization's slug."
 msgstr ""
 
 msgid "You are not signed in."
 msgstr ""
+
+msgid "You can manage only your own billing."
+msgstr "You can manage only your own billing."
 
 msgid "You can only give a role that your own role includes."
 msgstr "You can only give a role that your own role includes."
@@ -397,14 +535,23 @@ msgstr "You cannot invite someone as this kind of member."
 msgid "You do not have access to this."
 msgstr ""
 
+msgid "Your credit balance is too low for this."
+msgstr "Your credit balance is too low for this."
+
 msgid "Your organization's plan does not include this part of the service."
 msgstr "Your organization's plan does not include this part of the service."
 
 msgid "Your organization's plan does not include this role."
 msgstr "Your organization's plan does not include this role."
 
+msgid "Your payment was declined. Please try another payment method."
+msgstr "Your payment was declined. Please try another payment method."
+
 msgid "Your session expired on {date}. Sign in again."
 msgstr "Your session expired on {date}. Sign in again."
+
+msgid "Your subscription to this plan is waiting for a payment that has not been completed yet."
+msgstr "Your subscription to this plan is waiting for a payment that has not been completed yet."
 
 msgid "already exists"
 msgstr ""
@@ -423,6 +570,12 @@ msgstr ""
 
 msgid "may not be blank"
 msgstr ""
+
+msgid "must be a path on this site or an address of one of its hosts"
+msgstr "must be a path on this site or an address of one of its hosts"
+
+msgid "must be a public http or https URL"
+msgstr "must be a public http or https URL"
 
 msgid "must be a valid IP address"
 msgstr ""

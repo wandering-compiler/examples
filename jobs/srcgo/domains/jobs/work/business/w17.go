@@ -4,11 +4,13 @@
 package business
 
 import (
+	"context"
+
 	jobsbiz "github.com/wandering-compiler/examples/jobs/w17/stubs/business/jobs"
 )
 
 // RegisterBusiness registers the Jobs service on the bundle.
-func RegisterBusiness(_ *jobsbiz.EnvConfig, registry jobsbiz.HandlerRegistry, clients jobsbiz.ClientSet) error {
+func RegisterBusiness(_ context.Context, _ *jobsbiz.EnvConfig, registry jobsbiz.HandlerRegistry, clients jobsbiz.ClientSet) error {
 	registry.RegisterJobsServer(&jobs{cluster: clients.ClusterService()})
 	return nil
 }

@@ -13,8 +13,11 @@ func init() {
 	redact.Register(map[string]redact.Plan{
 		"w17.contrib.agent.ModelSpec":  {},
 		"w17.contrib.agent.Message":    {},
+		"w17.contrib.agent.Document":   {},
+		"w17.contrib.agent.Image":      {},
 		"w17.contrib.agent.ModelUsage": {},
+		"w17.contrib.agent.Restart":    {},
 	})
 }
 
-// emit-sha256: dea8323118788a32c5ccde3c16932c76ef7bfe2d444577e1e975789781e136e3
+// emit-sha256: 9e8c5ed9ccb1fc7c2db261a42c938a2af9d4b5ebcad38418621513c8eb481317

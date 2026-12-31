@@ -34,7 +34,18 @@ type ReserveTaskReq struct {
 	// older worker sends), and the proxy refuses a call whose
 	// `w17-cluster-engine` header names another engine than this. Empty binds
 	// nothing, as before the field existed.
-	Engine        string `protobuf:"bytes,2,opt,name=engine,proto3" json:"engine,omitempty"`
+	Engine string `protobuf:"bytes,2,opt,name=engine,proto3" json:"engine,omitempty"`
+	// run is what the work's caller chose for this run, handed to the worker
+	// with it: the relay forwards each entry as the custom value
+	// `w17-cluster-run-<key>` on the call that redeems the grant, and drops
+	// any such value the caller sent itself — so the worker reads the word of
+	// whoever reserved (the console, for a codegen run), never the ticket
+	// holder's. Only the keys a relay knows are accepted (cache-versions,
+	// cache-ttl: the codegen output cache's bounds); a reservation naming any
+	// other is refused, so a setting is never silently dropped. Values are
+	// opaque to the pool, at most 64 bytes each. Empty: none, as before the
+	// field existed.
+	Run           map[string]string `protobuf:"bytes,3,rep,name=run,proto3" json:"run,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -81,6 +92,13 @@ func (x *ReserveTaskReq) GetEngine() string {
 		return x.Engine
 	}
 	return ""
+}
+
+func (x *ReserveTaskReq) GetRun() map[string]string {
+	if x != nil {
+		return x.Run
+	}
+	return nil
 }
 
 type GetReservationReq struct {
@@ -1359,6 +1377,17 @@ type TaskGranted struct {
 	// local configuration on the relay — the one place that can be told the
 	// truth about it.
 	Address string `protobuf:"bytes,2,opt,name=address,proto3" json:"address,omitempty"`
+	// `host:port` of the same endpoint on the relay's own network: how a caller
+	// running beside the relay (another service of the same stack) reaches it
+	// without leaving the host. Empty when the relay was not told one.
+	//
+	// Dial it FIRST and fall back to `address` (lib/relaydial.DialGranted does
+	// both, pinned). A caller inside the stack that dials the public address
+	// dials its own host's public IP: Docker does not translate that hairpin,
+	// the packet lands in the host firewall's INPUT chain, and a default-deny
+	// host drops it. Outside the stack the name does not resolve and the dial
+	// moves on at once. Same certificate either way, so the same pin.
+	InternalAddress string `protobuf:"bytes,6,opt,name=internal_address,json=internalAddress,proto3" json:"internal_address,omitempty"`
 	// Lowercase hex SHA-256 of the certificate the relay's WORK endpoint
 	// presents, so the caller can pin what answers at `address`.
 	//
@@ -1433,6 +1462,13 @@ func (x *TaskGranted) GetAddress() string {
 	return ""
 }
 
+func (x *TaskGranted) GetInternalAddress() string {
+	if x != nil {
+		return x.InternalAddress
+	}
+	return ""
+}
+
 func (x *TaskGranted) GetCertFingerprint() string {
 	if x != nil {
 		return x.CertFingerprint
@@ -1458,10 +1494,14 @@ var File_business_cluster_service_proto protoreflect.FileDescriptor
 
 const file_business_cluster_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1ebusiness/cluster_service.proto\x12\x13w17.contrib.cluster\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11w17/contrib.proto\x1a\x0fw17/field.proto\"X\n" +
+	"\x1ebusiness/cluster_service.proto\x12\x13w17.contrib.cluster\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11w17/contrib.proto\x1a\x0fw17/field.proto\"\xd0\x01\n" +
 	"\x0eReserveTaskReq\x12!\n" +
 	"\x05label\x18\x01 \x01(\tB\v\xca\xf3\x18\a\b\x010\x01@\x80\x01R\x05label\x12#\n" +
-	"\x06engine\x18\x02 \x01(\tB\v\xca\xf3\x18\a\b\x010\x01@\x80\x01R\x06engine\"@\n" +
+	"\x06engine\x18\x02 \x01(\tB\v\xca\xf3\x18\a\b\x010\x01@\x80\x01R\x06engine\x12>\n" +
+	"\x03run\x18\x03 \x03(\v2,.w17.contrib.cluster.ReserveTaskReq.RunEntryR\x03run\x1a6\n" +
+	"\bRunEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"@\n" +
 	"\x11GetReservationReq\x12+\n" +
 	"\vreservation\x18\x01 \x01(\tB\t\xca\xf3\x18\x05\bC@\xa0\x01R\vreservation\"C\n" +
 	"\x14CancelReservationReq\x12+\n" +
@@ -1528,10 +1568,11 @@ const file_business_cluster_service_proto_rawDesc = "" +
 	"\n" +
 	"TaskQueued\x12\x14\n" +
 	"\x05relay\x18\x01 \x01(\tR\x05relay\x12\x1a\n" +
-	"\bposition\x18\x02 \x01(\x05R\bposition\"\xd7\x01\n" +
+	"\bposition\x18\x02 \x01(\x05R\bposition\"\x82\x02\n" +
 	"\vTaskGranted\x12\x14\n" +
 	"\x05relay\x18\x01 \x01(\tR\x05relay\x12\x18\n" +
-	"\aaddress\x18\x02 \x01(\tR\aaddress\x123\n" +
+	"\aaddress\x18\x02 \x01(\tR\aaddress\x12)\n" +
+	"\x10internal_address\x18\x06 \x01(\tR\x0finternalAddress\x123\n" +
 	"\x10cert_fingerprint\x18\x05 \x01(\tB\b\xca\xf3\x18\x04\b\x01@@R\x0fcertFingerprint\x12 \n" +
 	"\x06ticket\x18\x03 \x01(\tB\b\xca\xf3\x18\x04\bC@@R\x06ticket\x12A\n" +
 	"\n" +
@@ -1565,7 +1606,7 @@ func file_business_cluster_service_proto_rawDescGZIP() []byte {
 	return file_business_cluster_service_proto_rawDescData
 }
 
-var file_business_cluster_service_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_business_cluster_service_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_business_cluster_service_proto_goTypes = []any{
 	(*ReserveTaskReq)(nil),            // 0: w17.contrib.cluster.ReserveTaskReq
 	(*GetReservationReq)(nil),         // 1: w17.contrib.cluster.GetReservationReq
@@ -1591,44 +1632,46 @@ var file_business_cluster_service_proto_goTypes = []any{
 	(*ScheduleTaskEvent)(nil),         // 21: w17.contrib.cluster.ScheduleTaskEvent
 	(*TaskQueued)(nil),                // 22: w17.contrib.cluster.TaskQueued
 	(*TaskGranted)(nil),               // 23: w17.contrib.cluster.TaskGranted
-	(*timestamppb.Timestamp)(nil),     // 24: google.protobuf.Timestamp
+	nil,                               // 24: w17.contrib.cluster.ReserveTaskReq.RunEntry
+	(*timestamppb.Timestamp)(nil),     // 25: google.protobuf.Timestamp
 }
 var file_business_cluster_service_proto_depIdxs = []int32{
-	22, // 0: w17.contrib.cluster.ReservationState.queued:type_name -> w17.contrib.cluster.TaskQueued
-	23, // 1: w17.contrib.cluster.ReservationState.granted:type_name -> w17.contrib.cluster.TaskGranted
-	5,  // 2: w17.contrib.cluster.ReservationState.expired:type_name -> w17.contrib.cluster.ReservationExpired
-	14, // 3: w17.contrib.cluster.ExchangeWorkersResp.workers:type_name -> w17.contrib.cluster.KnownWorker
-	24, // 4: w17.contrib.cluster.IssueRegistrationCodeResp.expires_at:type_name -> google.protobuf.Timestamp
-	22, // 5: w17.contrib.cluster.ScheduleTaskEvent.queued:type_name -> w17.contrib.cluster.TaskQueued
-	23, // 6: w17.contrib.cluster.ScheduleTaskEvent.granted:type_name -> w17.contrib.cluster.TaskGranted
-	24, // 7: w17.contrib.cluster.TaskGranted.expires_at:type_name -> google.protobuf.Timestamp
-	20, // 8: w17.contrib.cluster.ClusterService.ScheduleTask:input_type -> w17.contrib.cluster.ScheduleTaskReq
-	10, // 9: w17.contrib.cluster.ClusterService.CheckWorkers:input_type -> w17.contrib.cluster.CheckWorkersReq
-	12, // 10: w17.contrib.cluster.ClusterService.ExchangeWorkers:input_type -> w17.contrib.cluster.ExchangeWorkersReq
-	18, // 11: w17.contrib.cluster.ClusterService.IssueRegistrationCode:input_type -> w17.contrib.cluster.IssueRegistrationCodeReq
-	15, // 12: w17.contrib.cluster.ClusterService.BanWorkers:input_type -> w17.contrib.cluster.DecideWorkersActionReq
-	15, // 13: w17.contrib.cluster.ClusterService.UnbanWorkers:input_type -> w17.contrib.cluster.DecideWorkersActionReq
-	6,  // 14: w17.contrib.cluster.ClusterService.RelayStats:input_type -> w17.contrib.cluster.RelayStatsReq
-	8,  // 15: w17.contrib.cluster.ClusterService.DrainRelay:input_type -> w17.contrib.cluster.DrainRelayReq
-	0,  // 16: w17.contrib.cluster.ClusterService.ReserveTask:input_type -> w17.contrib.cluster.ReserveTaskReq
-	1,  // 17: w17.contrib.cluster.ClusterService.GetReservation:input_type -> w17.contrib.cluster.GetReservationReq
-	2,  // 18: w17.contrib.cluster.ClusterService.CancelReservation:input_type -> w17.contrib.cluster.CancelReservationReq
-	21, // 19: w17.contrib.cluster.ClusterService.ScheduleTask:output_type -> w17.contrib.cluster.ScheduleTaskEvent
-	11, // 20: w17.contrib.cluster.ClusterService.CheckWorkers:output_type -> w17.contrib.cluster.CheckWorkersResp
-	13, // 21: w17.contrib.cluster.ClusterService.ExchangeWorkers:output_type -> w17.contrib.cluster.ExchangeWorkersResp
-	19, // 22: w17.contrib.cluster.ClusterService.IssueRegistrationCode:output_type -> w17.contrib.cluster.IssueRegistrationCodeResp
-	16, // 23: w17.contrib.cluster.ClusterService.BanWorkers:output_type -> w17.contrib.cluster.DecideWorkersActionResp
-	16, // 24: w17.contrib.cluster.ClusterService.UnbanWorkers:output_type -> w17.contrib.cluster.DecideWorkersActionResp
-	7,  // 25: w17.contrib.cluster.ClusterService.RelayStats:output_type -> w17.contrib.cluster.RelayStatsResp
-	9,  // 26: w17.contrib.cluster.ClusterService.DrainRelay:output_type -> w17.contrib.cluster.DrainRelayResp
-	4,  // 27: w17.contrib.cluster.ClusterService.ReserveTask:output_type -> w17.contrib.cluster.ReservationState
-	4,  // 28: w17.contrib.cluster.ClusterService.GetReservation:output_type -> w17.contrib.cluster.ReservationState
-	3,  // 29: w17.contrib.cluster.ClusterService.CancelReservation:output_type -> w17.contrib.cluster.CancelReservationResp
-	19, // [19:30] is the sub-list for method output_type
-	8,  // [8:19] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	24, // 0: w17.contrib.cluster.ReserveTaskReq.run:type_name -> w17.contrib.cluster.ReserveTaskReq.RunEntry
+	22, // 1: w17.contrib.cluster.ReservationState.queued:type_name -> w17.contrib.cluster.TaskQueued
+	23, // 2: w17.contrib.cluster.ReservationState.granted:type_name -> w17.contrib.cluster.TaskGranted
+	5,  // 3: w17.contrib.cluster.ReservationState.expired:type_name -> w17.contrib.cluster.ReservationExpired
+	14, // 4: w17.contrib.cluster.ExchangeWorkersResp.workers:type_name -> w17.contrib.cluster.KnownWorker
+	25, // 5: w17.contrib.cluster.IssueRegistrationCodeResp.expires_at:type_name -> google.protobuf.Timestamp
+	22, // 6: w17.contrib.cluster.ScheduleTaskEvent.queued:type_name -> w17.contrib.cluster.TaskQueued
+	23, // 7: w17.contrib.cluster.ScheduleTaskEvent.granted:type_name -> w17.contrib.cluster.TaskGranted
+	25, // 8: w17.contrib.cluster.TaskGranted.expires_at:type_name -> google.protobuf.Timestamp
+	20, // 9: w17.contrib.cluster.ClusterService.ScheduleTask:input_type -> w17.contrib.cluster.ScheduleTaskReq
+	10, // 10: w17.contrib.cluster.ClusterService.CheckWorkers:input_type -> w17.contrib.cluster.CheckWorkersReq
+	12, // 11: w17.contrib.cluster.ClusterService.ExchangeWorkers:input_type -> w17.contrib.cluster.ExchangeWorkersReq
+	18, // 12: w17.contrib.cluster.ClusterService.IssueRegistrationCode:input_type -> w17.contrib.cluster.IssueRegistrationCodeReq
+	15, // 13: w17.contrib.cluster.ClusterService.BanWorkers:input_type -> w17.contrib.cluster.DecideWorkersActionReq
+	15, // 14: w17.contrib.cluster.ClusterService.UnbanWorkers:input_type -> w17.contrib.cluster.DecideWorkersActionReq
+	6,  // 15: w17.contrib.cluster.ClusterService.RelayStats:input_type -> w17.contrib.cluster.RelayStatsReq
+	8,  // 16: w17.contrib.cluster.ClusterService.DrainRelay:input_type -> w17.contrib.cluster.DrainRelayReq
+	0,  // 17: w17.contrib.cluster.ClusterService.ReserveTask:input_type -> w17.contrib.cluster.ReserveTaskReq
+	1,  // 18: w17.contrib.cluster.ClusterService.GetReservation:input_type -> w17.contrib.cluster.GetReservationReq
+	2,  // 19: w17.contrib.cluster.ClusterService.CancelReservation:input_type -> w17.contrib.cluster.CancelReservationReq
+	21, // 20: w17.contrib.cluster.ClusterService.ScheduleTask:output_type -> w17.contrib.cluster.ScheduleTaskEvent
+	11, // 21: w17.contrib.cluster.ClusterService.CheckWorkers:output_type -> w17.contrib.cluster.CheckWorkersResp
+	13, // 22: w17.contrib.cluster.ClusterService.ExchangeWorkers:output_type -> w17.contrib.cluster.ExchangeWorkersResp
+	19, // 23: w17.contrib.cluster.ClusterService.IssueRegistrationCode:output_type -> w17.contrib.cluster.IssueRegistrationCodeResp
+	16, // 24: w17.contrib.cluster.ClusterService.BanWorkers:output_type -> w17.contrib.cluster.DecideWorkersActionResp
+	16, // 25: w17.contrib.cluster.ClusterService.UnbanWorkers:output_type -> w17.contrib.cluster.DecideWorkersActionResp
+	7,  // 26: w17.contrib.cluster.ClusterService.RelayStats:output_type -> w17.contrib.cluster.RelayStatsResp
+	9,  // 27: w17.contrib.cluster.ClusterService.DrainRelay:output_type -> w17.contrib.cluster.DrainRelayResp
+	4,  // 28: w17.contrib.cluster.ClusterService.ReserveTask:output_type -> w17.contrib.cluster.ReservationState
+	4,  // 29: w17.contrib.cluster.ClusterService.GetReservation:output_type -> w17.contrib.cluster.ReservationState
+	3,  // 30: w17.contrib.cluster.ClusterService.CancelReservation:output_type -> w17.contrib.cluster.CancelReservationResp
+	20, // [20:31] is the sub-list for method output_type
+	9,  // [9:20] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_business_cluster_service_proto_init() }
@@ -1651,7 +1694,7 @@ func file_business_cluster_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_business_cluster_service_proto_rawDesc), len(file_business_cluster_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   24,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
@@ -1664,4 +1707,4 @@ func file_business_cluster_service_proto_init() {
 	file_business_cluster_service_proto_depIdxs = nil
 }
 
-// emit-sha256: 03bfd14e9376fdc8344d926df2f8ab4feebc0f78f82b6e2cf3583f7b451cb6dd
+// emit-sha256: 967deea752b97af1a65b427dfe2a87e8fe106dc17d5e6684471b81ef0c5486e2

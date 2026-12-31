@@ -7,10 +7,16 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
+	"fmt"
 	"log"
 	"math"
+	"net/url"
+	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -65,6 +71,9 @@ func (h *AgentServiceHandler) Complete(ctx context.Context, req *pb.CompleteReq)
 	if err != nil {
 		return nil, err
 	}
+	if err := checkAttachments(req.GetMessages(), true); err != nil {
+		return nil, err
+	}
 
 	if err := h.admitSpend(ctx, req.GetUsageScope(), req.GetUsageLabels()); err != nil {
 		return nil, err
@@ -81,8 +90,25 @@ func (h *AgentServiceHandler) Complete(ctx context.Context, req *pb.CompleteReq)
 		return nil, status.FromContextError(ctxErr).Err()
 	}
 
-	startedAt := time.Now()
-	out, err := llm.Complete(ctx, h.Client, m, req.GetInstructions(), messagesFrom(req.GetMessages()))
+	if err := llm.CheckFallbacks(m); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+	// The model, then its fallbacks: the next one is tried when the PROVIDER
+	// failed (llm.Fallbackable). Every attempt is a call, recorded under its
+	// own model below.
+	attempts := m.Attempts()
+	var out *llm.Completion
+	var startedAt time.Time
+	for i, a := range attempts {
+		m = a
+		startedAt = time.Now()
+		out, err = llm.Complete(ctx, h.Client, m, req.GetInstructions(), messagesFrom(req.GetMessages()))
+		if err == nil || i+1 == len(attempts) || !llm.Fallbackable(ctx, err) {
+			break
+		}
+		h.recordUsage(req, m.ID, spentOn(out, err), OutcomeFailed, startedAt)
+		log.Printf("agent: model call failed (model %q), trying fallback %q: %s", m.ID, attempts[i+1].ID, llm.ProviderLogLine(err))
+	}
 	if err != nil {
 		// Recorded even though the call failed: a refused or timed-out
 		// completion can still have spent tokens at the provider, and a bill
@@ -141,6 +167,26 @@ func (h *AgentServiceHandler) Complete(ctx context.Context, req *pb.CompleteReq)
 // modelFor resolves the model from the request, falling back to the
 // deployment's defaults for whatever it leaves empty.
 func (h *AgentServiceHandler) modelFor(req *pb.CompleteReq) llm.Model {
+	m := h.modelOfSpec(req)
+	for _, f := range req.GetModel().GetFallbacks() {
+		fb := h.modelOfSpec(&pb.CompleteReq{Model: f, ResponseFormat: req.GetResponseFormat()})
+		// Kept as written, its own fallbacks included, so the LLM layer can
+		// refuse a nested list instead of it being dropped here.
+		for range f.GetFallbacks() {
+			fb.Fallbacks = append(fb.Fallbacks, llm.Model{})
+		}
+		m.Fallbacks = append(m.Fallbacks, fb)
+	}
+	return m
+}
+
+// restartOf is a Restart as the wire carries it.
+func restartOf(r *llm.Restart) *pb.Restart {
+	return &pb.Restart{Attempt: int32(r.Attempt), Reason: r.Reason, Model: r.Model}
+}
+
+// modelOfSpec is the model one spec names, without its fallbacks.
+func (h *AgentServiceHandler) modelOfSpec(req *pb.CompleteReq) llm.Model {
 	m := llm.Model{ID: h.DefaultModel, MaxTokens: h.DefaultMaxTokens}
 	// The response format is a property of the REQUEST, not of the model spec,
 	// so it is read before the spec is. It used to be set below the early
@@ -199,12 +245,184 @@ func saturate32(n int64) int32 {
 func messagesFrom(in []*pb.Message) []llm.Message {
 	out := make([]llm.Message, 0, len(in))
 	for _, msg := range in {
-		out = append(out, llm.Message{
+		m := llm.Message{
 			Assistant: msg.GetRole() == pb.Role_ROLE_ASSISTANT,
 			Text:      msg.GetText(),
-		})
+		}
+		for _, img := range msg.GetImages() {
+			m.Images = append(m.Images, llm.Image{
+				Data:      img.GetData(),
+				MediaType: img.GetMediaType(),
+				URL:       img.GetUrl(),
+				Detail:    map[pb.ImageDetail]string{pb.ImageDetail_IMAGE_DETAIL_LOW: "low", pb.ImageDetail_IMAGE_DETAIL_HIGH: "high"}[img.GetDetail()],
+			})
+		}
+		for j, doc := range msg.GetDocuments() {
+			m.Documents = append(m.Documents, llm.Document{
+				Data:     doc.GetData(),
+				Filename: documentName(doc.GetFilename(), j),
+			})
+		}
+		out = append(out, m)
 	}
 	return out
+}
+
+// Image limits: what one message may show the model.
+const (
+	maxImagesPerMessage = 50
+	maxImageBytes       = 20 << 20
+)
+
+// imageTypes are the formats a vision model reads.
+var imageTypes = map[string]bool{"image/jpeg": true, "image/png": true, "image/webp": true, "image/gif": true}
+
+// Document limits: what one message may give the model, and what one request
+// may carry in images and documents together.
+const (
+	maxDocumentsPerMessage = 50
+	maxDocumentBytes       = 20 << 20
+	maxAttachmentBytes     = 50 << 20
+)
+
+// checkAttachments refuses the images and documents a call cannot carry
+// (checkImages, checkDocuments), and a request whose attached bytes together
+// pass maxAttachmentBytes.
+func checkAttachments(msgs []*pb.Message, allowed bool) error {
+	if err := checkImages(msgs, allowed); err != nil {
+		return err
+	}
+	if err := checkDocuments(msgs, allowed); err != nil {
+		return err
+	}
+	total := 0
+	for _, msg := range msgs {
+		for _, img := range msg.GetImages() {
+			total += len(img.GetData())
+		}
+		for _, doc := range msg.GetDocuments() {
+			total += len(doc.GetData())
+		}
+	}
+	if total > maxAttachmentBytes {
+		return status.Errorf(codes.InvalidArgument, "agent: the images and documents of one request are %d bytes, at most %d", total, maxAttachmentBytes)
+	}
+	return nil
+}
+
+// checkDocuments refuses documents a call cannot carry: on RunAgent at all,
+// on an assistant message, empty or over the size, bytes that are not a PDF
+// (whatever media_type says), a media_type other than application/pdf, too
+// many in one message.
+func checkDocuments(msgs []*pb.Message, allowed bool) error {
+	for i, msg := range msgs {
+		docs := msg.GetDocuments()
+		if len(docs) == 0 {
+			continue
+		}
+		where := fmt.Sprintf("agent: messages[%d]", i)
+		switch {
+		case !allowed:
+			return status.Errorf(codes.InvalidArgument, "%s: RunAgent takes no documents — send them to Complete or CompleteStream", where)
+		case msg.GetRole() != pb.Role_ROLE_USER:
+			return status.Errorf(codes.InvalidArgument, "%s: only a user message carries documents", where)
+		case len(docs) > maxDocumentsPerMessage:
+			return status.Errorf(codes.InvalidArgument, "%s: %d documents, at most %d", where, len(docs), maxDocumentsPerMessage)
+		}
+		for j, doc := range docs {
+			at := fmt.Sprintf("%s.documents[%d]", where, j)
+			data := doc.GetData()
+			switch {
+			case len(data) == 0:
+				return status.Errorf(codes.InvalidArgument, "%s: empty data", at)
+			case len(data) > maxDocumentBytes:
+				return status.Errorf(codes.InvalidArgument, "%s: %d bytes, at most %d", at, len(data), maxDocumentBytes)
+			case doc.GetMediaType() != "" && doc.GetMediaType() != pdfType:
+				return status.Errorf(codes.InvalidArgument, "%s: media_type %q — a document is a PDF (application/pdf, or empty)", at, doc.GetMediaType())
+			case !isPDF(data):
+				return status.Errorf(codes.InvalidArgument, "%s: the data is not a PDF (no %%PDF- header in its first 1024 bytes)", at)
+			}
+		}
+	}
+	return nil
+}
+
+// pdfType is the one media type a document is sent as.
+const pdfType = "application/pdf"
+
+// isPDF sniffs the bytes: a PDF's header (%PDF-) within its first 1024 bytes,
+// where readers look for it.
+func isPDF(data []byte) bool {
+	head := data[:min(len(data), 1024)]
+	return bytes.Contains(head, []byte("%PDF-"))
+}
+
+// documentName is the filename the model sees: the caller's without its
+// path and control characters, at most 200 bytes, else document-<n>.pdf
+// (n from 1).
+func documentName(name string, j int) string {
+	if k := strings.LastIndexAny(name, `/\`); k >= 0 {
+		name = name[k+1:]
+	}
+	name = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, name)
+	name = strings.TrimSpace(name)
+	for len(name) > 200 {
+		_, size := utf8.DecodeLastRuneInString(name)
+		name = name[:len(name)-size]
+	}
+	if name == "" || name == "." || name == ".." {
+		return fmt.Sprintf("document-%d.pdf", j+1)
+	}
+	return name
+}
+
+// checkImages refuses images a call cannot carry: on RunAgent at all, on an
+// assistant message, without data or url, data without a known media_type
+// or over the size, a url that is not https, too many in one message.
+func checkImages(msgs []*pb.Message, allowed bool) error {
+	for i, msg := range msgs {
+		imgs := msg.GetImages()
+		if len(imgs) == 0 {
+			continue
+		}
+		where := fmt.Sprintf("agent: messages[%d]", i)
+		switch {
+		case !allowed:
+			return status.Errorf(codes.InvalidArgument, "%s: RunAgent takes no images — send them to Complete or CompleteStream", where)
+		case msg.GetRole() != pb.Role_ROLE_USER:
+			return status.Errorf(codes.InvalidArgument, "%s: only a user message carries images", where)
+		case len(imgs) > maxImagesPerMessage:
+			return status.Errorf(codes.InvalidArgument, "%s: %d images, at most %d", where, len(imgs), maxImagesPerMessage)
+		}
+		for j, img := range imgs {
+			at := fmt.Sprintf("%s.images[%d]", where, j)
+			switch src := img.GetSource().(type) {
+			case *pb.Image_Data:
+				if len(src.Data) == 0 {
+					return status.Errorf(codes.InvalidArgument, "%s: empty data", at)
+				}
+				if len(src.Data) > maxImageBytes {
+					return status.Errorf(codes.InvalidArgument, "%s: %d bytes, at most %d", at, len(src.Data), maxImageBytes)
+				}
+				if !imageTypes[img.GetMediaType()] {
+					return status.Errorf(codes.InvalidArgument, "%s: media_type %q — image/jpeg, image/png, image/webp or image/gif", at, img.GetMediaType())
+				}
+			case *pb.Image_Url:
+				u, err := url.Parse(src.Url)
+				if err != nil || u.Scheme != "https" || u.Host == "" {
+					return status.Errorf(codes.InvalidArgument, "%s: url must be an https URL the model provider can fetch", at)
+				}
+			default:
+				return status.Errorf(codes.InvalidArgument, "%s: neither data nor url", at)
+			}
+		}
+	}
+	return nil
 }
 
 // effortName maps the enum onto the provider's vocabulary. UNSPECIFIED becomes
@@ -245,6 +463,8 @@ func reasonOf(r string) pb.IncompleteReason {
 		return pb.IncompleteReason_INCOMPLETE_REASON_MAX_OUTPUT_TOKENS
 	case llm.ReasonContentFilter:
 		return pb.IncompleteReason_INCOMPLETE_REASON_CONTENT_FILTER
+	case llm.ReasonToolBudgetExhausted:
+		return pb.IncompleteReason_INCOMPLETE_REASON_TOOL_BUDGET_EXHAUSTED
 	default:
 		return pb.IncompleteReason_INCOMPLETE_REASON_UNSPECIFIED
 	}

@@ -11,7 +11,7 @@ syntax = "proto3";
 
 package w17lock.jobs.events;
 
-option go_package = "github.com/wandering-compiler/examples/jobs/gen/pb/domains/jobs/events;eventspb";
+option go_package = "github.com/wandering-compiler/examples/jobs/pb/domains/jobs/events;eventspb";
 
 import "w17/lock.proto";
 import "domains/jobs/auth/events/auth_events.proto";

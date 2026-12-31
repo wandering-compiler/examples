@@ -176,9 +176,11 @@ const file_queries_relay_query_proto_rawDesc = "" +
 	"\n" +
 	"RelayQuery\x12\x95\x04\n" +
 	"\n" +
-	"ListRelays\x12\".w17.contrib.cluster.ListRelaysReq\x1a#.w17.contrib.cluster.ListRelaysResp\"\xbd\x03\xf2\xf3\x18\xb8\x03B\xb5\x03\n" +
+	"ListRelays\x12\".w17.contrib.cluster.ListRelaysReq\x1a#.w17.contrib.cluster.ListRelaysResp\"\xbd\x03\xf2\xf3\x18\xb8\x03\n" +
+	"\xb5\x03\n" +
 	"\x04main\x12\xac\x03SELECT r.id AS id,        r.name AS name,        r.url AS url,        r.cert_fingerprint AS cert_fingerprint,        r.enabled AS enabled,        r.created_at AS created_at,        r.last_seen_at AS last_seen_at,        r.last_error AS last_error,        r.removed_at AS removed_at,        r.ended_key AS ended_key FROM @module.Relay r WHERE r.removed_at IS NULL   AND (:enabled_only = false OR r.enabled = true) ORDER BY r.name\x12\xd5\x03\n" +
-	"\bGetRelay\x12 .w17.contrib.cluster.GetRelayReq\x1a\x1a.w17.contrib.cluster.Relay\"\x8a\x03\xf2\xf3\x18\x85\x03B\x82\x03\n" +
+	"\bGetRelay\x12 .w17.contrib.cluster.GetRelayReq\x1a\x1a.w17.contrib.cluster.Relay\"\x8a\x03\xf2\xf3\x18\x85\x03\n" +
+	"\x82\x03\n" +
 	"\x04main\x12\xf9\x02SELECT r.id AS id,        r.name AS name,        r.url AS url,        r.cert_fingerprint AS cert_fingerprint,        r.enabled AS enabled,        r.created_at AS created_at,        r.last_seen_at AS last_seen_at,        r.last_error AS last_error,        r.removed_at AS removed_at,        r.ended_key AS ended_key FROM @module.Relay r WHERE r.id = :id AND r.removed_at IS NULLB\xce\x01\n" +
 	"\x17com.w17.contrib.clusterB\x0fRelayQueryProtoP\x01Z4github.com/wandering-compiler/plugins/cluster/gen/pb\xa2\x02\x03WCC\xaa\x02\x13W17.Contrib.Cluster\xca\x02\x13W17\\Contrib\\Cluster\xe2\x02\x1fW17\\Contrib\\Cluster\\GPBMetadata\xea\x02\x15W17::Contrib::Clusterb\x06proto3"
 
@@ -239,4 +241,4 @@ func file_queries_relay_query_proto_init() {
 	file_queries_relay_query_proto_depIdxs = nil
 }
 
-// emit-sha256: 952f3368c0320bdb88c5958c25596da87d91b37b23442ce2c5eca953218ed18d
+// emit-sha256: 5937dca760d4e7f2cab9a5017928b6e86f4c7bffb3b4271284bdbb76d7d03a30

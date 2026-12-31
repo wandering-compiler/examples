@@ -1,60 +1,43 @@
-admin_languages: []
-admin_wire: CLIENT_WIRE_UNSPECIFIED
-codegen_version: v0.2
+codegen_version: v0.3
 connections:
     - default: true
       name: assistant-postgres
-      target_content_sha256: ""
-      target_migration_id: ""
-formats: {}
 generated_code:
-    binaries: []
     business_bundles:
         - domain: assistant
-          env: []
-          language: ""
-          register: domains/assistant/notes/business
-    ci_configs: []
-    clients: []
-    deploy_targets: []
+          language: go
+          register: srcgo/domains/assistant/notes/business
     e2e: true
-    grpc_clients: []
-    pb_stubs:
-        - language: go
-          output_root: ""
-          package: ""
-    proto_dir: proto
-    replicas: []
     stubs: srcgo/gen
-infra: null
 languages:
     - en
-languages_dir: w17/languages
 org_id: 01a08faa-bba7-7f3c-bc4b-962c69e23b74
 org_slug: wandering-compiler
 plugins:
     - git:
-        commit: 021b2301f9d8439817b3a86ab20c0d04fe01decf
-        digest: 1198a6a74b60dd5e11ebe1f39bdbaca5fd06eb8074b032b91b0834f200e8b960
-        ref: agent/v0.1.0
+        commit: 3ae759a8071bc2f811f7a5a373fe9acf1875c87f
+        digest: e9af8d5517c726a134fa94ac10cc210593c838f5f70daa3e42ca9efe6ffc672d
+        ref: agent/v0.3.2
         repo: https://github.com/wandering-compiler/plugins
       name: agent
       source: git
-      version: 0.1.0
+      version: 0.3.2
     - git:
-        commit: 20d49f7b67067c874187489d1fa2fac2ef03eb14
-        digest: b248024b719a06e9c1a76b5d3d42009d60da06fea0931654c6415786d9e55e90
-        ref: auth/v0.1.1
+        commit: 3ae759a8071bc2f811f7a5a373fe9acf1875c87f
+        digest: 40083bd4bedcc8acfef570c445af63dce19d6ea8c57d7698ddc85adf21dcffdd
+        ref: auth/v0.3.2
         repo: https://github.com/wandering-compiler/plugins
       name: auth
       source: git
-      version: 0.1.1
+      version: 0.3.2
 project: examples-assistant
 project_id: 69eff853-3d53-4330-bd4d-9764220f4153
-sdk_version: v0.2.5
-secrets: null
+sdk_version: v0.3.15
 signature:
-    alg: ed25519/v1
-    body: e8a0763c09dce0fc941cb05ee9b994a523cc1abaa01eb8bd0f0ed416e9e4b30f4a41d9b471df5be97c5f62490bdb77be9fc2105130e9505915e63db361c52906
+    alg: ed25519/v2
+    body: cd4026b8dfe0974dbbf2f9d640de9bbd34527cbf5b5adb3355715bf231fa22b98ccaa9fe6157ba7ef73ba9c98b1efdd6cd9af2e650f79c29c6ac3d32f41cab00
     key_id: ed25519:d1f1f31adf965af1
+sources:
+    languages_dir: w17/languages
+    proto_dir: proto
 w17_url: grpcs://api.w17.app:50051

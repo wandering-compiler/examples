@@ -4,11 +4,13 @@
 package business
 
 import (
+	"context"
+
 	assistantbiz "github.com/wandering-compiler/examples/assistant/w17/stubs/business/assistant"
 )
 
 // RegisterBusiness registers the Assistant service on the bundle.
-func RegisterBusiness(_ *assistantbiz.EnvConfig, registry assistantbiz.HandlerRegistry, clients assistantbiz.ClientSet) error {
+func RegisterBusiness(_ context.Context, _ *assistantbiz.EnvConfig, registry assistantbiz.HandlerRegistry, clients assistantbiz.ClientSet) error {
 	registry.RegisterAssistantServer(&assistant{
 		agent:  clients.AgentService(),
 		usage:  clients.UsageQuery(),

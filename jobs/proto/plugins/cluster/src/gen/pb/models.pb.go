@@ -455,37 +455,37 @@ var File_types_models_proto protoreflect.FileDescriptor
 
 const file_types_models_proto_rawDesc = "" +
 	"\n" +
-	"\x12types/models.proto\x12\x13w17.contrib.cluster\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11w17/contrib.proto\x1a\fw17/db.proto\x1a\x0fw17/field.proto\"\x84\a\n" +
+	"\x12types/models.proto\x12\x13w17.contrib.cluster\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11w17/contrib.proto\x1a\fw17/db.proto\x1a\x0fw17/field.proto\"\x86\a\n" +
 	"\x05Relay\x12\x1b\n" +
-	"\x02id\x18\x01 \x01(\tB\v\xca\xf3\x18\a\b\x03\x10\x01\xb8\x01\vR\x02id\x12\x1c\n" +
-	"\x04name\x18\x02 \x01(\tB\b\xca\xf3\x18\x04\b\x06@@R\x04name\x12\xa1\x02\n" +
-	"\x03url\x18\x03 \x01(\tB\x8e\x02\xca\xf3\x18\x89\x02\b\x01@\xff\x01r\x9b\x01^([A-Za-z0-9_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?\\.?|\\[[0-9A-Fa-f:.]+\\]):([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$\xea\x01c\b5\x12_a relay address is host:port with no scheme, e.g. relay.example.com:13444 or clusterrelay:13444R\x03url\x12\x9b\x01\n" +
-	"\x10cert_fingerprint\x18\x04 \x01(\tBp\xca\xf3\x18l\b\x01@@r\x0e^[0-9a-f]{64}$\xea\x01U\b5\x12Qa certificate fingerprint is 64 lowercase hex characters, as relay mint prints itR\x0fcertFingerprint\x12!\n" +
-	"\aenabled\x18\x05 \x01(\bB\a\xca\xf3\x18\x03\xb8\x01\x1eR\aenabled\x12F\n" +
+	"\x02id\x18\x01 \x01(\tB\v\xca\xf3\x18\a\b\x03\x10\x01\xe0\x01\vR\x02id\x12\x1c\n" +
+	"\x04name\x18\x02 \x01(\tB\b\xca\xf3\x18\x04\b\x06@@R\x04name\x12\xa2\x02\n" +
+	"\x03url\x18\x03 \x01(\tB\x8f\x02\xca\xf3\x18\x8a\x02\b\x01@\xff\x01\x82\x01\x9b\x01^([A-Za-z0-9_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?\\.?|\\[[0-9A-Fa-f:.]+\\]):([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$\x9a\x02c\b5\x12_a relay address is host:port with no scheme, e.g. relay.example.com:13444 or clusterrelay:13444R\x03url\x12\x9c\x01\n" +
+	"\x10cert_fingerprint\x18\x04 \x01(\tBq\xca\xf3\x18m\b\x01@@\x82\x01\x0e^[0-9a-f]{64}$\x9a\x02U\b5\x12Qa certificate fingerprint is 64 lowercase hex characters, as relay mint prints itR\x0fcertFingerprint\x12!\n" +
+	"\aenabled\x18\x05 \x01(\bB\a\xca\xf3\x18\x03\xe0\x01\x1eR\aenabled\x12F\n" +
 	"\n" +
-	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\v\xca\xf3\x18\a\b\x16 \x01\xb8\x01\x01R\tcreatedAt\x12I\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\v\xca\xf3\x18\a\b\x16\x18\x01\xe0\x01\x01R\tcreatedAt\x12I\n" +
 	"\flast_seen_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x06\xca\xf3\x18\x02\b\x16H\x00R\n" +
 	"lastSeenAt\x88\x01\x01\x12'\n" +
 	"\n" +
 	"last_error\x18\b \x01(\tB\b\xca\xf3\x18\x04\b\x020\x01R\tlastError\x12C\n" +
 	"\n" +
-	"removed_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16(\x01R\tremovedAt\x12*\n" +
+	"removed_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\b\xca\xf3\x18\x04\b\x16 \x01R\tremovedAt\x12*\n" +
 	"\tended_key\x18\n" +
-	" \x01(\tB\r\xca\xf3\x18\t\b\x010\x01@$\xa2\x01\x00R\bendedKey:\x1d\xc2\xf3\x18\x19\x12\x17\n" +
+	" \x01(\tB\r\xca\xf3\x18\t\b\x010\x01@$\xca\x01\x00R\bendedKey:\x1d\xc2\xf3\x18\x19\x12\x17\n" +
 	"\x06\n" +
 	"\x04name\n" +
 	"\v\n" +
 	"\tended_key\x10\x01B\x0f\n" +
 	"\r_last_seen_at\"\xfd\x03\n" +
 	"\x06Worker\x12\x1b\n" +
-	"\x02id\x18\x01 \x01(\tB\v\xca\xf3\x18\a\b\x03\x10\x01\xb8\x01\vR\x02id\x125\n" +
+	"\x02id\x18\x01 \x01(\tB\v\xca\xf3\x18\a\b\x03\x10\x01\xe0\x01\vR\x02id\x125\n" +
 	"\x10cert_fingerprint\x18\x02 \x01(\tB\n" +
 	"\xca\xf3\x18\x06\b\x018\x01@@R\x0fcertFingerprint\x12\x1f\n" +
 	"\x04name\x18\x03 \x01(\tB\v\xca\xf3\x18\a\b\x010\x01@\x80\x01R\x04name\x12(\n" +
 	"\tdevice_id\x18\x04 \x01(\tB\v\xca\xf3\x18\a\b\x010\x01@\x80\x01R\bdeviceId\x12>\n" +
 	"\x05state\x18\x05 \x01(\x0e2 .w17.contrib.cluster.WorkerStateB\x06\xd2\xf3\x18\x02\b\x01R\x05state\x128\n" +
 	"\brelay_id\x18\x06 \x01(\tB\x1d\xca\xf3\x18\x02\b\x03\xd2\xf3\x18\x13\b\x01\x1a\r@module.Relay \x03R\arelayId\x12K\n" +
-	"\rfirst_seen_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\v\xca\xf3\x18\a\b\x16 \x01\xb8\x01\x01R\vfirstSeenAt\x12L\n" +
+	"\rfirst_seen_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\v\xca\xf3\x18\a\b\x16\x18\x01\xe0\x01\x01R\vfirstSeenAt\x12L\n" +
 	"\n" +
 	"decided_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\f\xca\xf3\x18\x02\b\x16\xd2\xf3\x18\x02\b\x01H\x00R\tdecidedAt\x88\x01\x01\x12*\n" +
 	"\n" +
@@ -558,4 +558,4 @@ func file_types_models_proto_init() {
 	file_types_models_proto_depIdxs = nil
 }
 
-// emit-sha256: aeff1d09fdc9c8f8f6c4bd5c6fa3315b2d5a9f46a764c8612026a83f8181aff6
+// emit-sha256: 92cc3fcd4dd087c315ec18eb8037343af26941d0c170fa53198b7cfe7a4ed7c2
