@@ -1,0 +1,847 @@
+{
+  "rows": [
+    {
+      "model": "auth.Role",
+      "pk": [
+        "e6289651-217c-852c-a54d-8d35f3aae2dc"
+      ],
+      "fields": {
+        "all_permissions": true,
+        "assign_default": true,
+        "assign_first_user": true,
+        "name": "e2e-all",
+        "preset_key": "e2e-all",
+        "token_type": 1
+      },
+      "upsert_on": [
+        "preset_key"
+      ]
+    },
+    {
+      "model": "auth.Role",
+      "pk": [
+        "5b2e4643-3a2b-886a-b313-d70ece40aaa9"
+      ],
+      "fields": {
+        "all_permissions": true,
+        "assign_default": true,
+        "assign_first_user": true,
+        "name": "e2e-mcp",
+        "preset_key": "e2e-mcp",
+        "token_type": 3
+      },
+      "upsert_on": [
+        "preset_key"
+      ]
+    },
+    {
+      "model": "admin_auth.Role",
+      "pk": [
+        "17f000cb-ebac-8a81-8e94-78254f279427"
+      ],
+      "fields": {
+        "all_permissions": true,
+        "assign_first_user": true,
+        "name": "platform-staff",
+        "preset_key": "platform-staff"
+      },
+      "upsert_on": [
+        "preset_key"
+      ]
+    },
+    {
+      "model": "admin_auth.Role",
+      "pk": [
+        "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      ],
+      "fields": {
+        "name": "org-auditor",
+        "org_scoped": true,
+        "preset_key": "org-auditor"
+      },
+      "upsert_on": [
+        "preset_key"
+      ]
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "70bb312d-1476-8adf-8dad-051fa04f4c20"
+      ],
+      "fields": {
+        "permission_id": 9,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "f8370a1d-5f77-8557-8a67-ddf409ad09ad"
+      ],
+      "fields": {
+        "permission_id": 8,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "de142e0a-bd88-8335-9464-33d20df714b2"
+      ],
+      "fields": {
+        "permission_id": 187,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "c5bd9f18-04f5-891e-8abe-39240a293004"
+      ],
+      "fields": {
+        "permission_id": 10,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "4ca722bc-a913-8a82-95a9-8ef8356a7ecc"
+      ],
+      "fields": {
+        "permission_id": 11,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "2c5596bf-06dd-8592-8778-ba63d37cb733"
+      ],
+      "fields": {
+        "permission_id": 13,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "64f30cd6-1d9c-88cf-952e-79ac49fd491a"
+      ],
+      "fields": {
+        "permission_id": 12,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "0635ed1c-ad09-84c0-9731-f98d02cbf1a6"
+      ],
+      "fields": {
+        "permission_id": 188,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "a94ee18c-f46a-8dba-89b9-bd21194be4ea"
+      ],
+      "fields": {
+        "permission_id": 15,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "5770f515-e526-89bc-a9f7-9676a0bc0f3c"
+      ],
+      "fields": {
+        "permission_id": 14,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "449bf084-f115-8743-a7b6-1c269b78e9fd"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "org-auditor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.Role",
+      "pk": [
+        "7a79c830-0e47-893d-8d32-42716ac3162a"
+      ],
+      "fields": {
+        "name": "membership-editor",
+        "preset_key": "membership-editor"
+      },
+      "upsert_on": [
+        "preset_key"
+      ]
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "a0574568-26af-83d6-bbf0-e63840534e7e"
+      ],
+      "fields": {
+        "permission_id": 16,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "7a79c830-0e47-893d-8d32-42716ac3162a"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "membership-editor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "4459b7d4-5a10-8073-965f-94aad705a4c5"
+      ],
+      "fields": {
+        "permission_id": 17,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "7a79c830-0e47-893d-8d32-42716ac3162a"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "membership-editor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "3e39b0ff-11de-8ca1-bd38-03cd2559edce"
+      ],
+      "fields": {
+        "permission_id": 21,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "7a79c830-0e47-893d-8d32-42716ac3162a"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "membership-editor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "pk": [
+        "eb25dbd0-93e1-853c-9891-be0e31c2346f"
+      ],
+      "fields": {
+        "permission_id": 22,
+        "removed_at": null,
+        "removed_by": null,
+        "role_id": "7a79c830-0e47-893d-8d32-42716ac3162a"
+      },
+      "upsert_on": [
+        "role_id",
+        "permission_id"
+      ],
+      "resolve": {
+        "role_id": {
+          "model": "admin_auth.Role",
+          "match": {
+            "preset_key": "membership-editor"
+          },
+          "ended_column": "deleted_at"
+        }
+      },
+      "revive_column": "removed_at",
+      "live_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 1
+        }
+      }
+    }
+  ],
+  "prunes": [
+    {
+      "model": "admin_auth.RolePermission",
+      "owner_column": "role_id",
+      "owner_values": [
+        "membership-editor"
+      ],
+      "keep_pks": [
+        16,
+        17,
+        21,
+        22
+      ],
+      "owner_ref": {
+        "model": "admin_auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at"
+      },
+      "keep_column": "permission_id",
+      "end_column": "removed_at",
+      "end_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 2
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "owner_column": "role_id",
+      "owner_values": [
+        "org-auditor"
+      ],
+      "keep_pks": [
+        9,
+        8,
+        187,
+        10,
+        11,
+        13,
+        12,
+        188,
+        15,
+        14
+      ],
+      "owner_ref": {
+        "model": "admin_auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at"
+      },
+      "keep_column": "permission_id",
+      "end_column": "removed_at",
+      "end_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 2
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "owner_column": "role_id",
+      "owner_values": [
+        "platform-staff"
+      ],
+      "owner_ref": {
+        "model": "admin_auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at"
+      },
+      "keep_column": "permission_id",
+      "end_column": "removed_at",
+      "end_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 2
+        }
+      }
+    },
+    {
+      "model": "auth.RolePermission",
+      "owner_column": "role_id",
+      "owner_values": [
+        "e2e-all"
+      ],
+      "owner_ref": {
+        "model": "auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at"
+      },
+      "keep_column": "permission_id",
+      "end_column": "removed_at",
+      "end_log": {
+        "model": "auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 2
+        }
+      }
+    },
+    {
+      "model": "auth.RolePermission",
+      "owner_column": "role_id",
+      "owner_values": [
+        "e2e-mcp"
+      ],
+      "owner_ref": {
+        "model": "auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at"
+      },
+      "keep_column": "permission_id",
+      "end_column": "removed_at",
+      "end_log": {
+        "model": "auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 2
+        }
+      }
+    },
+    {
+      "model": "auth.RolePermission",
+      "owner_column": "role_id",
+      "owner_values": [
+        "e2e-all",
+        "e2e-mcp"
+      ],
+      "owner_ref": {
+        "model": "auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at",
+        "outside_values": true
+      },
+      "end_column": "removed_at",
+      "end_log": {
+        "model": "auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 2
+        }
+      },
+      "warn_holders": {
+        "model": "auth.UserRole",
+        "column": "role_id",
+        "ended_column": "revoked_at",
+        "message": "w17 fixtures: a preset role no longer declared in (w17.acl_roles) is withdrawn (grants ended, sign-up flags cleared) while accounts still hold it. A renamed key withdraws the old role — keep `key`, change `name`. Preset key"
+      }
+    },
+    {
+      "model": "auth.Role",
+      "owner_column": "id",
+      "owner_values": [
+        "e2e-all",
+        "e2e-mcp"
+      ],
+      "owner_ref": {
+        "model": "auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at",
+        "outside_values": true
+      },
+      "set_columns": {
+        "all_permissions": false,
+        "assign_default": false,
+        "assign_first_user": false
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "owner_column": "role_id",
+      "owner_values": [
+        "membership-editor",
+        "org-auditor",
+        "platform-staff"
+      ],
+      "owner_ref": {
+        "model": "admin_auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at",
+        "outside_values": true
+      },
+      "end_column": "removed_at",
+      "end_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 2
+        }
+      },
+      "warn_holders": {
+        "model": "admin_auth.UserRole",
+        "column": "role_id",
+        "ended_column": "revoked_at",
+        "message": "w17 fixtures: a preset role no longer declared in (w17.acl_roles) is withdrawn (grants ended, sign-up flags cleared) while accounts still hold it. A renamed key withdraws the old role — keep `key`, change `name`. Preset key"
+      }
+    },
+    {
+      "model": "admin_auth.Role",
+      "owner_column": "id",
+      "owner_values": [
+        "membership-editor",
+        "org-auditor",
+        "platform-staff"
+      ],
+      "owner_ref": {
+        "model": "admin_auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at",
+        "outside_values": true
+      },
+      "set_columns": {
+        "all_permissions": false,
+        "assign_default": false,
+        "assign_first_user": false
+      }
+    }
+  ]
+}

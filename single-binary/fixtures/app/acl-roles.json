@@ -1,0 +1,95 @@
+{
+  "rows": [
+    {
+      "model": "admin_auth.Role",
+      "pk": [
+        "4983d5db-9106-861e-8979-3caf747668c4"
+      ],
+      "fields": {
+        "all_permissions": true,
+        "assign_first_user": true,
+        "name": "superadmin",
+        "preset_key": "superadmin"
+      },
+      "upsert_on": [
+        "preset_key"
+      ]
+    }
+  ],
+  "prunes": [
+    {
+      "model": "admin_auth.RolePermission",
+      "owner_column": "role_id",
+      "owner_values": [
+        "superadmin"
+      ],
+      "owner_ref": {
+        "model": "admin_auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at"
+      },
+      "keep_column": "permission_id",
+      "end_column": "removed_at",
+      "end_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 2
+        }
+      }
+    },
+    {
+      "model": "admin_auth.RolePermission",
+      "owner_column": "role_id",
+      "owner_values": [
+        "superadmin"
+      ],
+      "owner_ref": {
+        "model": "admin_auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at",
+        "outside_values": true
+      },
+      "end_column": "removed_at",
+      "end_log": {
+        "model": "admin_auth.RolePermissionChange",
+        "copy": {
+          "permission_id": "permission_id",
+          "role_id": "role_id"
+        },
+        "set": {
+          "changed_by": null,
+          "kind": 2
+        }
+      },
+      "warn_holders": {
+        "model": "admin_auth.UserRole",
+        "column": "role_id",
+        "ended_column": "revoked_at",
+        "message": "w17 fixtures: a preset role no longer declared in (w17.acl_roles) is withdrawn (grants ended, sign-up flags cleared) while accounts still hold it. A renamed key withdraws the old role — keep `key`, change `name`. Preset key"
+      }
+    },
+    {
+      "model": "admin_auth.Role",
+      "owner_column": "id",
+      "owner_values": [
+        "superadmin"
+      ],
+      "owner_ref": {
+        "model": "admin_auth.Role",
+        "match_column": "preset_key",
+        "ended_column": "deleted_at",
+        "outside_values": true
+      },
+      "set_columns": {
+        "all_permissions": false,
+        "assign_default": false,
+        "assign_first_user": false
+      }
+    }
+  ]
+}
